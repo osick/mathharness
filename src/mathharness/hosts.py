@@ -1,0 +1,145 @@
+"""The agent programs the harness can start headless: Claude Code, Codex, or any command you configure.
+
+The harness never talks to a model. It starts the program you already use, with a prompt, waits, and reads
+what it reports: its answer, and what the run cost.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass, field
+
+from .project import Project, now
+
+# {prompt} is replaced by the prompt, {model} / {usd} only where they are given.
+BUILTIN: dict[str, dict[str, object]] = {
+    "claude": {
+        "cmd": ["claude", "-p", "--output-format", "json"],
+        "stdin": True,
+        "model": ["--model", "{model}"],
+        "usd": ["--max-budget-usd", "{usd}"],
+        # An unattended run may edit files in the project and run mh, python, lake and local git; nothing else.
+        "work": ["--permission-mode", "acceptEdits", "--allowedTools", "Bash(mh *)", "Bash(python3 *)", "Bash(lake *)",
+                 "Bash(git add *)", "Bash(git commit *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+                 "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)", "WebSearch", "WebFetch"],
+        "unattended": ["--dangerously-skip-permissions"],
+        "readonly": ["--permission-mode", "default", "--allowedTools", "Read", "Glob", "Grep", "Bash(python3 *)", "Bash(mh packet *)", "Bash(mh show *)"],
+        "json": True,
+    },
+    "codex": {
+        "cmd": ["codex", "exec", "{prompt}"],
+        "model": ["--model", "{model}"],
+        "work": ["--sandbox", "workspace-write"],
+        "unattended": ["--sandbox", "workspace-write"],
+        "readonly": ["--sandbox", "read-only"],
+        "json": False,
+    },
+    "gemini": {"cmd": ["gemini", "-p", "{prompt}"], "model": ["--model", "{model}"], "json": False},
+}
+
+
+@dataclass
+class Result:
+    text: str = ""
+    usd: float = 0.0
+    seconds: float = 0.0
+    turns: int = 0
+    model: str = ""
+    error: str = ""
+    session: str = ""
+    denied: list[str] = field(default_factory=list)  # tool calls the program refused for lack of permission
+
+
+def spec(project: Project, host: str) -> dict[str, object]:
+    base = dict(BUILTIN.get(host, {}))
+    base.update(project.config.get("hosts", {}).get(host, {}))
+    if "cmd" not in base:
+        raise RuntimeError(f"unknown host '{host}': known are {', '.join(BUILTIN)}, or set [hosts.{host}] cmd in mh.toml")
+    return base
+
+
+def available(project: Project, host: str) -> bool:
+    try:
+        return shutil.which(str(spec(project, host)["cmd"][0])) is not None  # type: ignore[index]
+    except RuntimeError:
+        return False
+
+
+def headless(project: Project, host: str, prompt: str, model: str = "", usd: float = 0.0, timeout: int = 3600,
+             readonly: bool = False, unattended: bool = False) -> Result:
+    s = spec(project, host)
+    cmd = [str(c) for c in s["cmd"]]  # type: ignore[union-attr]
+    if not shutil.which(cmd[0]):
+        return Result(error=f"`{cmd[0]}` is not installed or not on the PATH")
+    if model and s.get("model"):
+        cmd += [str(c) for c in s["model"]]  # type: ignore[union-attr]
+    if usd and s.get("usd"):
+        cmd += [str(c) for c in s["usd"]]  # type: ignore[union-attr]
+    mode = "readonly" if readonly else ("unattended" if unattended else "work")
+    cmd += [str(c) for c in s.get(mode, [])]  # type: ignore[union-attr]
+    fill = {"{prompt}": prompt, "{model}": model, "{usd}": f"{usd:.2f}"}
+    cmd = [re.sub(r"\{prompt\}|\{model\}|\{usd\}", lambda m: fill[m.group(0)], c) for c in cmd]
+    env = dict(os.environ)
+    env["MH_HEADLESS"] = "1"
+    started = time.time()
+    feed = prompt if s.get("stdin") else None
+    try:
+        proc = subprocess.run(cmd, cwd=project.root, capture_output=True, text=True, timeout=timeout, env=env,
+                              input=feed, stdin=None if feed is not None else subprocess.DEVNULL)
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        return Result(text=out, seconds=time.time() - started, error=f"stopped after {timeout // 60} minutes" if timeout >= 120 else f"stopped after {timeout} seconds")
+    res = Result(text=proc.stdout.strip(), seconds=time.time() - started, model=model)
+    if proc.returncode != 0:
+        res.error = (proc.stderr.strip() or f"exit code {proc.returncode}")[-400:]
+    if s.get("json") and proc.stdout.strip().startswith("{"):
+        try:
+            data = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            return res
+        res.text = str(data.get("result") or "")
+        res.usd = float(data.get("total_cost_usd") or 0.0)
+        res.turns = int(data.get("num_turns") or 0)
+        res.session = str(data.get("session_id") or "")
+        models = data.get("modelUsage") or {}
+        if isinstance(models, dict) and models:
+            res.model = max(models, key=lambda m: float((models[m] or {}).get("costUSD") or 0))
+        for d in data.get("permission_denials") or []:
+            tin = d.get("tool_input") or {}
+            what = str(tin.get("command") or tin.get("file_path") or "").split("\n")[0][:120]
+            res.denied.append(f"{d.get('tool_name')}: {what}")
+        if data.get("is_error") and not res.error:
+            res.error = str(data.get("subtype") or data.get("terminal_reason") or "the run reported an error")
+    return res
+
+
+def book(project: Project, res: Result, what: str, host: str, **extra: object) -> None:
+    """Every headless run the harness starts is booked with what its program reported: one line in
+    journal/runs.jsonl. Costs are measured, never estimated."""
+    project.journal_dir.mkdir(exist_ok=True)
+    row = {"at": now(), "what": what, "host": host, "model": res.model, "usd": round(res.usd, 4),
+           "seconds": int(res.seconds), "turns": res.turns, "error": res.error, **extra}
+    if res.denied:
+        row["denied"] = res.denied[:20]
+    with open(project.journal_dir / "runs.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def booked(project: Project, skip: int = 0) -> tuple[float, int]:
+    """Money booked in the ledger after its first `skip` lines, and the number of lines it has now."""
+    f = project.journal_dir / "runs.jsonl"
+    if not f.is_file():
+        return 0.0, 0
+    lines = f.read_text(encoding="utf-8").splitlines()
+    usd = 0.0
+    for line in lines[skip:]:
+        try:
+            usd += float(json.loads(line).get("usd") or 0)
+        except (json.JSONDecodeError, TypeError, ValueError):
+            continue
+    return usd, len(lines)
