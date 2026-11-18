@@ -220,7 +220,7 @@ def test_lean_pass_records_axioms_and_the_statement(lean):
     rec = lean_run(lean)
     assert (rec.kind, rec.verdict) == ("lean", "pass")
     assert "**Passed**" in rec.body and "`Lattice.thm`: propext, Classical.choice" in rec.body
-    assert "## What Lean checked" in rec.body and "@Lattice.thm : forall (n : Nat), n + 0 = n" in rec.body
+    assert "## What Lean checked" in rec.body and "Lattice.thm : ∀ (n : Nat), n + 0 = n" in rec.body
     assert rec.get("signature") and rec.get("toolchain") == "leanprover/lean4:v4.9.0"
     assert rec.get("basis") == machine_basis(lean, blueprint(lean)["t"])
 
@@ -357,9 +357,73 @@ def test_lean_two_declarations_get_their_own_axioms_and_signatures(project, fake
     rec = lean_run(project)
     assert rec.verdict == "pass"
     assert "`Lattice.a`: none" in rec.body and "`Other.Deep.b`: propext" in rec.body
-    assert "@Lattice.a : TYPE_A" in rec.body and "@Other.Deep.b : TYPE_B" in rec.body
+    assert "Lattice.a : TYPE_A" in rec.body and "Other.Deep.b : TYPE_B" in rec.body
     sig_section = rec.body.split("## What Lean checked")[1]
     assert "TYPE_A" in sig_section and "TYPE_B" in sig_section and "depends on axioms" not in sig_section
+
+
+# What a real `lake` showed (Lean 4.12, 4.33 and 4.35, with and without Mathlib) and the first fake did not.
+def test_lean_declaration_with_a_prime_in_its_name_is_read(project, fake_lake):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.thm'"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "`Lattice.thm'`: propext, Classical.choice" in rec.body
+    assert "Lattice.thm' : ∀ (n : Nat), n + 0 = n" in rec.body
+
+
+def test_lean_declaration_with_a_prime_and_no_axioms_is_read(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.thm'"])
+    monkeypatch.setenv("FAKE_LAKE_AXIOMS", json.dumps({"Lattice.thm'": []}))
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "`Lattice.thm'`: none" in rec.body
+
+
+def test_lean_the_statement_before_a_primed_declaration_does_not_take_its_axioms_line(project, fake_lake):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.a", "Lattice.b'"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass"
+    assert "depends on axioms" not in rec.body.split("## What Lean checked")[1]
+
+
+def test_lean_declaration_named_with_spaces_is_read(project, fake_lake):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.«odd name»"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "Lattice.«odd name» : ∀" in rec.body
+
+
+def test_lean_alias_is_read_under_the_name_the_statement_gives(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.short"])
+    monkeypatch.setenv("FAKE_LAKE_PRINTED", json.dumps({"Lattice.short": "Lattice.Inner.long"}))
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "`Lattice.short`: propext, Classical.choice" in rec.body
+    assert "Lattice.Inner.long : ∀" in rec.body  # what Lean checked is shown as Lean printed it
+
+
+def test_lean_alias_with_sorry_fails(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    lean_node(project, "t", ["Lattice.short"])
+    monkeypatch.setenv("FAKE_LAKE_PRINTED", json.dumps({"Lattice.short": "Lattice.Inner.long"}))
+    monkeypatch.setenv("FAKE_LAKE_AXIOMS", json.dumps({"Lattice.short": ["sorryAx"]}))
+    rec = lean_run(project)
+    assert rec.verdict == "fail" and "`Lattice.short` contains `sorry`" in rec.body
+
+
+def test_lean_first_build_writes_the_manifest_and_the_record_still_counts(lean):
+    assert not (lean.lean_dir / "lake-manifest.json").exists()
+    rec = lean_run(lean)
+    assert (lean.lean_dir / "lake-manifest.json").exists()  # `lake build` wrote it
+    assert rec.get("basis") == machine_basis(lean, blueprint(lean)["t"])
+    assert not any("changed since" in n for n in ledger(lean).states["t"].notes)
+
+
+def test_lean_elaboration_failure_keeps_what_lean_said(lean, monkeypatch):
+    monkeypatch.setenv("FAKE_LAKE_LEAN", "fail")
+    rec = lean_run(lean)
+    assert "Unknown constant" in rec.body
 
 
 def test_lean_one_bad_declaration_among_two_fails_the_node(project, fake_lake, monkeypatch):
@@ -432,3 +496,91 @@ def test_lean_tree_ignores_the_probe_files_and_lake_directory(project, fake_lake
     (project.lean_dir / ".lake").mkdir()
     (project.lean_dir / ".lake" / "pkg.lean").write_text("junk")
     assert machine_basis(project, node) == b0 and node_t.exists()
+
+
+# A definition's Lean form is what it says, not its type. Seen with a real project: the record of the definition
+# of "solvable" read `Solvable : Nat → Prop`, and no referee of a lemma was shown what Lean's `Solvable` means.
+GOOD = {"Lattice.Good": {"equations": ["∀ (n : Nat), Lattice.Good n = (2 ≤ n)"]}}
+
+
+def definition_node(project, node_id="good", decl="Lattice.Good"):
+    return write_node(project, node_id, "definition", title="Good numbers", body="A number is good if it is at least 2.",
+                      lean=[decl])
+
+
+def checked(rec) -> str:
+    return rec.body.split("## What Lean checked")[1]
+
+
+def test_lean_definition_records_what_it_says_not_only_its_type(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    definition_node(project)
+    monkeypatch.setenv("FAKE_LAKE_DEFS", json.dumps(GOOD))
+    monkeypatch.setenv("FAKE_LAKE_TYPES", json.dumps({"Lattice.Good": "Nat → Prop"}))
+    rec = lean_run(project, "good")
+    assert rec.verdict == "pass"
+    assert "Lattice.Good : Nat → Prop" in checked(rec)
+    assert "theorem Lattice.Good.eq_1 : ∀ (n : Nat), Lattice.Good n = (2 ≤ n)" in checked(rec)
+    assert "backward_defeq" not in checked(rec) and "equations:" not in checked(rec)  # Lean's bookkeeping is left out
+
+
+def test_lean_definition_without_equations_is_recorded_as_lean_prints_it(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    definition_node(project, "point", "Lattice.Pt")
+    printed = "structure Lattice.Pt : Type\nnumber of parameters: 0\nfields:\n  Lattice.Pt.x : Nat"
+    monkeypatch.setenv("FAKE_LAKE_DEFS", json.dumps({"Lattice.Pt": {"print": printed}}))
+    rec = lean_run(project, "point")
+    assert rec.verdict == "pass" and printed in checked(rec) and "does not have equations" not in checked(rec)
+
+
+def test_lean_statement_shows_the_definitions_it_uses(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    definition_node(project)
+    write_node(project, "t", "theorem", body="Every number above 5 is [[good]].", lean=["Lattice.thm"])
+    monkeypatch.setenv("FAKE_LAKE_DEFS", json.dumps(GOOD))
+    rec = lean_run(project)
+    assert rec.verdict == "pass"
+    own, _, used = checked(rec).partition("-- the definitions it uses")
+    assert "Lattice.thm : ∀ (n : Nat), n + 0 = n" in own and "Lattice.Good n = (2 ≤ n)" in used
+    assert "Axioms" in rec.body and "`Lattice.Good`" not in rec.body.split("## Axioms")[1].split("##")[0]
+
+
+def test_lean_a_changed_definition_changes_what_was_checked_for_everything_that_uses_it(project, fake_lake, monkeypatch):
+    make_lean_project(project)
+    definition_node(project)
+    write_node(project, "t", "theorem", body="Every number above 5 is [[good]].", lean=["Lattice.thm"])
+    monkeypatch.setenv("FAKE_LAKE_DEFS", json.dumps(GOOD))
+    before = lean_run(project)
+    monkeypatch.setenv("FAKE_LAKE_DEFS", json.dumps({"Lattice.Good": {"equations": ["∀ (n : Nat), Lattice.Good n = (3 ≤ n)"]}}))
+    after = lean_run(project)
+    assert before.get("signature") != after.get("signature")  # so a referee's comparison of the old form no longer counts
+
+
+def test_lean_only_definitions_are_shown_with_a_statement_not_the_lemmas_it_uses(project, fake_lake, tmp_path):
+    make_lean_project(project)
+    write_node(project, "plain", "definition", title="In words only", body="A notion with no Lean form.")
+    lean_node(project, "l", ["Lattice.lem"])
+    write_node(project, "t", "theorem", body="By [[l]] and [[plain]].", lean=["Lattice.thm"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "definitions it uses" not in rec.body and "Lattice.lem" not in rec.body
+    probe = lake_calls(tmp_path)[-1]["text"]
+    assert "#print Lattice.thm" not in probe and "#print equations" not in probe  # a theorem's proof term is never printed
+
+
+def test_lean_a_definition_in_another_module_is_built_and_imported(project, fake_lake, tmp_path):
+    make_lean_project(project, modules=("Lattice", "Basics.Defs"))
+    definition_node(project, "good", "Basics.Defs.Good")
+    write_node(project, "t", "theorem", body="Every number above 5 is [[good]].", lean=["Lattice.thm"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "-- the definitions it uses" in checked(rec)
+    probe = lake_calls(tmp_path)[-1]["text"]
+    assert "import Lattice" in probe and "import Basics.Defs" in probe and "#print equations Basics.Defs.Good" in probe
+
+
+def test_lean_a_used_definition_that_no_module_holds_is_named_and_does_not_stop_the_check(project, fake_lake):
+    make_lean_project(project)
+    definition_node(project, "good", "Nowhere.Good")
+    write_node(project, "t", "theorem", body="Every number above 5 is [[good]].", lean=["Lattice.thm"])
+    rec = lean_run(project)
+    assert rec.verdict == "pass"
+    assert "-- `Nowhere.Good` (the definition `good`): no module of the Lean project holds it" in checked(rec)

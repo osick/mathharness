@@ -10,13 +10,15 @@ from __future__ import annotations
 import base64
 import hashlib
 import html
+import http.server
 import json
 import re
 import shutil
+import socketserver
 import threading
 import unicodedata
 from datetime import UTC, datetime
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
 
 from . import __version__, mdlite
@@ -111,6 +113,15 @@ def _copy_katex(dest: Path) -> None:
             shutil.copyfile(src, target)
 
 
+class ThreadingHTTPServer(http.server.ThreadingHTTPServer):
+    """Python's server without one thing: at start it asks the network for the name of this machine, which on
+    some systems takes many seconds. The page is served on 127.0.0.1 and needs no name."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = str(self.server_address[0]), int(self.server_address[1])
+
+
 def serve(project: Project, port: int = 8377) -> int:
     """Serve the page on 127.0.0.1; rebuild it whenever the project changed. Runs until Ctrl-C."""
     out_dir = project.state_dir / "view"
@@ -160,13 +171,29 @@ def serve(project: Project, port: int = 8377) -> int:
                     refresh()
                 except Exception:
                     pass
-            if path != "/" and not path.startswith(("/index.html", "/katex/")):
+            if not self._served(path):
                 self.send_error(404)
                 return
             super().do_GET()
 
+        def do_HEAD(self):
+            if not self._served(self.path.split("?", 1)[0]):
+                self.send_error(404)
+                return
+            super().do_HEAD()
+
+        @staticmethod
+        def _served(path: str) -> bool:
+            """The page and the files of KaTeX, by their plain names: nothing else, and no way round by `..`."""
+            if path in ("/", "/index.html"):
+                return True
+            return bool(re.fullmatch(r"/katex/[A-Za-z0-9_.\-]+(/[A-Za-z0-9_.\-]+)*", path)) and ".." not in path
+
+    if not 0 <= port <= 65535:  # 0 lets the system choose
+        print("Choose a port between 1 and 65535 with --port.")
+        return 2
     server = None
-    for p in range(port, port + 10):
+    for p in range(port, min(port + 10, 65536)):
         try:
             server = ThreadingHTTPServer(("127.0.0.1", p), Handler)
             break
@@ -279,7 +306,7 @@ def layout(ids: list[str], deps: dict[str, list[str]]) -> dict:
     nlayers = top + 1 if connected else 0
 
     # 3. long edges get a chain of invisible way-points, one per layer they cross
-    vlayer: dict[object, int] = dict(layer_of)
+    vlayer: dict[object, int] = {n: k for n, k in layer_of.items()}
     width: dict[object, float] = {n: BOX_W for n in connected}
     up: dict[object, list[object]] = {n: [] for n in connected}
     down: dict[object, list[object]] = {n: [] for n in connected}
@@ -320,11 +347,11 @@ def layout(ids: list[str], deps: dict[str, list[str]]) -> dict:
 
     best = [list(L) for L in layers]
     best_c = crossings(best)
-    for it in range(14):
+    for sweep in range(14):
         pos = {v: i for L in layers for i, v in enumerate(L)}
-        rng = range(1, nlayers) if it % 2 == 0 else range(nlayers - 2, -1, -1)
+        rng = range(1, nlayers) if sweep % 2 == 0 else range(nlayers - 2, -1, -1)
         for k in rng:
-            nb = up if it % 2 == 0 else down
+            nb = up if sweep % 2 == 0 else down
             for v in layers[k]:
                 ns = nb[v]
                 pos[v] = sum(pos[w] for w in ns) / len(ns) if ns else pos[v]  # type: ignore[assignment]
@@ -349,10 +376,10 @@ def layout(ids: list[str], deps: dict[str, list[str]]) -> dict:
         for i, v in enumerate(L):
             acc += sep(L[i - 1], v) if i else 0
             x[v] = acc
-    for it in range(16):
-        if it % 3 == 2:
+    for sweep in range(16):
+        if sweep % 3 == 2:
             order_ = list(range(nlayers))
-        elif it % 3 == 0:
+        elif sweep % 3 == 0:
             order_ = list(range(1, nlayers))
         else:
             order_ = list(range(nlayers - 2, -1, -1))
@@ -360,7 +387,7 @@ def layout(ids: list[str], deps: dict[str, list[str]]) -> dict:
             L = layers[k]
             desired = []
             for v in L:
-                ns = up[v] if it % 3 == 0 else down[v] if it % 3 == 1 else up[v] + down[v]
+                ns = up[v] if sweep % 3 == 0 else down[v] if sweep % 3 == 1 else up[v] + down[v]
                 desired.append(sum(x[w] for w in ns) / len(ns) if ns else x[v])
             seps = [0.0] + [sep(L[i - 1], L[i]) for i in range(1, len(L))]
             for v, nx in zip(L, _isotonic_place(desired, seps), strict=True):
@@ -391,9 +418,9 @@ def layout(ids: list[str], deps: dict[str, list[str]]) -> dict:
     edges = []
     for d, u, chain in chains:
         pts = [(out_port[(d, u)], top_of(layer_of[d]) + BOX_H)]
-        for w in chain[1:-1]:
-            k = vlayer[w]
-            pts += [(x[w], top_of(k)), (x[w], top_of(k) + BOX_H)]
+        for point in chain[1:-1]:
+            k = vlayer[point]
+            pts += [(x[point], top_of(k)), (x[point], top_of(k) + BOX_H)]
         pts.append((in_port[(d, u)], top_of(layer_of[u]) - 3))
         edges.append((d, u, pts))
     for a, b in back:  # an edge that closes a cycle: drawn, but not laid out
@@ -460,7 +487,7 @@ def arrange(ids: list[str], deps: dict[str, list[str]], kinds: dict[str, str]) -
         rows = (len(items) + cols - 1) // cols
         return top + rows * (BOX_H + 22) - 22
 
-    y = MARGIN
+    y: float = MARGIN
     total_w = 0.0
     cols_for = lambda k: max(1, min(k, int((limit - 2 * MARGIN + GAP_X) // (BOX_W + GAP_X))))  # noqa: E731
     if hubs:
@@ -490,7 +517,7 @@ def arrange(ids: list[str], deps: dict[str, list[str]], kinds: dict[str, str]) -
             labels.append((MARGIN, y + 12, "Connected to nothing else shown"))
             y += 28
         cols = cols_for(len(singles)) if (parts or hubs) else min(len(singles), 5)
-        y = grid(singles, y + (0 if (parts or hubs) else 0), cols) + BOX_H
+        y = grid(singles, y, cols) + BOX_H
         total_w = max(total_w, 2 * MARGIN + cols * (BOX_W + GAP_X) - GAP_X)
     if hubs:  # the row of definitions sits centred above the drawing
         row_w = 2 * MARGIN + cols_for(len(hubs)) * (BOX_W + GAP_X) - GAP_X
@@ -691,7 +718,7 @@ class Page:
             n = self.by_id[g]
             out.append(f'<section class="goal-box st-{e(n["status"])}" aria-label="The goal">'
                        f'<div class="goal-head"><span class="label">The goal</span>'
-                       f'{_chip(n["status"], n.get("status_text") or "", n.get("solid"))}</div>'
+                       f'{_chip(n["status"], n.get("status_text") or "", bool(n.get("solid")))}</div>'
                        f'<h2><a class="ref plain" href="#s-{e(g)}" data-ref="{e(g)}">{self.title_html(n)}</a></h2>'
                        f'<div class="prose statement">{self.md(n.get("statement") or "") or "<p class=empty>No statement written yet.</p>"}</div>'
                        "</section>")
@@ -865,7 +892,7 @@ class Page:
                f'<span class="kind">{"<b>Goal</b> · " if n.get("is_goal") else ""}{e(kw)} {num}</span>'
                f'<a class="id" href="#s-{e(nid)}" title="{e(n.get("file") or "")}">{e(nid)}</a></div>'
                f'<h3 class="title">{self.title_html(n)}</h3>'
-               f'<div class="status-line">{_chip(st, n.get("status_text") or "", n.get("solid"))}'
+               f'<div class="status-line">{_chip(st, n.get("status_text") or "", bool(n.get("solid")))}'
                + ('<span class="solid-word">solid</span>' if n.get("solid") else "")
                + "</div></header>"]
         if n.get("error"):
@@ -892,7 +919,7 @@ class Page:
             if not (text or "").strip():
                 continue
             is_open = len(text) <= LONG_PROOF
-            out.append(f'<details class="section sec-{e(title.lower())}" id="x-{e(nid)}-{k}"{" open" if is_open else ""}>'
+            out.append(f'<details class="section sec-{e(re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"))}" id="x-{e(nid)}-{k}"{" open" if is_open else ""}>'
                        f'<summary><span class="sum-t">{mdlite.inline(title)}</span></summary>'
                        f'<div class="prose">{self.md(text, 3)}</div></details>')
         rows = []
@@ -1080,13 +1107,15 @@ class Page:
             model = " · ".join(x for x in (str(r.get("host") or ""), str(r.get("model") or "")) if x)
             moved = sb != sa and sb != ""
             err = f'<span class="err">{e(r["error"])}</span>' if r.get("error") else ""
+            # a cycle of `mh run` moved the route; a referee started with `mh review --via` is named by what it read
+            change = f"{e(sb)}/{e(rb)} → {e(sa)}/{e(ra)}" if sb != "" else e(str(r.get("what") or ""))
             body.append(f'<tr title="{e((r.get("summary") or "")[-400:])}"><td>{e(_date(r.get("at") or "", True))}</td>'
                         f"<td>{e(model)}{err}</td><td class=num>{secs / 60:.0f}</td><td class=num>${usd:.2f}</td>"
-                        f'<td class="num{" moved" if moved else ""}">{e(sb)}/{e(rb)} → {e(sa)}/{e(ra)}</td></tr>')
-        return ('<section id="runs" class="block"><h2>Runs</h2><p class="lede">The unattended runs (<code>mh run</code>), '
-                'one row per piece of work.</p><div class="table"><table class="runs"><thead><tr><th>Date</th><th>Model</th>'
+                        f'<td class="num{" moved" if moved else ""}">{change}</td></tr>')
+        return ('<section id="runs" class="block"><h2>Runs</h2><p class="lede">Every run the harness started: the cycles of '
+                '<code>mh run</code> and the referees of <code>mh review --via</code>, one row each.</p><div class="table"><table class="runs"><thead><tr><th>Date</th><th>Model</th>'
                 '<th class=num>Minutes</th><th class=num>Cost</th><th class=num>Solid before → after</th></tr></thead>'
-                f'<tbody>{"".join(body)}</tbody><tfoot><tr><td>{len(rows)} runs</td><td></td>'
+                f'<tbody>{"".join(body)}</tbody><tfoot><tr><td>{len(rows)} run{"" if len(rows) == 1 else "s"}</td><td></td>'
                 f'<td class=num>{tot_s / 60:.0f}</td><td class=num>${tot_usd:.2f}</td><td></td></tr></tfoot></table></div></section>')
 
     def footer(self) -> str:

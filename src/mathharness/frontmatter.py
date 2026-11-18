@@ -89,8 +89,9 @@ def parse_header(header: str) -> dict[str, object]:
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         item = re.match(r"^\s*-\s+(.*)$", line)
-        if item and key is not None and isinstance(meta.get(key), list):
-            meta[key].append(_scalar(item.group(1)))  # type: ignore[union-attr]
+        held = meta.get(key) if key is not None else None
+        if item and isinstance(held, list):
+            held.append(_scalar(item.group(1)))
             continue
         m = _KEY.match(line)
         if not m:

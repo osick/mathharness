@@ -19,9 +19,11 @@ def test_the_story_of_a_problem_from_question_to_proved_goal_and_back(mh, tmp_pa
     def states():
         return {n["id"]: n for n in json.loads(at_root("status", "--json").out)["nodes"]}
 
+    readings = iter(range(1, 100))
+
     def review(node_id, verdict="pass"):
         report = tmp_path / f"{node_id}-report.md"
-        report.write_text(good_report())
+        report.write_text(good_report(f"\nReading number {next(readings)}."))  # every review is a new reading
         r = at_root("review", node_id, "--verdict", verdict, "--by", "reviewer-1", "--report", str(report))
         assert r.code == 0, r.err
         return r

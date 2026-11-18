@@ -16,8 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv venv --python ${{ matrix.python }}
-      - run: uv pip install -e . pytest pytest-cov ruff
+      - run: uv pip install -e . pytest pytest-cov ruff mypy
       - run: uv run ruff check src tests
+      - run: uv run mypy
       - run: uv run pytest -q --cov=mathharness --cov-fail-under=90
       - name: the example project is consistent
         run: uv run mh -C examples/erdos-straus check

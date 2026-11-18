@@ -29,6 +29,12 @@ Do ONE piece of work on the route to the goal, properly, then stop:
   - leave the record consistent (`mh check` passes) and commit your work with git;
   - end with three lines for the mathematician: what you did, what it changed, what should come next.
 
+Your shell commands are checked against a short list (`mh`, `python3`, `lake`, local `git`, `ls`, `cat`,
+`mkdir`), and a refused command is lost work. So: one command per call, started from the project folder - no
+`cd ... &&`, no `;`, no pipe; write and change files with your file tools, never with `cat >`, a here-document
+or `sed -i`; put a longer computation in a file under `code/` or `notes/` and run it with `python3 <file>`.
+A referee you start as a subagent is under the same list.
+
 If only the mathematician can settle something, record it with `mh ask "..."` and work on something else.
 A cycle that only asks a question or writes a note has done no work. If what is next is hard, that is the job:
 narrow it, split it, attack a special case, and leave either a new checked statement or a dead end with its reason.
@@ -64,6 +70,10 @@ def run(project: Project, hours: float, usd: float, cycles: int, host: str, mode
         say=print) -> int:
     if not available(project, host):
         say(f"`{host}` is not installed or not on the PATH. Install it, or choose another with --host.")
+        return 2
+    if project.is_git() and project.git("var", "GIT_COMMITTER_IDENT").returncode != 0:
+        say("git does not know your name on this machine, so no work could be committed. Tell it once, then start again:\n"
+            '  git config --global user.name "Your Name"\n  git config --global user.email you@example.org')
         return 2
     stop_file = project.state_dir / "STOP"
     stop_file.unlink(missing_ok=True)
@@ -156,5 +166,5 @@ def _save_leftovers(project: Project, cycle: int) -> bool:
     if not project.git("status", "--porcelain").stdout.strip():
         return False
     project.git("add", "-A")
-    project.git("commit", "-q", "--no-verify", "-m", f"mh run: cycle {cycle}, work the agent left uncommitted")
-    return True
+    done = project.git("commit", "-q", "--no-verify", "-m", f"mh run: cycle {cycle}, work the agent left uncommitted")
+    return done.returncode == 0

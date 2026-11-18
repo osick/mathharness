@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from . import __version__, journal
 from .project import Project, now
@@ -15,7 +16,7 @@ def snapshot(project: Project, ledger: Ledger | None = None) -> dict:
     bp = ledger.bp
     route = ledger.route()
     on_route = set(route)
-    nodes = []
+    nodes: list[dict[str, Any]] = []
     for node_id in bp.order():
         node, st = bp[node_id], ledger.states[node_id]
         checks = [

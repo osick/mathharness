@@ -13,11 +13,12 @@ import shutil
 import subprocess
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 from .project import Project, now
 
 # {prompt} is replaced by the prompt, {model} / {usd} only where they are given.
-BUILTIN: dict[str, dict[str, object]] = {
+BUILTIN: dict[str, dict[str, Any]] = {
     "claude": {
         "cmd": ["claude", "-p", "--output-format", "json"],
         "stdin": True,
@@ -56,7 +57,7 @@ class Result:
     denied: list[str] = field(default_factory=list)  # tool calls the program refused for lack of permission
 
 
-def spec(project: Project, host: str) -> dict[str, object]:
+def spec(project: Project, host: str) -> dict[str, Any]:
     base = dict(BUILTIN.get(host, {}))
     base.update(project.config.get("hosts", {}).get(host, {}))
     if "cmd" not in base:
@@ -66,7 +67,7 @@ def spec(project: Project, host: str) -> dict[str, object]:
 
 def available(project: Project, host: str) -> bool:
     try:
-        return shutil.which(str(spec(project, host)["cmd"][0])) is not None  # type: ignore[index]
+        return shutil.which(str(spec(project, host)["cmd"][0])) is not None
     except RuntimeError:
         return False
 
@@ -74,15 +75,15 @@ def available(project: Project, host: str) -> bool:
 def headless(project: Project, host: str, prompt: str, model: str = "", usd: float = 0.0, timeout: int = 3600,
              readonly: bool = False, unattended: bool = False) -> Result:
     s = spec(project, host)
-    cmd = [str(c) for c in s["cmd"]]  # type: ignore[union-attr]
+    cmd = [str(c) for c in s["cmd"]]
     if not shutil.which(cmd[0]):
         return Result(error=f"`{cmd[0]}` is not installed or not on the PATH")
     if model and s.get("model"):
-        cmd += [str(c) for c in s["model"]]  # type: ignore[union-attr]
+        cmd += [str(c) for c in s["model"]]
     if usd and s.get("usd"):
-        cmd += [str(c) for c in s["usd"]]  # type: ignore[union-attr]
+        cmd += [str(c) for c in s["usd"]]
     mode = "readonly" if readonly else ("unattended" if unattended else "work")
-    cmd += [str(c) for c in s.get(mode, [])]  # type: ignore[union-attr]
+    cmd += [str(c) for c in s.get(mode, [])]
     fill = {"{prompt}": prompt, "{model}": model, "{usd}": f"{usd:.2f}"}
     cmd = [re.sub(r"\{prompt\}|\{model\}|\{usd\}", lambda m: fill[m.group(0)], c) for c in cmd]
     env = dict(os.environ)

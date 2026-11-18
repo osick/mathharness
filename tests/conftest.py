@@ -279,6 +279,9 @@ if args[:1] == ["build"]:
     if os.environ.get("FAKE_LAKE_BUILD") == "fail":
         sys.stderr.write("error: Lattice.lean:3:4: type mismatch\n")
         sys.exit(1)
+    if not Path("lake-manifest.json").exists():  # the first build of a project writes its manifest
+        print("info: lat: no previous manifest, creating one from scratch")
+        Path("lake-manifest.json").write_text('{"version": "1.1.0", "packages": [], "name": "lat"}\n')
     sys.exit(0)
 if args[:2] == ["env", "lean"]:
     probe = Path(args[2])
@@ -286,30 +289,48 @@ if args[:2] == ["env", "lean"]:
     if log:
         with open(log, "a") as f:
             f.write(json.dumps({"probe": probe.name, "text": text}) + "\n")
-    if os.environ.get("FAKE_LAKE_LEAN") == "fail":
-        sys.stderr.write("error: unknown constant\n")
+    if os.environ.get("FAKE_LAKE_LEAN") == "fail":  # Lean reports errors on standard output, with the place
+        print(probe.name + ":2:14: error(lean.unknownIdentifier): Unknown constant `Nowhere.thm`")
         sys.exit(1)
     axioms = json.loads(os.environ.get("FAKE_LAKE_AXIOMS", "{}"))
     types = json.loads(os.environ.get("FAKE_LAKE_TYPES", "{}"))
+    printed = json.loads(os.environ.get("FAKE_LAKE_PRINTED", "{}"))  # an alias: Lean prints the name it stands for
+    defs = json.loads(os.environ.get("FAKE_LAKE_DEFS", "{}"))  # what `#print equations` and `#print` say of a definition
     default = json.loads(os.environ.get("FAKE_LAKE_DEFAULT", '["propext", "Classical.choice"]'))
     for line in text.splitlines():
-        m = re.match(r"#print axioms (\S+)", line)
+        m = re.match(r"#print axioms (.+)", line)
         if m:
             d = m.group(1)
             ax = axioms.get(d, default)
             if ax == "skip":
                 continue
             if ax == []:
-                print(f"'{d}' does not depend on any axioms")
+                print(f"'{printed.get(d, d)}' does not depend on any axioms")
             else:
-                print(f"'{d}' depends on axioms: [" + ", ".join(ax) + "]")
+                print(f"'{printed.get(d, d)}' depends on axioms: [" + ", ".join(ax) + "]")
+        m = re.match(r"#print equations (.+)", line)
+        if m:  # a definition's equations, as Lean 4.12 to 4.35 print them; a theorem or a structure has none
+            d = m.group(1)
+            eqs = (defs.get(d) or {}).get("equations")
+            if eqs:
+                print("equations:")
+                for i, eq in enumerate(eqs, 1):
+                    print(f"@[backward_defeq] theorem {d}.eq_{i} : {eq}")
+            else:
+                print(f"'{d}' does not have equations")
+            continue
+        m = re.match(r"#print (?!axioms )(.+)", line)
+        if m:
+            d = m.group(1)
+            print((defs.get(d) or {}).get("print") or f"def {d} : Nat → Prop :=\nfun n => True")
+            continue
         m = re.match(r'#eval IO.println "(.*)"', line)
         if m:
             print(m.group(1))
-        m = re.match(r"#check @(\S+)", line)
-        if m:
+        m = re.match(r"#check @(.+)", line)
+        if m:  # as Lean prints it: no `@` unless the declaration has implicit arguments
             d = m.group(1)
-            print(f"@{d} : " + types.get(d, "forall (n : Nat), n + 0 = n"))
+            print(f"{printed.get(d, d)} : " + types.get(d, "∀ (n : Nat), n + 0 = n"))
     sys.exit(0)
 sys.stderr.write("fake lake: unexpected " + " ".join(args) + "\n")
 sys.exit(9)
@@ -318,7 +339,9 @@ sys.exit(9)
 
 @pytest.fixture
 def fake_lake(tmp_path, monkeypatch) -> Path:
-    """A `lake` first on PATH. Behaviour by env: FAKE_LAKE_BUILD=fail, FAKE_LAKE_AXIOMS (json), FAKE_LAKE_TYPES (json)."""
+    """A `lake` first on PATH that prints what Lean 4.12 to 4.35 really print. Behaviour by env: FAKE_LAKE_BUILD=fail,
+    FAKE_LAKE_AXIOMS (json), FAKE_LAKE_TYPES (json), FAKE_LAKE_PRINTED (json: the name Lean prints for an alias),
+    FAKE_LAKE_DEFS (json: for a definition, its "equations" as a list or what `#print` says as "print")."""
     bindir = tmp_path / "fakebin"
     bindir.mkdir()
     lake = bindir / "lake"

@@ -13,7 +13,7 @@ from pathlib import Path
 from . import evidence
 from .blueprint import Node
 from .evidence import REVIEW_VERDICTS
-from .project import Project
+from .project import Project, stamp
 from .status import Ledger
 
 CHECKLIST = """\
@@ -46,17 +46,30 @@ Write your report as Markdown with these sections:
     ## The proof, step by step
     ## Verdict                     (one line: pass, gap or false; then, for a gap, the exact step and what is missing)
 
-Then record it (this is the only thing you write; never edit the statement itself):
+{record}"""
 
-    mh review {id} --verdict <pass|gap|false> --by <your name or role> --report <file>
+RECORD = """\
+Then record it (this is the only thing you write; never edit the statement itself). Write the report with your
+file tool - not with `cat >` or a here-document - to a new file, `{report}`; a report that is in the project
+already is not yours. Then run this one command by itself, from the project folder:
+
+    mh review {id} --verdict <pass|gap|false> --by <your name or role> --report {report}
+"""
+
+PRINT = """\
+Do not edit any file. Print your report as your final answer, and end it with one line of exactly this form:
+
+    VERDICT: pass   (or gap, or false)
 """
 
 LEAN_EXTRA = """\
 5. This statement is proved in Lean. Before anything else, read ONLY the Lean statement under "What Lean
    checked" and write down in plain words what it asserts: its quantifiers, its types and their edge cases
-   (subtraction on the naturals truncates, x / 0 = 0, an empty type), and whether it could hold vacuously. Only
-   then compare with the statement in words. A difference you cannot explain is a gap: the proof proves
-   something else. Add a section `## Lean statement, read back` to your report.
+   (subtraction on the naturals truncates, x / 0 = 0, an empty type), and whether it could hold vacuously. Read
+   the definitions listed below it the same way: the statement says no more than they do, and a Lean name
+   that is used but whose definition is not shown is a gap. Only then compare with the statement in words and
+   with the definitions in words under "What it may use". A difference you cannot explain is a gap: the proof
+   proves something else. Add a section `## Lean statement, read back` to your report.
 """
 
 RUN_EXTRA = """\
@@ -94,8 +107,10 @@ def latest_signature(ledger: Ledger, node_id: str) -> tuple[str, str]:
     return "", ""
 
 
-def packet(project: Project, ledger: Ledger, node: Node) -> str:
+def packet(project: Project, ledger: Ledger, node: Node, printed: bool = False) -> str:
+    """What a referee reads. `printed`: the referee is another program that prints its report instead of filing it."""
     bp = ledger.bp
+    how = PRINT if printed else RECORD.format(id=node.id, report=f"notes/review/{node.id}-{stamp()}.md")
     extra = ""
     sig_hash, sig_text = latest_signature(ledger, node.id)
     if node.kind == "cited":
@@ -107,7 +122,7 @@ def packet(project: Project, ledger: Ledger, node: Node) -> str:
     parts = [
         f"# Review packet: {node.title}  (`{node.id}`, {node.kind})",
         "",
-        CHECKLIST.format(extra=extra, id=node.id, min_attempts=project.config["review"]["min_attempts"]),
+        CHECKLIST.format(extra=extra, record=how, min_attempts=project.config["review"]["min_attempts"]),
         "---",
         "",
         _section("The problem this belongs to", _problem_brief(project)),
@@ -171,6 +186,19 @@ def lint_report(project: Project, verdict: str, report: str) -> list[str]:
     return problems
 
 
+def on_record(project: Project, node_id: str, report: str) -> Path | None:
+    """The check record that already holds this very report, if there is one. A review is a new reading: the
+    same text filed twice is an old file picked up, not a second referee."""
+    def words(text: str) -> str:
+        return " ".join(ln.strip() for ln in text.splitlines() if ln.strip() and not ln.startswith("> mathharness:"))
+
+    mine = words(report)
+    for rec in evidence.load(project).get(node_id, []):
+        if rec.kind == "review" and mine and words(rec.body) == mine:
+            return rec.path
+    return None
+
+
 def record(project: Project, ledger: Ledger, node: Node, verdict: str, by: str, report: str, model: str = "",
            kind: str = "review") -> Path:
     if verdict not in REVIEW_VERDICTS:
@@ -186,12 +214,7 @@ def external(project: Project, ledger: Ledger, node: Node, host: str, model: str
     Returns (verdict, report, model). The harness writes the record; the reviewer writes nothing."""
     from .hosts import book, headless
 
-    prompt = (
-        packet(project, ledger, node).replace(
-            f"Then record it (this is the only thing you write; never edit the statement itself):\n\n    mh review {node.id} --verdict <pass|gap|false> --by <your name or role> --report <file>\n",
-            "Do not edit any file. Print your report as your final answer, and end it with one line of exactly this form:\n\n    VERDICT: pass   (or gap, or false)\n",
-        )
-    )
+    prompt = packet(project, ledger, node, printed=True)
     result = headless(project, host, prompt, model=model, timeout=timeout, readonly=True,
                       usd=float(project.config["review"].get("usd") or 0))
     book(project, result, what=f"review {node.id}", host=host)

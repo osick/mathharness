@@ -39,6 +39,13 @@ def test_packet_has_the_statement_the_proof_and_the_problem(two_level):
     assert "The one under review" in p and "`x`" in p
 
 
+def test_packet_names_a_new_file_for_the_report_and_the_one_command_that_records_it(two_level, monkeypatch):
+    monkeypatch.setattr(review, "stamp", lambda: "20300301T100000Z")
+    p = packet(two_level, "x")
+    assert "to a new file, `notes/review/x-20300301T100000Z.md`" in p and "here-document" in p
+    assert "    mh review x --verdict <pass|gap|false> --by <your name or role> --report notes/review/x-20300301T100000Z.md" in p
+
+
 def test_packet_shows_dependency_statements_but_not_their_proofs(two_level):
     p = packet(two_level, "x")
     assert "DEPSTATEMENT" in p

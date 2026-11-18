@@ -13,10 +13,11 @@ value is in what you find.
 2. Stay blind. Do not read `notes/`, `journal/`, the git log or other reviews of this statement, and do not ask
    the author anything. You may read the other blueprint statements it uses, files in `refs/` and `code/`, and
    the Lean sources; you may run computations (put scratch files in `notes/review/`).
-3. Write the report to a file (for example `notes/review/<id>.md`) with the sections the packet names, then
-   record it:
+3. Write the report with the sections the packet names to the new file the packet names (with your file
+   tool, not with a shell command; a report that is in the project already is not yours), then record it with
+   the one command the packet gives, run by itself:
 
-       mh review <id> --verdict pass|gap|false --by referee --report notes/review/<id>.md
+       mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names>
 
    Record nothing else and change nothing else - not the statement, not its proof. `mh` rejects a report that
    does not show its work.
