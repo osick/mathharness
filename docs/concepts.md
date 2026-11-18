@@ -88,7 +88,10 @@ journal, and every session starts by reading them.
 ## Lean
 
 `mh verify` is the judge: it builds the module, refuses `sorry` and any axiom beyond the standard three, and
-records the statement Lean elaborated so that a referee can compare it with the words. How the proof gets
+records the statement Lean elaborated so that a referee can compare it with the words. A Lean statement says no
+more than the definitions in it, so the record also holds what each definition it uses says in Lean (for a
+blueprint definition that names its `lean:` declaration), and changing such a definition voids the comparison
+of everything that uses it. How the proof gets
 written is the agent's business, and tools help a great deal there. Two are worth installing for a project
 with much Lean, both optional and both outside mathharness:
 

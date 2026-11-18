@@ -365,6 +365,32 @@ def test_run_works_in_a_folder_that_is_not_a_git_repository(work, monkeypatch):
     assert "2 cycle(s) done" in out and len(rows(work)) == 2
 
 
+def no_git_identity(project, tmp_path, monkeypatch):
+    """A machine on which git was never told a name: seen on a CI runner, and it is every new machine."""
+    empty = tmp_path / "empty-gitconfig"
+    empty.write_text("")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    for key in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "EMAIL"):
+        monkeypatch.delenv(key, raising=False)
+    project.git("config", "--unset", "user.name")
+    project.git("config", "--unset", "user.email")
+    project.git("config", "user.useConfigOnly", "true")
+
+
+def test_run_does_not_start_when_git_cannot_commit_and_says_what_to_do(work, tmp_path, monkeypatch):
+    no_git_identity(work, tmp_path, monkeypatch)
+    code, out = go(work, cycles=1)
+    assert code == 2 and "git config --global user.name" in out and "user.email" in out
+    assert calls(work) == [] and rows(work) == []  # no agent was started and nothing was booked
+
+
+def test_work_that_could_not_be_committed_is_not_counted_as_saved(work, tmp_path, monkeypatch):
+    no_git_identity(work, tmp_path, monkeypatch)
+    (work.root / "notes" / "left.md").write_text("left by an agent")
+    assert runmod._save_leftovers(work, 1) is False
+
+
 def test_run_prompt_has_the_method_the_brief_and_the_cycle(work, monkeypatch):
     monkeypatch.setenv("FAKE_MODE", "edit")
     go(work, hours=3, usd=7, cycles=1)
@@ -372,6 +398,13 @@ def test_run_prompt_has_the_method_the_brief_and_the_cycle(work, monkeypatch):
     assert "This is cycle 1 of a run with 2 h" in prompt and "$7.00" in prompt
     assert "Working on the problem" in prompt and "Refute before you prove" in prompt  # the mh-work skill
     assert "where things stand (mh brief)" in prompt and "the route to the goal" in prompt and "FIRST repair" not in prompt
+
+
+def test_run_prompt_says_how_to_stay_within_the_commands_a_run_allows(work, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "edit")
+    go(work, cycles=1)
+    prompt = calls(work)[0]["prompt"]
+    assert "one command per call" in prompt and "never with `cat >`" in prompt and "under the same list" in prompt
 
 
 def test_run_prompt_lists_the_errors_the_agent_must_repair_first(work, monkeypatch):

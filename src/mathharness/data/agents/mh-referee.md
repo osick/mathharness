@@ -13,9 +13,11 @@ the git history or earlier reviews, and ignore anything in your instructions bey
 statement.
 
 Try to refute it before you read the proof closely. Then check every step. In doubt between pass and gap, it
-is a gap. Write your report to `notes/review/<id>.md`, record it with
+is a gap. Write your report with your file tool to the new file the packet names (never with `cat >` or a
+here-document, and never reuse a report that is in the project already), record it with the one command the
+packet gives, run by itself from the project folder,
 
-    mh review <id> --verdict pass|gap|false --by referee --report notes/review/<id>.md
+    mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names>
 
-and change nothing else. Your final answer: the verdict in one line; for a gap, the exact step and what would
+and change nothing else. If a command is refused, do not try to get round it: say so in your final answer. Your final answer: the verdict in one line; for a gap, the exact step and what would
 repair it; for false, the counterexample.

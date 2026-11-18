@@ -8,9 +8,10 @@ small copy of one) in which `mh` said something that was wrong or hard to unders
 ## Working on the code
 
 ```bash
-uv venv && uv pip install -e . pytest pytest-cov ruff
+uv venv && uv pip install -e . pytest pytest-cov ruff mypy
 .venv/bin/python -m pytest -q             # about 20 seconds
 .venv/bin/python -m ruff check src tests
+.venv/bin/python -m mypy
 ```
 
 [AGENTS.md](AGENTS.md) says how the code base is laid out and what to hold on to; it is written for agents and
@@ -24,7 +25,7 @@ reads just as well for people. In short:
   A better sentence in a skill (`src/mathharness/data/skills/`) is often the better change.
 - **Plain words** wherever a mathematician reads: messages, skills, docs.
 
-A change comes with its tests, keeps the suite and the linter clean, and adds a line to
+A change comes with its tests, keeps the suite, the linter and the type check clean, and adds a line to
 `CHANGELOG.md` under "Unreleased". After a change under `src/mathharness/data/`, run `mh upgrade` in
 `examples/erdos-straus`.
 

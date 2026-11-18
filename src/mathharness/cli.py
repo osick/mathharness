@@ -208,6 +208,10 @@ def cmd_review(args: argparse.Namespace) -> int:
                        "or let another program review it:  mh review <id> --via claude|codex")
         verdict, report, model = args.verdict, _read_text(args.report), args.model or ""
         by = args.by or "reviewer"
+        earlier = review.on_record(project, node.id, report)
+        if earlier is not None:
+            raise Fail(f"This report is on record already ({project.rel(earlier)}). A review is a new reading of the "
+                       "present text: write your own report to a new file and record that.")
     if by.startswith("human:") and _headless_agent():
         raise Fail(HUMAN_ONLY)
     problems = review.lint_report(project, verdict, report)
@@ -270,7 +274,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     else:
         nodes = [n for n in ledger.bp if (n.lean or n.check)]
         if not args.all:  # only what has no passing machine check of the present text
-            nodes = [n for n in nodes if ledger.states[n.id].machine is None or ledger.states[n.id].machine.verdict != "pass"]
+            nodes = [n for n in nodes if (machine := ledger.states[n.id].machine) is None or machine.verdict != "pass"]
         if not (args.all or args.everything):  # and only what the goal rests on
             route = set(ledger.route())
             elsewhere = sum(1 for n in nodes if n.id not in route)
@@ -547,7 +551,8 @@ def cmd_hook(args: argparse.Namespace) -> int:
         if not isinstance(data, dict):
             return 0
         tool = str(data.get("tool_name") or "")
-        tin = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+        given = data.get("tool_input")
+        tin: dict = given if isinstance(given, dict) else {}
 
         def decide(decision: str, reason: str) -> int:
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,

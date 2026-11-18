@@ -2,15 +2,49 @@
 
 ## 1.0.0a2
 
-Prepared for going public.
+Checked against the real programs for the first time: Lean (4.12, 4.33 and 4.35, with and without Mathlib), and
+Claude Code in a session and in unattended runs. What that showed is fixed here.
+
+**Lean**
+
+- **Fixed:** `mh verify` reads a declaration whose name ends in a prime (`thm'`), and one named through an
+  alias. Both were recorded as failed with "Lean printed no axioms".
+- **Fixed:** the first `mh verify` in a new Lean project leaves a record that counts. The first `lake build`
+  writes `lake-manifest.json`, and the record was bound to the folder as it was before.
+- **Fixed:** a Lean definition is recorded with what it says, not only with its type, and every statement that
+  uses a definition shows it under "What Lean checked". A referee who compares a Lean statement with the words
+  now sees what the names in it mean, and a changed definition voids the comparison of everything that uses it.
+  After this update, `mh verify --all` records the definitions, and statements that use a Lean definition wait
+  for a referee to compare them again.
+
+**Reviews**
+
+- **Fixed:** the packet names a new file for every report and the one command that records it, and `mh review`
+  refuses a report that is already on record for the statement. In a real run a referee could not write its
+  report, and an older file of the same name was recorded in its place.
+- **Fixed:** `mh run` does not start on a machine where git was never told a name, and says how to tell it.
+  It started, could commit nothing, and took the uncommitted work of each cycle for progress. Found by the
+  first CI run.
+- **Changed:** an unattended run is told how to stay within the commands it may use. Compound commands and
+  here-documents were refused, and the work in them was lost.
+
+**Working with others**
+
+- **New:** `docs/sharing.md`: several people on one blueprint, and `mh check` on every pull request. A new
+  project keeps both sides' lines when two branches booked runs (`.gitattributes`).
+
+**The page**
+
+- **Fixed:** the live page (`mh view --serve`) gives out the page and KaTeX only; its filter could be walked
+  around with `..`. A port that does not exist gets a plain message. The runs table names a referee's run.
+
+**The project itself**
 
 - **Changed:** a project's session hook installs the release the project was set up with, not whatever is
   newest. The source package holds only what is in the repository.
 - **New:** `SECURITY.md` says what an agent may do on your machine in each way of running it; the README has
   the short form. `CONTRIBUTING.md`, `CITATION.cff`.
-- **New:** `docs/sharing.md`: several people on one blueprint, and `mh check` on every pull request. A new
-  project keeps both sides' lines when two branches booked runs (`.gitattributes`).
-- **Changed:** CI also runs on macOS and checks what the packages contain.
+- **Changed:** CI also runs on macOS, type-checks and checks what the packages contain.
 
 ## 1.0.0a1
 

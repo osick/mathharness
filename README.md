@@ -146,7 +146,7 @@ mathharness starts the agent program you chose and does not sandbox it.
   coverage above 90%; CI runs them on Linux and macOS.
 - Claude Code, headless, worked the [example](examples/erdos-straus) for real: three cycles, $1.67 booked. The
   banner and the first questions were seen in a session.
-- The Lean check is tested against a simulated `lake` only; it has not yet run against a real toolchain.
+- The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
 - Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
   `mh.toml` changes them). Neither has yet been run against the real program here.
 

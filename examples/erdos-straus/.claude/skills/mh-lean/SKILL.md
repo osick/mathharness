@@ -28,7 +28,11 @@ only after its proof in words is reviewed, unless the mathematician asks otherwi
      language-server tools would make this several times faster.
 
    These tools help you write the proof. They decide nothing: `mh verify` does.
-4. **Link it.** Add `lean: Full.Declaration.Name` to the statement's header (a list for several).
+4. **Link it.** Add `lean: Full.Declaration.Name` to the statement's header (a list for several). Every
+   definition of your own that the Lean statement mentions needs its own blueprint statement of kind
+   `definition` with its `lean:` name, linked (`[[id]]`) from each statement that uses it: `mh verify` then
+   records what the Lean definition says next to the statement, and the referee compares both with the words.
+   A Lean definition without a blueprint statement is one nobody has compared.
 5. **Verify.** `mh verify <id>` builds the module, prints the axioms and records what Lean actually checked.
    A failure tells you why.
 6. **Have the statement compared.** A fresh `mh-referee` reviews the statement again: the packet now shows the

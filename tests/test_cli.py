@@ -304,6 +304,18 @@ def test_review_records_a_good_report_and_says_what_it_is_now(mh, goal_project, 
     assert len(recs) == 1 and recs[0].verdict == "pass" and recs[0].by == "agent-a"
 
 
+def test_review_refuses_a_report_that_is_on_record_already(mh, goal_project, report_file):
+    # seen in a real run: a referee could not write its report, and an older file of the same name was recorded
+    assert mh("review", "l1", "--verdict", "pass", "--by", "referee", "--report", str(report_file)).code == 0
+    statement = goal_project.root / "blueprint/l1.md"
+    statement.write_text(statement.read_text() + "\nAnd one more step.\n")
+    r = mh("review", "l1", "--verdict", "pass", "--by", "another referee", "--report", str(report_file))
+    assert r.code == 2 and "is on record already" in r.err and "new file" in r.err
+    assert len(evidence.load(goal_project)["l1"]) == 1
+    report_file.write_text(report_file.read_text().replace("n = 0, 1, 2", "n = 0, 1, 2, 3"))
+    assert mh("review", "l1", "--verdict", "pass", "--by", "another referee", "--report", str(report_file)).code == 0
+
+
 def test_review_reads_the_report_from_stdin(mh, goal_project):
     r = mh("review", "l1", "--verdict", "gap", "--report", "-", stdin=good_report())
     assert r.code == 0 and "is now: gap" in r.out and "a review found a hole" in r.out
