@@ -268,3 +268,27 @@ def test_an_unparsable_settings_file_is_not_destroyed(tmp_path):
     kept = [p for p in (root / ".claude").iterdir() if p.is_file() and "opus-special-marker" in p.read_text()]
     assert kept
 
+
+# --- mh upgrade --lean-tools: the Lean language-server tools for agents, registered for Claude Code -------------------------
+def test_lean_tools_are_registered_only_when_asked_for(fresh):
+    scaffold.write_agent_files(fresh, "p", "P")
+    assert not (fresh / ".mcp.json").exists()
+    said = scaffold.lean_tools(fresh)
+    servers = json.loads((fresh / ".mcp.json").read_text())["mcpServers"]
+    assert servers["lean-lsp"] == {"command": "uvx", "args": ["lean-lsp-mcp"]}
+    assert "wrote" in said and ".mcp.json" in said
+
+
+def test_lean_tools_keep_the_servers_that_are_registered_already(fresh):
+    (fresh / ".mcp.json").write_text(json.dumps({"mcpServers": {"mine": {"command": "x"}}, "other": 1}))
+    scaffold.lean_tools(fresh)
+    data = json.loads((fresh / ".mcp.json").read_text())
+    assert data["mcpServers"]["mine"] == {"command": "x"} and "lean-lsp" in data["mcpServers"] and data["other"] == 1
+    before = (fresh / ".mcp.json").read_text()
+    assert "already" in scaffold.lean_tools(fresh) and (fresh / ".mcp.json").read_text() == before
+
+
+def test_lean_tools_leave_a_file_alone_that_is_not_plain_json(fresh):
+    (fresh / ".mcp.json").write_text("{ not json")
+    said = scaffold.lean_tools(fresh)
+    assert (fresh / ".mcp.json").read_text() == "{ not json" and "by hand" in said

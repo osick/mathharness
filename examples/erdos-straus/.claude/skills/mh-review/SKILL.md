@@ -37,6 +37,8 @@ What a good referee does:
 - **For a Lean proof, reads the Lean statement back first**, before the words: what it literally asserts, its
   edge cases, whether it is vacuous. Lean certifies the Lean statement, not the sentence beside it.
 - **For a cited result, compares with the source**: same hypotheses, same conclusion, and the place in it.
+  Quotes the passage word for word from the copy, each passage as a block quote (lines starting with `>`):
+  `mh` looks the quotes up in the copy and does not take a `pass` when none of them is there.
 - **Decides.** pass - you tried to break it and could not. gap - it may be true but is not proved as written.
   false - you have a counterexample. In doubt between pass and gap: gap.
 

@@ -84,6 +84,10 @@ def cmd_upgrade(args: argparse.Namespace) -> int:
     project = _project(args)
     for line in write_agent_files(project.root, project.name, project.problem_title()):
         print(f"  {line}")
+    if args.lean_tools:
+        from .scaffold import lean_tools
+
+        print(f"  {lean_tools(project.root)}")
     print("The agents' instructions in this project now match mathharness " + __version__ + ".")
     return 0
 
@@ -215,15 +219,23 @@ def cmd_review(args: argparse.Namespace) -> int:
     if by.startswith("human:") and _headless_agent():
         raise Fail(HUMAN_ONLY)
     problems = review.lint_report(project, verdict, report)
-    if problems and not by.startswith("human:"):
-        if args.via:
-            report += "\n\n> mathharness: this report was taken although " + "; ".join(problems) + "."
-        else:
-            raise Fail("The report is not taken:\n" + "\n".join(f"  - {p}" for p in problems) +
+    looked_up, not_found = review.quotes(project, node, verdict, report)
+    if not by.startswith("human:"):
+        refused = [p for p in ([] if args.via else problems) + [not_found] if p]
+        if refused:
+            if args.via:  # what the other program wrote is not lost with the refusal
+                print(report + "\n")
+            raise Fail("The report is not taken:\n" + "\n".join(f"  - {p}" for p in refused) +
                        "\nA review shows its work. `mh packet " + node.id + "` says what is asked.")
+        if problems:
+            report += "\n\n> mathharness: this report was taken although " + "; ".join(problems) + "."
+    if looked_up:
+        report = report.rstrip() + "\n\n> mathharness: " + looked_up
     path = review.record(project, ledger, node, verdict, by, report, model=model)
     after = Ledger(project).states[node.id]
     print(f"Recorded: {verdict} by {by}  ({project.rel(path)})")
+    if looked_up:
+        print(looked_up[0].upper() + looked_up[1:])
     print(f"{node.title} [{node.id}] is now: {after.status}" + (f" ({after.how})" if after.how else ""))
     for note in after.notes:
         print(f"  - {note}")
@@ -435,8 +447,26 @@ def cmd_paper(args: argparse.Namespace) -> int:
     from . import paper
 
     project = _project(args)
+    if args.leanblueprint:
+        from . import leanblueprint
+
+        out, summary = leanblueprint.export(project, Path(args.out) if args.out else None, solid_only=args.solid_only)
+        print(f"The blueprint as the content file of a Lean blueprint: {project.rel(out)}\n{summary}\n"
+              "In a leanblueprint project it takes the place of blueprint/src/content.tex.")
+        return 0
     out = paper.build(project, Path(args.out) if args.out else None, solid_only=args.solid_only)
     print(f"LaTeX written: {project.rel(out)}\nCompile with:  latexmk -pdf {project.rel(out)}   (or tectonic)")
+    return 0
+
+
+def cmd_import_blueprint(args: argparse.Namespace) -> int:
+    from . import leanblueprint
+
+    project = _project(args)
+    try:
+        print(leanblueprint.import_tex(project, Path(args.file), dry_run=args.dry_run))
+    except ValueError as e:
+        raise Fail(str(e)) from e
     return 0
 
 
@@ -482,6 +512,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         ("git", have("git"), True, "needed: the record lives in git"),
         ("claude", have("claude"), False, "Claude Code: an agent program (one is enough)"),
         ("codex", have("codex"), False, "Codex: an agent program; also a reviewer of another model family"),
+        ("openmath", "key set" if os.environ.get("OPENMATHMODEL_PLATFORM_TOKEN") else "", False,
+         "Open Math OS: a reviewer of a third model family; needs your platform key in OPENMATHMODEL_PLATFORM_TOKEN"),
         ("lake", have("lake"), False, "Lean: only for machine-checked proofs (https://lean-lang.org/install/)"),
         ("latexmk", have("latexmk") or have("tectonic"), False, "TeX: only to compile `mh paper`"),
     ]
@@ -649,7 +681,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--by", help="who reviewed (a name or a role)")
     s.add_argument("--report", help="the report as a Markdown file, or - for standard input")
     s.add_argument("--model", help="the reviewer's model, for the record")
-    s.add_argument("--via", metavar="HOST", help="start this agent program headless as the reviewer (claude, codex, ...)")
+    s.add_argument("--via", metavar="HOST", help="start this agent program headless as the reviewer (claude, codex, openmath, ...)")
 
     s = add("verify", cmd_verify, "run the machine checks: Lean builds and computations")
     s.add_argument("ids", nargs="*")
@@ -700,6 +732,13 @@ def build_parser() -> argparse.ArgumentParser:
     s = add("paper", cmd_paper, "write the blueprint as a LaTeX paper skeleton")
     s.add_argument("--out", help="the .tex file (default paper/main.tex)")
     s.add_argument("--solid-only", action="store_true", help="leave out what is not solid")
+    s.add_argument("--leanblueprint", action="store_true",
+                   help="write paper/blueprint/content.tex instead: the blueprint as the content file of a Lean blueprint")
+
+    s = add("import-blueprint", cmd_import_blueprint,
+            "read a Lean blueprint (the content.tex of a leanblueprint project) into statement files")
+    s.add_argument("file", help="the content file, usually blueprint/src/content.tex in the Lean project")
+    s.add_argument("--dry-run", action="store_true", help="write nothing; say what would be written")
 
     s = add("run", cmd_run, "let the agents work unattended, inside a budget")
     s.add_argument("--hours", type=float, help="stop after this many hours (default: mh.toml, 2)")
@@ -712,7 +751,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--stop", action="store_true", help="stop a run after its current cycle")
 
     add("doctor", cmd_doctor, "what is installed, and whether this project is in order")
-    add("upgrade", cmd_upgrade, "refresh the agents' instructions in this project to this version")
+    s = add("upgrade", cmd_upgrade, "refresh the agents' instructions in this project to this version")
+    s.add_argument("--lean-tools", action="store_true",
+                   help="also register the Lean language-server tools for agents (lean-lsp-mcp) in .mcp.json")
 
     s = add("hook", cmd_hook, argparse.SUPPRESS)
     s.add_argument("event", choices=("session-start", "pre-tool"))

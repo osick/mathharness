@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -42,6 +43,9 @@ BUILTIN: dict[str, dict[str, Any]] = {
         "json": False,
     },
     "gemini": {"cmd": ["gemini", "-p", "{prompt}"], "model": ["--model", "{model}"], "json": False},
+    # An agent of a project on the Open Math OS platform, as a referee: it gets the prompt and no file (openmath.py).
+    "openmath": {"cmd": [sys.executable, "-m", "mathharness.openmath"], "stdin": True, "model": ["--model", "{model}"],
+                 "json": False},
 }
 
 
