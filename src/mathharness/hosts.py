@@ -23,7 +23,8 @@ BUILTIN: dict[str, dict[str, object]] = {
         "stdin": True,
         "model": ["--model", "{model}"],
         "usd": ["--max-budget-usd", "{usd}"],
-        # An unattended run may edit files in the project and run mh, python, lake and local git; nothing else.
+        # A run may edit files in the project and run mh, python, lake and local git, and read the web. Python and
+        # lake run any code the agent writes: the list keeps a run in order, it is not a sandbox (see SECURITY.md).
         "work": ["--permission-mode", "acceptEdits", "--allowedTools", "Bash(mh *)", "Bash(python3 *)", "Bash(lake *)",
                  "Bash(git add *)", "Bash(git commit *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
                  "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)", "WebSearch", "WebFetch"],

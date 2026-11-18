@@ -108,7 +108,7 @@ def run_check(project: Project, bp: Blueprint, node: Node) -> Path:
         problem = "" if code == 0 else f"the command ended with exit code {code}"
         if code in (126, 127) or (code != 0 and _MISSING.search(err)):
             why = next((ln.strip() for ln in err.splitlines() if _MISSING.search(ln)), f"exit code {code}")
-            raise CouldNotRun(f"the command could not be run here: {why[:200]}")
+            raise CouldNotRun(f"the command could not be run here: {why[:600]}")
     except subprocess.TimeoutExpired as e:
         code, out, err = -1, (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or ""), ""
         problem = f"the command did not finish within {timeout} s (set `timeout:` in the header to allow more)"

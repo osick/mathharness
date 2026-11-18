@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "mathharness"
-dynamic = ["version"]
+dynamic = ["version", "readme"]
 description = "A research blueprint that AI agents and a mathematician work on together: every statement checked before it counts."
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -34,8 +33,28 @@ path = "src/mathharness/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/mathharness"]
 
+# The source package holds what is in the repository and nothing else that lies in the folder.
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "docs", "examples", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md",
+                "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff"]
+
+# On PyPI the README's pictures and links need full addresses, at the version that was published.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="(docs/[^"]+)"'
+replacement = '\1="https://raw.githubusercontent.com/osick/mathharness/v$HFPR_VERSION/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(((?:docs|examples)/[^)]+|SECURITY\.md|CONTRIBUTING\.md|CHANGELOG\.md)\)'
+replacement = '](https://github.com/osick/mathharness/blob/v$HFPR_VERSION/\1)'
+
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

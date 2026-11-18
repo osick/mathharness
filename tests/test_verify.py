@@ -127,6 +127,13 @@ def could_not_run(project, node_id, func=None):
     return str(e.value)
 
 
+def test_run_check_missing_script_is_named_even_at_the_end_of_a_long_path(project):
+    # seen on macOS, where the paths of Python and of the temporary folder alone fill 200 characters
+    deep = "code/" + "/".join(["a-folder-with-a-long-name"] * 8)
+    write_node(project, "c", "computation", body="S.", check=f"{sys.executable} {deep}/missing_script.py", bounds="n<3")
+    assert "missing_script.py" in could_not_run(project, "c")
+
+
 @pytest.mark.parametrize("command", ["definitely-not-a-command-xyz", "exit 127", "exit 126", "python3 code/missing_script.py"])
 def test_run_check_that_cannot_be_run_raises_and_records_nothing(project, command):
     write_node(project, "c", "computation", body="S.", check=command, bounds="n<3")

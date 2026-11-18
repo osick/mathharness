@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0a2
+
+Prepared for going public.
+
+- **Changed:** a project's session hook installs the release the project was set up with, not whatever is
+  newest. The source package holds only what is in the repository.
+- **New:** `SECURITY.md` says what an agent may do on your machine in each way of running it; the README has
+  the short form. `CONTRIBUTING.md`, `CITATION.cff`.
+- **New:** `docs/sharing.md`: several people on one blueprint, and `mh check` on every pull request. A new
+  project keeps both sides' lines when two branches booked runs (`.gitattributes`).
+- **Changed:** CI also runs on macOS and checks what the packages contain.
+
 ## 1.0.0a1
 
 The first public version.

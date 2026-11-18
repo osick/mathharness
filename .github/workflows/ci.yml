@@ -6,16 +6,33 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv venv --python ${{ matrix.python }}
-      - run: uv pip install -e . pytest ruff
+      - run: uv pip install -e . pytest pytest-cov ruff
       - run: uv run ruff check src tests
-      - run: uv run pytest -q
+      - run: uv run pytest -q --cov=mathharness --cov-fail-under=90
       - name: the example project is consistent
         run: uv run mh -C examples/erdos-straus check
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv build
+      - name: the packages hold what they should, and nothing else
+        run: python3 .github/check_packages.py dist
+      - name: the wheel works on a bare Python
+        run: |
+          uv venv --python 3.11 bare
+          uv pip install --python bare/bin/python dist/*.whl
+          bare/bin/mh init /tmp/first-project
+          bare/bin/mh -C /tmp/first-project check
