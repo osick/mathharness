@@ -10,13 +10,15 @@ from __future__ import annotations
 import base64
 import hashlib
 import html
+import http.server
 import json
 import re
 import shutil
+import socketserver
 import threading
 import unicodedata
 from datetime import UTC, datetime
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
 
 from . import __version__, mdlite
@@ -109,6 +111,15 @@ def _copy_katex(dest: Path) -> None:
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, target)
+
+
+class ThreadingHTTPServer(http.server.ThreadingHTTPServer):
+    """Python's server without one thing: at start it asks the network for the name of this machine, which on
+    some systems takes many seconds. The page is served on 127.0.0.1 and needs no name."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = str(self.server_address[0]), int(self.server_address[1])
 
 
 def serve(project: Project, port: int = 8377) -> int:
