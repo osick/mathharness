@@ -9,7 +9,7 @@ dist = Path(sys.argv[1])
 sdist = next(dist.glob("*.tar.gz"))
 wheel = next(dist.glob("*.whl"))
 
-TOP = {"src", "tests", "docs", "examples", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "CLAUDE.md",
+TOP = {"src", "tests", "docs", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "CLAUDE.md",
        "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff", "pyproject.toml", "PKG-INFO", ".gitignore"}
 with tarfile.open(sdist) as t:
     top = {name.split("/")[1] for name in t.getnames() if "/" in name}
@@ -24,6 +24,6 @@ for needed in ("mathharness/cli.py", "mathharness/data/skills/mh-work/SKILL.md",
                "mathharness/data/templates/mh.toml", "mathharness/data/katex/katex.min.js", "mathharness/data/katex/LICENSE"):
     if needed not in names:
         sys.exit(f"the wheel lacks {needed}")
-if 'src="docs/' in meta or "](docs/" in meta:
+if 'src="docs/' in meta or "](docs/" in meta or "](benchmark)" in meta:
     sys.exit("the README on PyPI would have pictures or links that lead nowhere")
 print(f"{sdist.name} and {wheel.name} are in order")

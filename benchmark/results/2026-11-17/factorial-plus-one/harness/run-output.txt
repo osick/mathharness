@@ -1,0 +1,34 @@
+Running on claude (claude-opus-5-5): at most 0.75 h and $3. Ctrl-C stops after the current cycle's work is saved.
+
+cycle 1: started 22:18; next: plan 
+cycle 1: 2 min, $0.65; solid 0/0 → 1/3
+    1 tool call(s) were refused for lack of permission, e.g. Bash: time python3 code/brocard_search.py 200000; python3 -c "
+    (allow them in the agent program's settings, or run inside a sandbox with --unattended)
+    - Berndt & Galway (2000), the search up to 10⁹, to raise the proved bound.
+    - Overholt (1993), which shows that a weak form of the abc conjecture implies there are only finitely many solutions. That gives a conditional partial answer.
+    Then prove unconditional restrictions on a hypothetical large solution, starting from the factorisation (m−1)(m+1) = n!, where gcd(m−1, m+1) = 2.
+
+cycle 2: started 22:21; next: prove no-large-solution
+cycle 2: 2 min, $0.75; solid 1/3 → 2/5
+    3 tool call(s) were refused for lack of permission, e.g. Bash: cd /tmp && python3 -c "
+    (allow them in the agent program's settings, or run inside a sandbox with --unattended)
+    - Overholt (1993): a weak form of the abc conjecture implies only finitely many solutions.
+    - Berndt and Galway (2000): no solutions for n < 10⁹.
+    Then attack the unitary-divisor conjecture on a special family, for example by bounding how close a product of prime powers from n!/4 can come to √N.
+
+cycle 3: started 22:23; next: prove no-large-unitary-split
+cycle 3: 2 min, $0.57; solid 2/5 → 2/5
+    2 tool call(s) were refused for lack of permission, e.g. Bash: cd /tmp && python3 -c "
+    (allow them in the agent program's settings, or run inside a sandbox with --unattended)
+    The proof uses Wilson's theorem, (p−1)! ≡ −1 (mod p). It gives m² ≡ 0, 2 or ½ (mod p) in the three cases, and 2 is a square mod p exactly when p ≡ ±1 (mod 8). The known solutions n = 4, 5, 7 all pass 
+    **What it changed:** It proves the open crux ("for n > 200000, no unitary divisor of n!/4 is within 1 of its cofactor", which is Brocard's problem) for every n near such a prime. Nothing about n far f
+    **What should come next:** The next step is to put this lemma on the route. Restate the crux as covering only the n that the lemma does not exclude, and have the reduction "No solution with n > 200000
+
+cycle 4: started 22:25; next: prove no-large-unitary-split
+cycle 4: 2 min, $0.92; solid 2/5 → 2/5
+    **What I did:** I proved a new lemma, "Quadratic-residue obstruction from any prime above n", and a blind referee passed it, so it is now reviewed. It says: if n!+1 = m² and p > n is a prime, set k = 
+    **What it changed:** The earlier Wilson-type obstructions lemma is the special case k = 1, 2, 3. The new lemma rules out n whenever any prime above n fails the test; for example, k = 4 requires 42 to 
+    **What should come next:** Turn this test into a sieve computation that extends the verified range well beyond 200000, as the large searches in the literature did. Separately, have a scout find and pr
+
+Stopped: the money is spent. 4 cycle(s), $2.89. 2 of 5 statements on the route are solid.
+See where things stand with `mh status`, or read it as a page with `mh view`.

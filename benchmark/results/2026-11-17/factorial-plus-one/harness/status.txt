@@ -1,0 +1,17 @@
+When is n! + 1 a perfect square?
+goal   The solutions of n!+1 = m^2 [main]  reviewed, rests on unchecked
+route  2 of 5 statements solid  ██████████░░░░░░░░░░░░░░   unattended runs: 5, $2.89, 0.2 h
+
+next
+  prove   no-large-unitary-split   For n > 200000, no unitary diviso… a conjecture the goal rests on: prove it, refute it, or route around…
+
+the route to the goal
+  ✔ brocard-search-small     No solutions of n!+1=m^2 for n up to 200000 o… verified (re-run)
+  ● brocard-unitary-split    n!+1 is a square iff n!/4 splits into two uni… reviewed
+  ○ no-large-unitary-split   For n > 200000, no unitary divisor of n!/4 is… open
+  ● no-large-solution        No solution with n > 200000 (Brocard's proble… reviewed, rests on unchecked
+  ● main                     The solutions of n!+1 = m^2                    reviewed, rests on unchecked
+
+not on the route to the goal
+  ● prime-shift-obstruction  Quadratic-residue obstruction from any prime…  reviewed
+  ● wilson-obstructions      Wilson-type obstructions near a prime          reviewed

@@ -67,3 +67,6 @@ The same problems, with the harness and with a plain four-line prompt in the sam
 statements that survive an expert's reading, and how many messages the mathematician had to write. A harness
 that does not win that comparison should get smaller. It has to be run again with each model generation,
 because a stronger model absorbs yesterday's harness.
+
+[benchmark/](../benchmark) holds that comparison as a script, with its problems, its protocol and the results so
+far - including what they do not show.

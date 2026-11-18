@@ -1,6 +1,7 @@
 ---
 kind: lemma
 title: Integers congruent to 2 modulo 3 are solvable
+lean: ErdosStraus.two_mod_three
 ---
 Every integer $n \ge 2$ with $n \equiv 2 \pmod 3$ is [[solvable]].
 
