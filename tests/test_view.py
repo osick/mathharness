@@ -789,3 +789,14 @@ def test_serve_cannot_be_walked_around_to_other_files(viewed, serve):
 def test_serve_with_a_port_that_does_not_exist_says_so(viewed, capsys):
     assert view.serve(viewed, port=70000) == 2
     assert "between 1 and 65535" in capsys.readouterr().out
+
+
+def test_serve_starts_without_asking_the_network_for_the_name_of_this_machine(viewed, serve, monkeypatch):
+    # seen in CI on macOS: Python's HTTP server looks up the host's name when it starts, which there can take
+    # longer than ten seconds; the page is served on 127.0.0.1 and needs no name
+    def lookup(*args, **kwargs):
+        raise AssertionError("the name of the machine was looked up")
+
+    monkeypatch.setattr(socket, "getfqdn", lookup)
+    at = serve(viewed)
+    assert at.get("/")[0] == 200

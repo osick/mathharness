@@ -46,6 +46,8 @@ Claude Code in a session and in unattended runs. What that showed is fixed here.
 
 - **Fixed:** the live page (`mh view --serve`) gives out the page and KaTeX only; its filter could be walked
   around with `..`. A port that does not exist gets a plain message. The runs table names a referee's run.
+- **Fixed:** the live page starts without asking the network for the name of the machine, which on macOS could
+  take longer than ten seconds. Found by CI.
 
 **The project itself**
 
