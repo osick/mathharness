@@ -1,0 +1,9 @@
+Which cycles and paths have only integer eigenvalues?
+goal   The integral cycles and paths [main]  reviewed
+route  3 of 3 statements solid  ████████████████████████   unattended runs: 1, $0.86, 0.0 h
+       The goal is solid: it and everything it rests on is checked.
+
+the route to the goal
+  ● cycle-eigenvalues        Eigenvalues of the cycle                       reviewed
+  ● path-eigenvalues         Eigenvalues of the path                        reviewed
+  ● main                     The integral cycles and paths                  reviewed

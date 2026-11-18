@@ -1,6 +1,7 @@
 ---
 kind: lemma
 title: Integers congruent to 3 modulo 4 are solvable
+lean: ErdosStraus.three_mod_four
 ---
 Every integer $n \ge 3$ with $n \equiv 3 \pmod 4$ is [[solvable]].
 

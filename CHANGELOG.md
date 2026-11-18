@@ -3,7 +3,8 @@
 ## 1.0.0a2
 
 Checked against the real programs for the first time: Lean (4.12, 4.33 and 4.35, with and without Mathlib), and
-Claude Code in a session and in unattended runs. What that showed is fixed here.
+Claude Code in a session and in unattended runs that put the example's elementary statements into Lean. What
+that showed is fixed here.
 
 **Lean**
 
@@ -41,6 +42,8 @@ Claude Code in a session and in unattended runs. What that showed is fixed here.
   and `mh paper --leanblueprint` writes one. What the file calls formalised is not taken over as a status.
 - **New:** `docs/sharing.md`: several people on one blueprint, and `mh check` on every pull request. A new
   project keeps both sides' lines when two branches booked runs (`.gitattributes`).
+- **New:** `benchmark/`: the comparison with a plain four-line prompt, as four problems, a protocol and a
+  script anybody can run, with the first results.
 
 **The page**
 
@@ -53,7 +56,8 @@ Claude Code in a session and in unattended runs. What that showed is fixed here.
   newest. The source package holds only what is in the repository.
 - **New:** `SECURITY.md` says what an agent may do on your machine in each way of running it; the README has
   the short form. `CONTRIBUTING.md`, `CITATION.cff`.
-- **Changed:** CI also runs on macOS, type-checks and checks what the packages contain.
+- **New:** the example has Lean proofs of its seven elementary statements (core Lean, no Mathlib), and CI
+  re-runs them from a clean clone. CI also runs on macOS, type-checks and checks what the packages contain.
 
 ## 1.0.0a1
 

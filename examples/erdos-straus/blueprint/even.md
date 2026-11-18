@@ -1,6 +1,7 @@
 ---
 kind: lemma
 title: Every even integer is solvable
+lean: ErdosStraus.even
 ---
 Every even integer $n \ge 2$ is [[solvable]].
 

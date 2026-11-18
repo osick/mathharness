@@ -1,6 +1,7 @@
 ---
 kind: lemma
 title: Integers congruent to 5 modulo 8 are solvable
+lean: ErdosStraus.five_mod_eight
 ---
 Every integer $n \ge 5$ with $n \equiv 5 \pmod 8$ is [[solvable]].
 

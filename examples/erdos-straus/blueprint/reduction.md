@@ -1,6 +1,7 @@
 ---
 kind: proposition
 title: Only the residue class 1 modulo 24 is left
+lean: ErdosStraus.reduction
 ---
 Every integer $n \ge 2$ with $n \not\equiv 1 \pmod{24}$ is [[solvable]].
 

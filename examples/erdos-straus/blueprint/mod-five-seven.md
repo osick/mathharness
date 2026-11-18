@@ -1,8 +1,9 @@
 ---
 kind: lemma
 title: The classes 2, 3 modulo 5 and 3, 5, 6 modulo 7 inside 1 modulo 24
+lean: ErdosStraus.mod_five_seven
 ---
-Let $n$ be an integer with $n \equiv 1 \pmod{24}$. If $n \equiv 2$ or $3 \pmod 5$, or if $n \equiv 3$, $5$ or
+Let $n \ge 2$ be an integer with $n \equiv 1 \pmod{24}$. If $n \equiv 2$ or $3 \pmod 5$, or if $n \equiv 3$, $5$ or
 $6 \pmod 7$, then $n$ is [[solvable]].
 
 ## Proof

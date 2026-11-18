@@ -12,6 +12,7 @@ This repository is the harness itself, not a research project. Read `README.md` 
 | `tests/` | pytest. Real files in temporary projects, a fake `lake` and a fake agent program; no network, no model. |
 | `examples/erdos-straus/` | A complete small project, worked by real agents. CI checks it stays consistent. |
 | `docs/` | Concepts, commands, the design and its reasons. |
+| `benchmark/` | The comparison with a plain prompt: problems, protocol, the script, results. |
 
 ## Working here
 

@@ -35,7 +35,7 @@ packages = ["src/mathharness"]
 
 # The source package holds what is in the repository and nothing else that lies in the folder.
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "tests", "docs", "examples", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md",
+only-include = ["src", "tests", "docs", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md",
                 "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff"]
 
 # On PyPI the README's pictures and links need full addresses, at the version that was published.
@@ -50,7 +50,7 @@ pattern = '(src|srcset)="(docs/[^"]+)"'
 replacement = '\1="https://raw.githubusercontent.com/osick/mathharness/v$HFPR_VERSION/\2"'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
-pattern = '\]\(((?:docs|examples)/[^)]+|SECURITY\.md|CONTRIBUTING\.md|CHANGELOG\.md)\)'
+pattern = '\]\(((?:docs|examples|benchmark)[^)]*|SECURITY\.md|CONTRIBUTING\.md|CHANGELOG\.md)\)'
 replacement = '](https://github.com/osick/mathharness/blob/v$HFPR_VERSION/\1)'
 
 [dependency-groups]
@@ -68,6 +68,7 @@ files = ["src/mathharness"]
 line-length = 120
 target-version = "py311"
 src = ["src", "tests"]
+extend-exclude = ["benchmark/results", "examples"]   # what agents wrote stays as they wrote it
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
