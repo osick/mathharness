@@ -8,7 +8,10 @@ import subprocess
 from importlib import resources
 from pathlib import Path
 
-SOURCE = "git+https://github.com/osick/mathharness"
+from . import __version__
+
+# What a project's session hook installs when `mh` is missing: this release, not whatever is newest.
+SOURCE = f"git+https://github.com/osick/mathharness@v{__version__}"
 HOOK = 'sh "$CLAUDE_PROJECT_DIR/.claude/mh-hook.sh"'
 ALLOW = ["Bash(mh *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"]
 
@@ -98,6 +101,7 @@ def init(root: Path, title: str = "", git: bool = True) -> list[str]:
     _write(root / "mh.toml", _fill(_data("templates", "mh.toml"), **values), made, root)
     _write(root / "PROBLEM.md", _fill(_data("templates", "PROBLEM.md"), **values), made, root, overwrite=False)
     _write(root / ".gitignore", _data("templates", "gitignore"), made, root, overwrite=False)
+    _write(root / ".gitattributes", _data("templates", "gitattributes"), made, root, overwrite=False)
     for d in ("blueprint", "journal", "refs", "code", "notes"):
         (root / d).mkdir(exist_ok=True)
         keep = root / d / ".gitkeep"

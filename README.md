@@ -56,6 +56,10 @@ mh init ~/math/my-problem
 cd ~/math/my-problem && claude                               # or codex
 ```
 
+It runs on Linux and macOS (on Windows: inside WSL) and needs Python 3.11 or newer and git. When Claude Code
+opens the folder for the first time it asks whether you trust it and lists four permissions `mh init` has set:
+`mh` itself and three git commands that only read.
+
 Then say: **"set up the problem with me."** The agent interviews you for ten minutes, writes `PROBLEM.md` in
 your words, and sketches a first route to the goal. After that you talk to it as you would to a collaborator:
 
@@ -109,20 +113,49 @@ what it uses - and nothing of how the author got there. Its report must show the
 - It is not a proof engine. It is the layer that says what counts - and it stays out of the way otherwise.
 - It does not hide failures. Dead ends are first-class: every fresh agent reads them before it starts.
 
+## Next to other tools
+
+- **[leanblueprint](https://github.com/PatrickMassot/leanblueprint)** gave large formalisation projects their
+  form: a graph of statements, each tied to its Lean declaration. mathharness uses that form for research that
+  is still open, where most statements have no Lean proof yet and a referee's reading has to stand in.
+- **Agent platforms and proof search** (Open Math OS with its Open Math Harness, and others) run agents, swarms
+  and Lean search on their own machines. mathharness runs nothing of that kind. It keeps the record of what is
+  checked, on your machine, with the agent program you already use.
+- **A plain prompt in the same agent program** is the comparison that matters; [the design page](docs/design.md)
+  says how it is made.
+
+## What an agent may do on your machine
+
+mathharness starts the agent program you chose and does not sandbox it.
+
+- In a session you talk to, the program's own permission rules apply; `mh init` allows it `mh` and three git
+  commands that only read.
+- `mh run` lets the agent edit files in the project, run `mh`, Python, `lake` and local git commands, and read
+  the web. Python and `lake` run whatever code the agent writes, so this is a working order, not a wall.
+  `mh run --unattended` lifts every limit and belongs in a container or a virtual machine.
+- `mh verify` runs the commands a project's computations name and builds its Lean code. In a project you did
+  not write, read `blueprint/` and `code/` before you run it.
+
+[SECURITY.md](SECURITY.md) has the details and says how to report a problem.
+
 ## Status
 
 1.0.0 alpha. What is tested and what is not:
 
-- The core - statements, seals, status, checks, the run loop, hooks, the page - has 873 tests.
-- Claude Code, headless, worked the [example](examples/erdos-straus) for real: three cycles, $1.67 booked.
+- The core - statements, seals, status, checks, the run loop, hooks, the page - is covered by tests, with line
+  coverage above 90%; CI runs them on Linux and macOS.
+- Claude Code, headless, worked the [example](examples/erdos-straus) for real: three cycles, $1.67 booked. The
+  banner and the first questions were seen in a session.
 - The Lean check is tested against a simulated `lake` only; it has not yet run against a real toolchain.
-- Codex goes through `AGENTS.md` and a configurable command line (`[hosts.codex]` in `mh.toml`); its flags are
-  untested here.
+- Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
+  `mh.toml` changes them). Neither has yet been run against the real program here.
 
 Expect the file format to stay and details to move.
 
 **Read on:** [concepts in one page](docs/concepts.md) · [commands](docs/commands.md) ·
-[a worked example](examples/erdos-straus) · [why it is built this way](docs/design.md)
+[a worked example](examples/erdos-straus) · [several people on one blueprint](docs/sharing.md) ·
+[why it is built this way](docs/design.md)
 
-MIT licence, copyright 2026 Oliver Sick. Questions and bugs:
-[the issue tracker](https://github.com/osick/mathharness/issues).
+MIT licence, copyright 2026 Oliver Sick. If you use it in work you publish, [CITATION.cff](CITATION.cff) says how
+to cite it. Questions and bugs: [the issue tracker](https://github.com/osick/mathharness/issues); how to
+contribute: [CONTRIBUTING.md](CONTRIBUTING.md).

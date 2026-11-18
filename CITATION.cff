@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use mathharness in work you publish, please cite it as below, and say in the paper which statements were reviewed, verified in Lean or signed by you."
+title: "mathharness: a research blueprint that AI agents and a mathematician work on together"
+type: software
+authors:
+  - family-names: Sick
+    given-names: Oliver
+license: MIT
+repository-code: "https://github.com/osick/mathharness"
+version: "1.0.0a2"
+date-released: "2026-11-17"
+keywords:
+  - mathematics
+  - research
+  - AI agents
+  - Lean
+  - blueprint

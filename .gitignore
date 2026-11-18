@@ -7,3 +7,6 @@ dist/
 .venv/
 .mh/
 node_modules/
+.coverage
+htmlcov/
+.mypy_cache/

@@ -81,6 +81,28 @@ def test_gitignore_ignores_the_state_folder(fresh):
     assert ".mh/" in (fresh / ".gitignore").read_text().splitlines()
 
 
+def test_two_branches_that_both_booked_runs_merge_without_a_conflict(fresh):
+    assert "journal/runs.jsonl merge=union" in (fresh / ".gitattributes").read_text().splitlines()
+
+    def git(*args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args], cwd=fresh,
+                              capture_output=True, text=True)
+
+    ledger = fresh / "journal/runs.jsonl"
+    ledger.write_text('{"what": "cycle 1"}\n')
+    git("add", "-A"), git("commit", "-q", "--no-verify", "-m", "start")
+    first = git("branch", "--show-current").stdout.strip()
+    git("switch", "-q", "-c", "other")
+    ledger.write_text('{"what": "cycle 1"}\n{"what": "theirs"}\n')
+    git("commit", "-q", "--no-verify", "-am", "theirs")
+    git("switch", "-q", first)
+    ledger.write_text('{"what": "cycle 1"}\n{"what": "ours"}\n')
+    git("commit", "-q", "--no-verify", "-am", "ours")
+    merged = git("merge", "-q", "--no-edit", "other")
+    assert merged.returncode == 0, merged.stdout + merged.stderr
+    assert sorted(ledger.read_text().splitlines()) == ['{"what": "cycle 1"}', '{"what": "ours"}', '{"what": "theirs"}']
+
+
 def test_pre_commit_hook_is_installed_and_executable(fresh):
     hook = fresh / ".git/hooks/pre-commit"
     assert hook.is_file() and hook.stat().st_mode & stat.S_IXUSR
@@ -245,3 +267,4 @@ def test_an_unparsable_settings_file_is_not_destroyed(tmp_path):
     scaffold.init(root, git=False)
     kept = [p for p in (root / ".claude").iterdir() if p.is_file() and "opus-special-marker" in p.read_text()]
     assert kept
+

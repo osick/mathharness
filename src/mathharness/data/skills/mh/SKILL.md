@@ -30,7 +30,7 @@ Then do what they choose. Do not make them run commands: you run them.
 | to change the question | they edit PROBLEM.md; then `mh problem accept --reason "..."` - only when they said so |
 | a paper | the `mh-paper` skill |
 
-If `mh` is not installed: `uv tool install git+https://github.com/osick/mathharness` (or `pipx install`), then
+If `mh` is not installed, install it with the line at the end of "How to work here" in `AGENTS.md`, then
 go on.
 
 How far a statement is checked - open, claimed, gap, reviewed, verified, refuted - is computed by `mh` from the
