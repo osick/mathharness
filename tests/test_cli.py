@@ -745,6 +745,13 @@ def test_doctor_outside_a_project_points_to_init(mh, tmp_path, monkeypatch):
     assert "not inside a project" in r.out and "mh init" in r.out
 
 
+def test_upgrade_registers_the_lean_tools_when_asked(mh, project):
+    assert mh("upgrade").code == 0 and not (project.root / ".mcp.json").exists()
+    r = mh("upgrade", "--lean-tools")
+    assert r.code == 0 and "lean-lsp-mcp" in r.out
+    assert "lean-lsp" in json.loads((project.root / ".mcp.json").read_text())["mcpServers"]
+
+
 def test_upgrade_refreshes_agent_files_and_is_then_quiet(mh, project):
     (project.root / "AGENTS.md").write_text("old instructions")
     r = mh("upgrade")

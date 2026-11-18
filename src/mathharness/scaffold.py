@@ -60,6 +60,27 @@ def _merge_settings(path: Path) -> str | None:
     return json.dumps(data, indent=2) + "\n"
 
 
+def lean_tools(root: Path) -> str:
+    """Register the Lean language-server tools for agents (`lean-lsp-mcp`) for Claude Code, in the project's
+    `.mcp.json`, keeping what is there. They help an agent write a Lean proof; they decide nothing."""
+    path = root / ".mcp.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, dict) or not isinstance(data.get("mcpServers", {}), dict):
+        return ('kept    .mcp.json as it is (it is not plain JSON): add by hand, under "mcpServers",  '
+                '"lean-lsp": {"command": "uvx", "args": ["lean-lsp-mcp"]}')
+    servers = data.setdefault("mcpServers", {})
+    if "lean-lsp" in servers:
+        return "kept    .mcp.json: the Lean language-server tools are registered already"
+    servers["lean-lsp"] = {"command": "uvx", "args": ["lean-lsp-mcp"]}
+    existed = path.exists()
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return (("updated " if existed else "wrote   ") + ".mcp.json: the Lean language-server tools (lean-lsp-mcp, started "
+            "with `uvx`). Claude Code asks once whether to use them.")
+
+
 def write_agent_files(root: Path, name: str, title: str) -> list[str]:
     """Everything an agent program needs in the project: instructions, skills, subagents, hooks."""
     made: list[str] = []

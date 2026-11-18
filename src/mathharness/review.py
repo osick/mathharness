@@ -7,7 +7,11 @@ and the *statements* of what it uses - and nothing of how the author got there. 
 
 from __future__ import annotations
 
+import html
 import re
+import shutil
+import subprocess
+import unicodedata
 from pathlib import Path
 
 from . import evidence
@@ -15,6 +19,7 @@ from .blueprint import Node
 from .evidence import REVIEW_VERDICTS
 from .project import Project, stamp
 from .status import Ledger
+from .text import clip
 
 CHECKLIST = """\
 You are the referee of this one statement. Your job is to break it, not to like it. You did not write it, and
@@ -83,7 +88,9 @@ This statement is cited from the literature. Your review is a comparison, not a 
 itself - the copy named under "Its source" if there is one, otherwise find it - go to the place cited, and
 check that it says this: the same objects, the same hypotheses, the same conclusion, nothing strengthened and
 no hypothesis dropped. Quote the passage you compared, with its theorem number or page, in a section
-`## The source says`. Reading an abstract, a review or another paper's citation of it is not reading it.
+`## The source says`: word for word, each passage as one block quote (lines starting with `>`), prose rather
+than formulas where you can. `mh` looks the quoted passages up in the project's copy and takes no `pass` when
+none of them is there. Reading an abstract, a review or another paper's citation of it is not reading it.
 
   pass   the source says this, where cited.
   gap    it says something else or less (say what), or you could not read the source (name what you would need).
@@ -184,6 +191,79 @@ def lint_report(project: Project, verdict: str, report: str) -> list[str]:
     if verdict in ("gap", "false") and not re.search(r"(?im)^##\s+verdict", report):
         problems.append("a `gap` or `false` verdict needs a `## Verdict` section that says exactly where and why")
     return problems
+
+
+# --- the quotes from a source, looked up in the copy of it ---------------------------------------------------
+QUOTE_WORDS = 8  # a quoted passage is found when this many consecutive words of it stand in the copy
+SHORTEST_QUOTE = 3  # a passage of fewer words than QUOTE_WORDS is found as a whole; below this it says nothing
+TEXT_COPIES = (".txt", ".text", ".md", ".markdown", ".tex", ".rst", ".html", ".htm")
+
+
+def _words(text: str, joined: bool) -> str:
+    """Only the words: lower case, letters and digits, without accents, ligatures or LaTeX commands.
+    `joined` reads a hyphen at the end of a line as the hyphenation of one word."""
+    if joined:
+        text = re.sub(r"(?<=\w)-[ \t]*\n\s*(?=\w)", "", text)
+    text = unicodedata.normalize("NFKD", re.sub(r"\\[A-Za-z]+", " ", text))
+    return " ".join(re.findall(r"[^\W_]+", "".join(c for c in text if not unicodedata.combining(c)).casefold()))
+
+
+def _copy_text(path: Path) -> tuple[str, str]:
+    """The text of a copy of a source, or why it cannot be read here."""
+    kind = path.suffix.lower()
+    if not path.is_file():
+        return "", "the file is not in the project"
+    try:
+        if kind == ".pdf":
+            if not shutil.which("pdftotext"):
+                return "", "the program `pdftotext` is not installed here"
+            proc = subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True, timeout=300)
+            if proc.returncode != 0:
+                return "", "`pdftotext` could not read it"
+            text = proc.stdout.decode("utf-8", errors="replace")
+        elif kind in TEXT_COPIES:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        else:
+            return "", "it is neither a text file (.txt, .md, .tex, .html) nor a PDF"
+    except (OSError, subprocess.SubprocessError) as e:
+        return "", f"it could not be read ({e})"
+    if kind in (".html", ".htm"):
+        text = html.unescape(re.sub(r"(?s)<[^>]*>", " ", text))
+    return (text, "") if len(_words(text, True).split()) >= QUOTE_WORDS else ("", "there is no text in it")
+
+
+def quotes(project: Project, node: Node, verdict: str, report: str) -> tuple[str, str]:
+    """Look the passages quoted under `## The source says` up in the copy of the source that the project holds.
+    Returns a line for the record and, when none of them is there, the reason not to take the `pass`."""
+    if not (verdict == "pass" and node.kind == "cited" and node.ref):
+        return "", ""
+    text, why = _copy_text(project.root / node.ref)
+    if why:
+        return f"the quoted passages were not looked up in `{node.ref}`: {why}.", ""
+    copy = [f" {_words(text, joined)} " for joined in (True, False)]  # a hyphen at a line end can be either
+    m = re.search(r"(?im)^##\s+the source says\b.*$", report)
+    section = re.split(r"(?m)^##\s+", report[m.end():])[0] if m else ""
+    passages = [re.sub(r"(?m)^[ \t]*>+[ \t]?", "", q) for q in re.findall(r"(?m)(?:^[ \t]*>.*\n?)+", section)]
+
+    def found(passage: str) -> bool:
+        for joined in (True, False):
+            w = _words(passage, joined).split()
+            n = min(len(w), QUOTE_WORDS)
+            runs = [f" {' '.join(w[i:i + n])} " for i in range(len(w) - n + 1)] if n >= SHORTEST_QUOTE else []
+            if any(run in c for run in runs for c in copy):
+                return True
+        return False
+
+    hits = sum(found(q) for q in passages)
+    line = f"quoted passages found in `{node.ref}`: {hits} of {len(passages)}."
+    if hits:
+        return line, ""
+    how = " (as `pdftotext` prints it)" if node.ref.lower().endswith(".pdf") else ""
+    do = f"Quote the passage word for word from `{node.ref}`{how}, or give the verdict `gap` if the source does not say it."
+    if not passages:
+        return line, f"the report quotes no passage under `## The source says` (a block quote: lines starting with `>`). {do}"
+    others = f", nor is any other of the {len(passages)} quoted" if len(passages) > 1 else ""
+    return line, f"the quoted passage \"{clip(passages[0], 160)}\" is not in `{node.ref}`{others}. {do}"
 
 
 def on_record(project: Project, node_id: str, report: str) -> Path | None:

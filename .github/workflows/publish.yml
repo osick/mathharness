@@ -18,5 +18,7 @@ jobs:
       - run: uv build
       - run: python3 .github/check_packages.py dist
       - name: the tag is the version
-        run: test "v$(uv run --no-project python -c "import re,pathlib;print(re.search(r'__version__ = \"(.*)\"', pathlib.Path('src/mathharness/__init__.py').read_text()).group(1))")" = "${GITHUB_REF_NAME}"
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/mathharness/__init__.py)
+          test "v$version" = "$GITHUB_REF_NAME"
       - uses: pypa/gh-action-pypi-publish@release/v1

@@ -15,9 +15,10 @@ another one. `mh <command> --help` lists the options. With no command, `mh` prin
 | `mh sign <id> [--note "..."]` | You read a statement and found it correct. `--gap "why"` or `--false "why"` records your rejection. Stands above any agent's review. |
 | `mh answer <number> "..."` | Answer a question an agent asked you, by its number in `mh status`. |
 | `mh problem accept [--reason "..."]` | Accept `PROBLEM.md` as written. Needed once at the start, and again - with a reason - whenever you change the question. `mh problem show` prints it. |
-| `mh paper [--solid-only]` | Write `paper/statements.tex` (regenerated) and, once, the frame `paper/main.tex`. |
+| `mh paper [--solid-only] [--leanblueprint]` | Write `paper/statements.tex` (regenerated) and, once, the frame `paper/main.tex`. `--leanblueprint` writes `paper/blueprint/content.tex` instead: the blueprint as the content file of a Lean blueprint (`leanblueprint`), with `\leanok` exactly where `mh verify` passed in Lean for the present text. |
+| `mh import-blueprint <content.tex> [--dry-run]` | Read a Lean blueprint - the `content.tex` of a `leanblueprint` project and the files it `\input`s - into statement files: one per labelled definition, lemma, proposition, theorem or corollary, with its Lean names, its proof and what it uses. An existing statement is never overwritten; `--dry-run` writes nothing and says what would be written. No status comes along: run `mh verify`. |
 | `mh doctor` | What is installed (git, agent programs, Lean, TeX) and whether the project is in order. |
-| `mh upgrade` | Refresh the agents' instructions in a project after updating mathharness. |
+| `mh upgrade [--lean-tools]` | Refresh the agents' instructions in a project after updating mathharness. `--lean-tools` also registers the Lean language-server tools for agents (`lean-lsp-mcp`) for Claude Code, in `.mcp.json`. |
 
 ## What agents use (and you may)
 
@@ -28,8 +29,8 @@ another one. `mh <command> --help` lists the options. With no command, `mh` prin
 | `mh new <kind> <id> [--title "..."]` | A statement file from a template. Writing the file by hand is as good. |
 | `mh check [--strict]` | Is the record well-formed? Runs before every commit. |
 | `mh packet <id>` | What a referee of this statement reads, and how to report. |
-| `mh review <id> --verdict pass\|gap\|false --by <who> --report <file>` | Record a referee's report. Refused if the report does not show its work. |
-| `mh review <id> --via claude\|codex [--model M]` | Start another agent program headless as a blind referee; the harness records what it finds. |
+| `mh review <id> --verdict pass\|gap\|false --by <who> --report <file>` | Record a referee's report. Refused if the report does not show its work, or if it passes a cited statement and none of the passages it quotes is in the copy of the source. |
+| `mh review <id> --via claude\|codex\|openmath [--model M]` | Start another agent program headless as a blind referee; the harness records what it finds. |
 | `mh verify [<id>…] [--everything] [--all]` | Run the machine checks - Lean builds and computations - that the goal rests on and that have no passing record for the present text. `--everything` includes what is off the route; `--all` re-runs every one from scratch. A check that cannot be run here (a missing script, no `lake`) is reported and not recorded. |
 | `mh log "..."` | A note in the journal. `--dead-end --why "..." [--reopen-if "..."]` records a failed approach; `--decision` something you decided. Without text: list the journal. |
 | `mh ask "..." [--context "..."] [--blocking]` | Ask you something only you can settle. `--blocking` stops an unattended run until you answer. |
@@ -62,6 +63,28 @@ min_attempts = 2           # attempts to break a statement that a report must li
 [hosts.myagent]
 cmd = ["myagent", "--prompt", "{prompt}"]
 ```
+
+### A referee on Open Math OS
+
+`mh review <id> --via openmath` asks the agent of one of your projects on the Open Math OS platform
+(<https://os.openmathmodel.org>) for the blind review: a third model family beside Claude Code and Codex. The
+agent is sent the review packet as text and nothing else - it sees no file of your project - and `mh` records
+its verdict. Each review is a new chat in that project and counts in the team's model quota there; the platform
+reports no cost in dollars, so none is booked.
+
+```toml
+[hosts.openmath]
+team = "…"                 # the team's id on the platform
+project = "…"              # the project's name there, whose agent is asked
+default_model = "…"        # optional: a model the platform offers; `--model` on the command line wins
+```
+
+The platform's `orgs` and `org_projects` operations list the ids of your teams and the names of their projects
+(<https://os.openmathmodel.org/v1/doc>). The platform key is read from the environment variable
+`OPENMATHMODEL_PLATFORM_TOKEN` and from nowhere else: make one in the app under Settings › API keys › Platform
+API, and set the variable in the shell where you run `mh`. The key never belongs in `mh.toml`. It is sent to
+the platform's address and to no other: a project's file cannot name another server for it (if you run your
+own, set `OPENMATHMODEL_URL` in your environment).
 
 ## Exit codes
 

@@ -118,9 +118,11 @@ what it uses - and nothing of how the author got there. Its report must show the
 - **[leanblueprint](https://github.com/PatrickMassot/leanblueprint)** gave large formalisation projects their
   form: a graph of statements, each tied to its Lean declaration. mathharness uses that form for research that
   is still open, where most statements have no Lean proof yet and a referee's reading has to stand in.
+  `mh import-blueprint` reads a Lean blueprint and `mh paper --leanblueprint` writes one.
 - **Agent platforms and proof search** (Open Math OS with its Open Math Harness, and others) run agents, swarms
   and Lean search on their own machines. mathharness runs nothing of that kind. It keeps the record of what is
-  checked, on your machine, with the agent program you already use.
+  checked, on your machine, with the agent program you already use - and an agent on such a platform can be
+  asked as a referee (`mh review <id> --via openmath`).
 - **A plain prompt in the same agent program** is the comparison that matters; [the design page](docs/design.md)
   says how it is made.
 
@@ -149,6 +151,7 @@ mathharness starts the agent program you chose and does not sandbox it.
 - The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
 - Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
   `mh.toml` changes them). Neither has yet been run against the real program here.
+- The Open Math OS referee is tested against a simulated server only.
 
 Expect the file format to stay and details to move.
 

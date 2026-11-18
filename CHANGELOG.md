@@ -16,9 +16,16 @@ Claude Code in a session and in unattended runs. What that showed is fixed here.
   now sees what the names in it mean, and a changed definition voids the comparison of everything that uses it.
   After this update, `mh verify --all` records the definitions, and statements that use a Lean definition wait
   for a referee to compare them again.
+- **New:** `mh upgrade --lean-tools` registers the Lean language-server tools for agents (`lean-lsp-mcp`) for
+  Claude Code, on request only.
 
 **Reviews**
 
+- **New:** `mh review <id> --via openmath`: a blind referee on the Open Math OS platform, next to Claude Code
+  and Codex. Tested against a simulated server only.
+- **New:** a deterministic check of quotations. When a referee passes a cited statement whose source is in the
+  project (`ref:`), the passages quoted in the report are looked up in the copy; a `pass` with no quoted
+  passage found there is not taken.
 - **Fixed:** the packet names a new file for every report and the one command that records it, and `mh review`
   refuses a report that is already on record for the statement. In a real run a referee could not write its
   report, and an older file of the same name was recorded in its place.
@@ -30,6 +37,8 @@ Claude Code in a session and in unattended runs. What that showed is fixed here.
 
 **Working with others**
 
+- **New:** `mh import-blueprint` reads the content file of a Lean blueprint (`leanblueprint`) into statements,
+  and `mh paper --leanblueprint` writes one. What the file calls formalised is not taken over as a status.
 - **New:** `docs/sharing.md`: several people on one blueprint, and `mh check` on every pull request. A new
   project keeps both sides' lines when two branches booked runs (`.gitattributes`).
 
