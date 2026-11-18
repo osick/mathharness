@@ -85,6 +85,12 @@ comparison is bound to that file: replace the file and the comparison is void. A
 uncompared citation is shown as resting on it, exactly as with an unchecked lemma. Dead ends are in the
 journal, and every session starts by reading them.
 
+`mh review` also looks the referee's quotes up in that file. A quoted passage is found when eight consecutive
+words of it stand in the copy, whatever the line breaks, the punctuation and the markup; a `pass` is not taken
+when none of the quoted passages is found, and the record says how many were. For this the copy must be
+readable as text: a text file, or a PDF on a machine that has the program `pdftotext`. Otherwise the review is
+recorded with the remark that the quotes were not looked up.
+
 ## Lean
 
 `mh verify` is the judge: it builds the module, refuses `sorry` and any axiom beyond the standard three, and
@@ -96,7 +102,7 @@ written is the agent's business, and tools help a great deal there. Two are wort
 with much Lean, both optional and both outside mathharness:
 
 - the Lean language-server tools for agents (`lean-lsp-mcp`): goals, diagnostics and Mathlib search without
-  a full build;
+  a full build (`mh upgrade --lean-tools` registers them for Claude Code);
 - a Lean skill pack for your agent program (for example `lean4-skills`): workflows for repairing proofs.
 
 The `mh-lean` skill tells the agents to use them when they are there. Nothing they produce counts until
@@ -151,3 +157,22 @@ git commands; `--unattended` lifts all limits and belongs in a container.
 
 `mh log --dead-end "what was tried" --why "what killed it" --reopen-if "what would change that"`. Every agent
 session starts with `mh brief`, which lists them. A failed idea costs its tokens once.
+
+## Coming from a Lean blueprint
+
+The Lean community's `leanblueprint` keeps the same kind of graph in LaTeX: theorem environments with `\label`,
+`\lean{...}` and `\uses{...}`. `mh import-blueprint blueprint/src/content.tex` reads one into statement files:
+one per labelled definition, lemma, proposition, theorem or corollary, the id from the label (`thm:main` becomes
+`main`), the Lean names as `lean:`, the proof as `## Proof`, every `\uses` as a `[[link]]`. Formulas stay exactly
+as they are; the commonest text markup becomes Markdown and the rest stays LaTeX. A statement marked `\mathlibok`
+becomes a cited statement with the source Mathlib.
+
+Not carried over: `\notready`, `\discussion`, the text between the environments, and whether a `\uses` stood in
+the statement or in its proof. A `\ref` to a statement is a link here, so it counts as using that statement even
+where `\uses` did not list it. And `\leanok` is not carried over, because nobody writes a status here: `\leanok`
+is a claim made elsewhere about the text as it then was, and a status is computed from checks made in this
+project on the text as it is now. `mh verify` builds the named declarations here; then it is a check.
+
+`mh paper --leanblueprint` goes the other way and writes `paper/blueprint/content.tex`, with `\leanok` exactly
+where that computed status says Lean passed. A computation is written there as a lemma and a cited statement as
+a theorem (`\mathlibok` when its source is Mathlib): a Lean blueprint has no other word for them.

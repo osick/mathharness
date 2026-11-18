@@ -40,7 +40,9 @@ against it: git history, a referee in a different context, another model family,
 
 - The budget of `mh run` counts what the agent program reports as its cost. A program that reports nothing is
   limited only by the hours and the number of cycles.
-- mathharness stores no keys. The agent programs use their own sign-in.
+- mathharness stores no keys. The agent programs use their own sign-in. The Open Math OS referee reads its key
+  from the environment variable `OPENMATHMODEL_PLATFORM_TOKEN`, writes it nowhere, and sends it only to the
+  platform's address: a project's `mh.toml` cannot name another server for it.
 
 ## Reporting a problem
 
