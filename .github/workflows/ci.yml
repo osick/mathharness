@@ -23,6 +23,19 @@ jobs:
       - name: the example project is consistent
         run: uv run mh -C examples/erdos-straus check
 
+  example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv && uv pip install -e .
+      - name: Lean, at the version the example pins
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: the example's computation and its Lean proofs re-run from a clean clone
+        run: uv run mh -C examples/erdos-straus verify --all
+
   package:
     runs-on: ubuntu-latest
     steps:

@@ -19,7 +19,7 @@ dependencies beyond Python.
 ```
 Is 4/n always a sum of three unit fractions?
 goal   The Erdős–Straus conjecture [main]  open
-route  8 of 11 statements solid  █████████████████░░░░░░░   unattended runs: 3, $1.67, 0.1 h
+route  8 of 11 statements solid  █████████████████░░░░░░░   unattended runs: 12, $7.11, 0.2 h
 
 needs you (1)
   1. The route is complete except primes 1 mod 24, i.e. the full open conjecture. Should unattended runs keep attacking it, or switch to extending the verified computational range / writing up the reducti…
@@ -31,13 +31,13 @@ next
 
 the route to the goal
   ≝ solvable                 Solvable integers                              definition
-  ● even                     Every even integer is solvable                 reviewed
-  ● three-mod-four           Integers congruent to 3 modulo 4 are solvable  reviewed
-  ● multiples                A multiple of a solvable integer is solvable   reviewed
-  ● two-mod-three            Integers congruent to 2 modulo 3 are solvable  reviewed
-  ● five-mod-eight           Integers congruent to 5 modulo 8 are solvable  reviewed
-  ● reduction                Only the residue class 1 modulo 24 is left     reviewed
-  ● mod-five-seven           The classes 2, 3 modulo 5 and 3, 5, 6 modulo…  reviewed
+  ✔ even                     Every even integer is solvable                 verified (Lean)
+  ✔ three-mod-four           Integers congruent to 3 modulo 4 are solvable  verified (Lean)
+  ✔ multiples                A multiple of a solvable integer is solvable   verified (Lean)
+  ✔ two-mod-three            Integers congruent to 2 modulo 3 are solvable  verified (Lean)
+  ✔ five-mod-eight           Integers congruent to 5 modulo 8 are solvable  verified (Lean)
+  ✔ reduction                Only the residue class 1 modulo 24 is left     verified (Lean)
+  ✔ mod-five-seven           The classes 2, 3 modulo 5 and 3, 5, 6 modulo…  verified (Lean)
   ○ mordell-classes          Primes in Mordell's six classes modulo 840 ar… open
   ● one-mod-24               Primes congruent to 1 modulo 24 are solvable   reviewed, rests on unchecked
   ○ main                     The Erdős–Straus conjecture                    open
@@ -45,8 +45,8 @@ the route to the goal
 2 statement(s) are not on the route to the goal (mh status --all)
 ```
 
-That is `mh status` for the [example in this repository](examples/erdos-straus), after three unattended cycles
-of a real agent.
+That is `mh status` for the [example in this repository](examples/erdos-straus), as real agents left it: four
+unattended cycles and one session that put the elementary statements into Lean.
 
 ## Start
 
@@ -75,7 +75,7 @@ your words, and sketches a first route to the goal. After that you talk to it as
 You never have to run a command yourself; every one of them also works from the shell
 ([commands](docs/commands.md)).
 
-<p align="center"><img src="docs/img/view.png" alt="The page mh view writes for the Erdős–Straus example: the goal, 8 of 11 statements on the route solid, an open question for the mathematician, and the dependency graph of the route with each statement's status" width="720"></p>
+<p align="center"><img src="docs/img/view.png" alt="The page mh view writes for the Erdős–Straus example: the goal, 8 of 11 statements on the route solid, an open question for the mathematician, what is worth doing next, and the dependency graph of the route with each statement's status, seven of them verified in Lean" width="720"></p>
 
 ## How a statement earns its status
 
@@ -124,7 +124,7 @@ what it uses - and nothing of how the author got there. Its report must show the
   checked, on your machine, with the agent program you already use - and an agent on such a platform can be
   asked as a referee (`mh review <id> --via openmath`).
 - **A plain prompt in the same agent program** is the comparison that matters; [the design page](docs/design.md)
-  says how it is made.
+  says how it is made, and [benchmark/](benchmark) holds the problems, the protocol and what came out.
 
 ## What an agent may do on your machine
 
@@ -146,8 +146,8 @@ mathharness starts the agent program you chose and does not sandbox it.
 
 - The core - statements, seals, status, checks, the run loop, hooks, the page - is covered by tests, with line
   coverage above 90%; CI runs them on Linux and macOS.
-- Claude Code, headless, worked the [example](examples/erdos-straus) for real: three cycles, $1.67 booked. The
-  banner and the first questions were seen in a session.
+- Claude Code worked the [example](examples/erdos-straus) for real, headless and in a session; its Lean proofs
+  and its computation are re-run from a clean clone in CI.
 - The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
 - Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
   `mh.toml` changes them). Neither has yet been run against the real program here.

@@ -1,6 +1,7 @@
 ---
 kind: lemma
 title: A multiple of a solvable integer is solvable
+lean: ErdosStraus.multiples
 ---
 If $n \ge 2$ is [[solvable]] and $k \ge 1$ is an integer, then $kn$ is solvable.
 

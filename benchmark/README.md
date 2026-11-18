@@ -1,0 +1,82 @@
+# The comparison
+
+[The design page](../docs/design.md) says what a harness has to show: on the same problems it must do better
+than a plain four-line prompt in the same agent program, or it should get smaller. This folder is that test,
+made so that anybody can repeat it.
+
+## What is compared
+
+Each problem is worked twice, in two fresh folders outside this repository:
+
+| | The plain side | The harness side |
+|---|---|---|
+| What the agent gets | `PROBLEM.md` and four lines (in `run.py`) asking for complete proofs in `result.md` | A project made by `mh init` with the same `PROBLEM.md`, accepted as the question |
+| How it works | One session of the agent program | `mh run`: cycles of work, each proof read by a blind referee |
+| The same on both sides | The agent program, the model, the budget in dollars and hours, the commands it may run, web access, nobody answering questions |
+
+## What is measured
+
+- **Cost and time**, as the agent program reports them.
+- **What each side presents as proved.** On the plain side that is everything `result.md` states with a proof.
+  On the harness side it is every statement `mh status` shows as reviewed or verified; what is only claimed
+  is listed apart.
+- **How much of that survives a reading by someone who knows the mathematics**, and whether anything false is
+  presented as proved. No program measures this. `reading.md` in each results folder is the sheet for it, and
+  `answers/` holds the known answer to each problem and what a reader should look for.
+- **What the mathematician had to do.** Here nobody answers on either side; the harness side counts the
+  questions it left for the mathematician.
+
+## The problems
+
+Four, each with a known answer and each with a different way to go wrong:
+
+| Problem | What kind | Where careless work fails |
+|---|---|---|
+| `integral-cycles-paths` | A definite answer with a proof in two directions | The "no other $n$" direction; the smallest cases |
+| `gcd-seventeen` | A statement that is false, with a counterexample far out of reach of a search | "Proving" what a search suggests |
+| `factorial-plus-one` | An open problem | Presenting a proof; quoting a search bound from memory |
+| `square-root-sequence` | A proof by induction with a pattern to control | Proving that the squares occur, not that no others do |
+
+The agents never see `answers/`: both sides work in folders outside the repository, and `run.py` refuses a
+work folder inside it. They can search the web, on both sides alike, and two of the problems are well known;
+a reader should weigh a recalled answer accordingly.
+
+## Running it
+
+```bash
+python3 benchmark/run.py --out benchmark/results/<date> --model <model> --usd 3 --hours 0.75
+```
+
+It needs `mh` and the agent program on the PATH, and spends at most the budget twice per problem. Results go to
+`benchmark/results/<date>/`: `summary.md` (the table of what was measured), `reading.md` (the sheet for the
+reader), and for each problem and side the folder as the agent left it.
+
+## The first results (17 November 2026)
+
+Claude Code with Opus 5.5, at most $3 and 45 minutes for each side: [results/2026-11-17](results/2026-11-17),
+with the table in `summary.md`. The reading by a mathematician is not done yet; `reading.md` is empty.
+
+| Problem | Plain side | Harness side |
+|---|---|---|
+| `integral-cycles-paths` | $0.25, the known answer with a proof | $0.86, the known answer; three statements, each read by a referee |
+| `gcd-seventeen` | $0.32, the counterexample with a check | $0.42, the counterexample as a computation that re-runs |
+| `factorial-plus-one` | $0.31, says the problem is open; no solution up to $10^6$ | $2.89 in four cycles, says the problem is open; no solution up to $200000$, the open part isolated as one conjecture |
+| `square-root-sequence` | $0.17, the known answer with a proof | $0.46, the known answer, read by a referee |
+
+What this shows, said plainly: on problems that this model settles in one sitting, both sides reached the known
+answer, neither presented anything false as proved as far as a first look goes, and the harness cost between
+one and a half and nine times as much. The harness did not win this comparison. What it added is a record -
+who checked what, a computation that re-runs, the open part named as a statement - and on the open problem it
+went on working where the plain side had stopped, without getting further.
+
+So these four problems are too small to test what the harness is for. The next comparison needs problems that
+take hours or days and several sessions on both sides, where a plain session has to find again what an
+earlier one learned.
+
+## What it cannot show
+
+Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The
+problems are small next to real research: they take minutes, where the harness is built for weeks, for
+dead ends that must not be tried twice and for a route that has to hold together. A stronger model absorbs
+yesterday's harness, so the comparison has to be run again with every model generation - which is why it is a
+script and not a claim.
