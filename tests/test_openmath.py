@@ -31,6 +31,8 @@ class Platform:
         self.polls_needed = 1                           # looks at the chat until the turn is complete
         self.said = ["I read the statement first.", REPORT]   # what the agent writes in its turn
         self.page = 200                                 # records per page of the history
+        self.projects: list[dict] = []                  # when set: the team's projects, and no other is known
+        self.teams = [{"id": "o-1", "name": "mathharness"}]   # the teams the key belongs to
         self.url = ""
 
     def ops(self) -> list[str]:
@@ -60,6 +62,13 @@ class Platform:
             return (202, {"state": "preparing", "stage": "starting"}) if self.asleep else (200, {"state": "ready"})
         if self.asleep:
             return 409, {"error": "the team's VM is asleep", "code": "asleep"}
+        if op == "orgs":
+            return 200, {"orgs": self.teams, "next": None}
+        if op == "org_projects":
+            return 200, {"projects": self.projects, "next": None}
+        if op == "chat_create" and (f["team"] not in [t["id"] for t in self.teams]
+                                    or self.projects and f["project"] not in [p["name"] for p in self.projects]):
+            return 404, {"error": "no such team or project", "code": "not_found"}
         if op == "chat_create":
             return 200, {"session": "chat-7", "project": f["project"], "title": f.get("title")}
         if op == "chat_say":
@@ -229,6 +238,64 @@ def test_a_refusal_of_the_platform_is_one_sentence_with_its_words_and_what_to_do
     code, out, err = ask("--model", "x/y")
     assert code == 2 and out == "" and one_sentence(err)
     assert "chat_say" in err and "400" in err and "unknown model `x/y`" in err and "[hosts.openmath]" in err
+
+
+SAMPLE = {"display_name": "Sample", "id": "pp-25", "name": "default"}
+SKOLEM = {"display_name": "skolem", "id": "pp-b9", "name": "p-f3"}
+
+
+@pytest.mark.parametrize("written", ["Sample", "pp-25"])
+def test_the_project_may_be_written_as_the_app_shows_it_or_by_its_id(ask, remote, platform, written):
+    platform.projects = [SAMPLE, SKOLEM]
+    edit_toml(remote, 'project = "p-aa"', f'project = "{written}"')
+    code, out, err = ask()
+    assert code == 0 and "VERDICT: pass" in out and err == ""
+    assert platform.ops()[:5] == ["chat_create", "orgs", "org_projects", "chat_create", "chat_say"]
+    assert platform.sent("org_projects")["team"] == "o-1" and platform.sent("chat_say")["project"] == "default"
+
+
+def test_the_team_may_be_written_by_its_name(ask, remote, platform):
+    platform.projects = [SAMPLE, SKOLEM]
+    edit_toml(remote, 'team = "o-1"', 'team = "mathharness"')
+    edit_toml(remote, 'project = "p-aa"', 'project = "Sample"')
+    code, out, err = ask()
+    assert code == 0 and "VERDICT: pass" in out and err == ""
+    assert platform.sent("chat_say")["team"] == "o-1" and platform.sent("chat_say")["project"] == "default"
+
+
+def test_a_team_the_key_does_not_belong_to_is_answered_with_the_ones_it_has(ask, remote, platform):
+    edit_toml(remote, 'team = "o-1"', 'team = "another"')
+    code, out, err = ask()
+    assert code == 2 and out == "" and one_sentence(err)
+    assert "`another`" in err and "mathharness (o-1)" in err and "`team`" in err and platform.ops() == ["chat_create", "orgs"]
+
+
+def test_the_platforms_own_name_of_a_project_needs_no_look_up(ask, remote, platform):
+    platform.projects = [SAMPLE, SKOLEM]
+    edit_toml(remote, 'project = "p-aa"', 'project = "default"')
+    assert ask()[0] == 0 and "org_projects" not in platform.ops()
+
+
+def test_a_project_the_team_does_not_have_is_answered_with_the_ones_it_has(ask, remote, platform):
+    platform.projects = [SAMPLE, SKOLEM]
+    code, out, err = ask()   # the table names `p-aa`
+    assert code == 2 and out == "" and one_sentence(err)
+    assert "`p-aa`" in err and "Sample" in err and "skolem" in err and "[hosts.openmath]" in err
+    assert platform.ops() == ["chat_create", "orgs", "org_projects"]
+
+
+def test_a_name_that_two_projects_show_is_not_guessed(ask, remote, platform):
+    platform.projects = [SAMPLE, {**SKOLEM, "display_name": "Sample"}]
+    edit_toml(remote, 'project = "p-aa"', 'project = "Sample"')
+    code, out, err = ask()
+    assert code == 2 and one_sentence(err) and "pp-25" in err and "pp-b9" in err and "chat_say" not in platform.ops()
+
+
+def test_a_refusal_with_team_and_project_in_order_stays_the_platforms(ask, remote, platform):
+    platform.projects = [{"display_name": "Sample", "id": "pp-25", "name": "p-aa"}]
+    platform.refuse["chat_create"] = (404, {"error": "chats are switched off here", "code": "not_found"})
+    code, out, err = ask()
+    assert code == 2 and one_sentence(err) and "chats are switched off here" in err and "chat_say" not in platform.ops()
 
 
 def test_a_refused_key_points_to_where_a_key_is_made(ask, platform, monkeypatch):

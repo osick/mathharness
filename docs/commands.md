@@ -74,13 +74,13 @@ reports no cost in dollars, so none is booked.
 
 ```toml
 [hosts.openmath]
-team = "…"                 # the team's id on the platform
-project = "…"              # the project's name there, whose agent is asked
+team = "…"                 # your team there, by its name
+project = "…"              # the project whose agent is asked, as the app shows it
 default_model = "…"        # optional: a model the platform offers; `--model` on the command line wins
 ```
 
-The platform's `orgs` and `org_projects` operations list the ids of your teams and the names of their projects
-(<https://os.openmathmodel.org/v1/doc>). The platform key is read from the environment variable
+Write both as the app shows them; the platform's own ids are taken as well. If a name is not found, the message
+lists the teams or projects there are. The platform key is read from the environment variable
 `OPENMATHMODEL_PLATFORM_TOKEN` and from nowhere else: make one in the app under Settings › API keys › Platform
 API, and set the variable in the shell where you run `mh`. The key never belongs in `mh.toml`. It is sent to
 the platform's address and to no other: a project's file cannot name another server for it (if you run your
