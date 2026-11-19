@@ -6,6 +6,8 @@
   knows a project under a name of its own (the first project of a team is `default`, shown as "Sample"), so a
   review with the visible name was refused with "no such team or project". If a name is not found, the message
   now lists the teams or projects there are.
+- **Fixed:** `mh run --host openmath` is refused with a message. The platform's agent sees no file of the
+  project, so a run on it changed nothing and only used the team's quota.
 
 ## 1.0.0a2
 
