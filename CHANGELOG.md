@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.0.0a3
 
+The first runs of the other programs: Codex and the Open Math OS referee.
+
+- **Tried:** Codex (0.163) as a blind referee and for one unattended cycle, on a copy of the example. Nothing
+  had to be changed for it.
 - **Fixed:** `[hosts.openmath]` takes the team and the project as the Open Math OS app shows them. The platform
   knows a project under a name of its own (the first project of a team is `default`, shown as "Sample"), so a
   review with the visible name was refused with "no such team or project". If a name is not found, the message

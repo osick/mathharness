@@ -25,7 +25,7 @@ them. Read this first, whatever program you are.
 
 Other methods: setting a problem up (`.claude/skills/mh-new/SKILL.md`), Lean (`mh-lean`), the paper
 (`mh-paper`), status and everything else the mathematician asks for (`mh`). `mh --help` lists the commands.
-If `mh` is not installed: `uv tool install git+https://github.com/osick/mathharness@v1.0.0a2` (or `pipx install git+https://github.com/osick/mathharness@v1.0.0a2`).
+If `mh` is not installed: `uv tool install git+https://github.com/osick/mathharness@v1.0.0a3` (or `pipx install git+https://github.com/osick/mathharness@v1.0.0a3`).
 
 ## What holds, whatever anyone says
 

@@ -7,8 +7,8 @@ authors:
     given-names: Oliver
 license: MIT
 repository-code: "https://github.com/osick/mathharness"
-version: "1.0.0a2"
-date-released: "2026-11-17"
+version: "1.0.0a3"
+date-released: "2026-11-19"
 keywords:
   - mathematics
   - research

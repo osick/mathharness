@@ -149,8 +149,10 @@ mathharness starts the agent program you chose and does not sandbox it.
 - Claude Code worked the [example](examples/erdos-straus) for real, headless and in a session; its Lean proofs
   and its computation are re-run from a clean clone in CI.
 - The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
-- Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
-  `mh.toml` changes them). Neither has yet been run against the real program here.
+- Codex (0.163) has reviewed one statement of the example and worked one unattended cycle on a copy of it. It
+  reports no cost, so none is booked for its runs.
+- The Gemini CLI is started with the command line its documentation gives (`[hosts.gemini]` in `mh.toml`
+  changes it). It has not yet been run against the real program here.
 - The Open Math OS referee has reviewed one statement of the example on the real platform; everything else
   about it is tested against a simulated server.
 
