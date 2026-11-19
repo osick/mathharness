@@ -8,8 +8,8 @@ starts a local one. The remote agent sees only the prompt, never the project's f
 Which team and project is said in `mh.toml`:
 
     [hosts.openmath]
-    team = "…"            # the team's id on the platform
-    project = "…"         # the project's name there, as the platform's operations take it
+    team = "…"            # the team there: its name or its id
+    project = "…"         # the project there: its name as the app shows it, or the platform's own name or id
     default_model = "…"   # optional: a model the platform offers; `--model` wins; without one, the platform's default
     url = "https://os.openmathmodel.org"   # optional
 
@@ -44,6 +44,8 @@ TURNS = ("user", "reminder_fired", "turn_complete")   # the records that start o
 
 class Stop(Exception):
     """The adapter cannot go on; the message is the one sentence the user reads."""
+
+    status = 0   # the HTTP status, when the platform refused an operation
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -103,6 +105,58 @@ class Platform:
                            "open the project in the app, then try again")
             time.sleep(WAKE_EVERY)
 
+    def listed(self, op: str, what: str, **fields: Any) -> list[dict[str, Any]]:
+        """Everything a listing operation has, page by page."""
+        have: list[dict[str, Any]] = []
+        after = None
+        while True:
+            status, page = self.post(op, {**fields, "limit": 200, **({} if after is None else {"after": after})})
+            if status >= 300:
+                raise _refused(op, status, page)
+            got = [x for x in page.get(what) or [] if isinstance(x, dict)]
+            have += got
+            after = page.get("next")
+            if after is None or not got:
+                return have
+
+    def named(self) -> str:
+        """The platform's own name of the project that `project` means; `team` becomes the team's id. The
+        operations take an id for the team and a name of their own for the project, and a person knows neither:
+        the app shows other names. So what is written may be either."""
+        teams = self.listed("orgs", "orgs")
+        if self.team not in [t.get("id") for t in teams]:
+            meant = [t for t in teams if t.get("name") == self.team and t.get("id")]
+            if len(meant) != 1:
+                shown = ", ".join(f"{t.get('name')} ({t.get('id')})" for t in teams) or "none"
+                raise Stop(f"your platform key belongs to no team `{self.team}` on Open Math OS; its teams are: {shown}; "
+                           f"write one of them as `team` in {TABLE}")
+            self.team = str(meant[0]["id"])
+        have = [p for p in self.listed("org_projects", "projects", team=self.team) if p.get("name")]
+        meant = [p for p in have if self.project in (p.get("name"), p.get("display_name"), p.get("id"))]
+        if len(meant) == 1:
+            return str(meant[0]["name"])
+        if meant:
+            raise Stop(f"the team on Open Math OS has {len(meant)} projects called `{self.project}`; write the id of the "
+                       f"one you mean as `project` in {TABLE}: " + ", ".join(str(p.get("id")) for p in meant))
+        shown = ", ".join(str(p.get("display_name") or p["name"]) for p in have) or "none"
+        raise Stop(f"the team on Open Math OS has no project `{self.project}`; its projects are: {shown}; write one of "
+                   f"them as `project` in {TABLE}")
+
+    def create(self, title: str) -> str:
+        """A new chat in the project. If the platform knows no project of that name, `project` may be the name the
+        app shows or the id, and `team` the team's name: then the platform's own are looked up and used from here on."""
+        try:
+            data = self.call("chat_create", title=title)
+        except Stop as e:
+            if e.status != 404:
+                raise
+            was = (self.team, self.project)
+            self.project = self.named()
+            if was == (self.team, self.project):   # both are there: the refusal was about something else
+                raise
+            data = self.call("chat_create", title=title)
+        return str(data.get("session") or "")
+
     def history(self, session: str) -> list[dict[str, Any]]:
         """Every record of the chat, page by page."""
         records: list[dict[str, Any]] = []
@@ -118,7 +172,7 @@ class Platform:
     def ask(self, prompt: str, model: str = "") -> str:
         """Say `prompt` in a new chat, wait until the agent's turn is complete, and return its last message."""
         title = prompt.strip().split("\n", 1)[0].lstrip("# ").strip()[:80]
-        session = str(self.call("chat_create", title=title).get("session") or "")
+        session = self.create(title)
         if not session:
             raise Stop("Open Math OS started no chat (its answer names none); try again later")
         self.call("chat_say", session=session, text=prompt, **({"model": model} if model else {}))
@@ -146,7 +200,9 @@ def _refused(op: str, status: int, data: dict[str, Any]) -> Stop:
         do = f"check `team`, `project` and the model in {TABLE}"
     else:
         do = "try again later"
-    return Stop(f"Open Math OS refused `{op}` ({status}: {said}); {do}")
+    stop = Stop(f"Open Math OS refused `{op}` ({status}: {said}); {do}")
+    stop.status = status
+    return stop
 
 
 def _platform() -> tuple[Platform, str]:
@@ -155,7 +211,7 @@ def _platform() -> tuple[Platform, str]:
     if isinstance(table.get("model"), str):
         raise Stop(f"write `default_model = …` instead of `model = …` in {TABLE} (there `model` is the list of "
                    "flags that pass a model to a program)")
-    for name, what in (("team", "the team's id on Open Math OS"), ("project", "the name of the project there whose agent is asked")):
+    for name, what in (("team", "the name of your team on Open Math OS"), ("project", "the project there whose agent is asked, as the app shows it")):
         if not table.get(name):
             raise Stop(f"set `{name}` in {TABLE}: {what}")
     # Where the key goes is decided by you, not by a project's file: `url` in mh.toml may name this machine only

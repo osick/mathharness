@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed:** `[hosts.openmath]` takes the team and the project as the Open Math OS app shows them. The platform
+  knows a project under a name of its own (the first project of a team is `default`, shown as "Sample"), so a
+  review with the visible name was refused with "no such team or project". If a name is not found, the message
+  now lists the teams or projects there are.
+
 ## 1.0.0a2
 
 Checked against the real programs for the first time: Lean (4.12, 4.33 and 4.35, with and without Mathlib), and

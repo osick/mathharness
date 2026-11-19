@@ -151,7 +151,8 @@ mathharness starts the agent program you chose and does not sandbox it.
 - The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
 - Codex and the Gemini CLI are started with the command lines their documentation gives (`[hosts.<name>]` in
   `mh.toml` changes them). Neither has yet been run against the real program here.
-- The Open Math OS referee is tested against a simulated server only.
+- The Open Math OS referee has reviewed one statement of the example on the real platform; everything else
+  about it is tested against a simulated server.
 
 Expect the file format to stay and details to move.
 
