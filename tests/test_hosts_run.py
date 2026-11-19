@@ -435,6 +435,13 @@ def test_run_with_an_unavailable_host_says_so_and_returns_2(work):
     assert code == 2 and "`ghost` is not installed or not on the PATH" in out and rows(work) == []
 
 
+def test_run_is_not_started_on_a_program_that_sees_no_file_of_the_project(work, monkeypatch):
+    monkeypatch.setenv("OPENMATHMODEL_PLATFORM_TOKEN", "nuc_oc_a-made-up-key")
+    code, out = go(work, host="openmath")
+    assert code == 2 and rows(work) == [] and "Running on" not in out
+    assert "sees no file" in out and "mh review <id> --via openmath" in out and "--host" in out
+
+
 def test_run_reports_progress_in_each_cycle(work, monkeypatch):
     monkeypatch.setenv("FAKE_MODE", "edit")
     _, out = go(work, cycles=1)

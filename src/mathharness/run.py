@@ -14,7 +14,7 @@ from importlib import resources
 from . import frontmatter, journal
 from .blueprint import Blueprint
 from .check import check
-from .hosts import available, book, booked, headless
+from .hosts import available, book, booked, headless, spec
 from .project import Project
 from .status import Ledger
 from .text import render_brief
@@ -70,6 +70,10 @@ def run(project: Project, hours: float, usd: float, cycles: int, host: str, mode
         say=print) -> int:
     if not available(project, host):
         say(f"`{host}` is not installed or not on the PATH. Install it, or choose another with --host.")
+        return 2
+    if spec(project, host).get("remote"):
+        say(f"`{host}` runs on another machine and sees no file of this project, so it cannot work on it. It can "
+            f"referee a statement: mh review <id> --via {host}. For a run, choose another program with --host.")
         return 2
     if project.is_git() and project.git("var", "GIT_COMMITTER_IDENT").returncode != 0:
         say("git does not know your name on this machine, so no work could be committed. Tell it once, then start again:\n"

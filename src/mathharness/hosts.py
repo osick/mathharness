@@ -44,8 +44,9 @@ BUILTIN: dict[str, dict[str, Any]] = {
     },
     "gemini": {"cmd": ["gemini", "-p", "{prompt}"], "model": ["--model", "{model}"], "json": False},
     # An agent of a project on the Open Math OS platform, as a referee: it gets the prompt and no file (openmath.py).
+    # `remote` says so: such a program can be asked for a review, and `mh run` is not started on it.
     "openmath": {"cmd": [sys.executable, "-m", "mathharness.openmath"], "stdin": True, "model": ["--model", "{model}"],
-                 "json": False},
+                 "json": False, "remote": True},
 }
 
 
