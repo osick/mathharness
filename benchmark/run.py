@@ -45,8 +45,10 @@ Say clearly in result.md what remains unproved or open. Stop when you are done.
 """
 
 # Added when the work is spread over several sessions: what a person would say who starts the program again.
-SESSION = """This is session {k} of {n} on this problem. Every session starts fresh and knows only what is in this folder:
-read result.md and the notes of earlier sessions before anything else, and leave notes for the next one.
+SESSION = """\
+This is session {k} of {n} on this problem, and it is ended after {minutes:.0f} minutes at the latest.
+Every session starts fresh and knows only what is in this folder: read result.md and the notes of earlier
+sessions before anything else, and leave notes for the next one.
 """
 
 
@@ -76,7 +78,7 @@ def start(folder: Path, problem: str, given: Path | None) -> None:
 
 
 def plain(folder: Path, problem: str, program: list[str], model: str, usd: float, hours: float,
-          sessions: int = 1, given: Path | None = None) -> dict:
+          sessions: int = 0, given: Path | None = None) -> dict:
     """The agent program with the four lines, the problem in the folder, and nothing else: one session, or
     several that each start fresh in the same folder and share the budget."""
     start(folder, problem, given)
@@ -84,6 +86,7 @@ def plain(folder: Path, problem: str, program: list[str], model: str, usd: float
     spec = BUILTIN["claude"]
     started = time.time()
     row: dict = {"seconds": 0, "usd": 0.0, "turns": 0, "sessions": 0, "denied": 0, "error": ""}
+    told, sessions = bool(sessions), max(1, sessions)
     for k in range(1, sessions + 1):
         if usd and row["usd"] >= usd:
             break
@@ -92,7 +95,7 @@ def plain(folder: Path, problem: str, program: list[str], model: str, usd: float
             cmd += ["--model", model]
         if usd:
             cmd += ["--max-budget-usd", f"{usd - row['usd']:.2f}"]
-        prompt = PLAIN + (SESSION.format(k=k, n=sessions) if sessions > 1 else "")
+        prompt = PLAIN + (SESSION.format(k=k, n=sessions, minutes=hours * 60 / sessions) if told else "")
         run = sh(cmd, folder, stdin=prompt, timeout=hours * 3600 / sessions)
         row["sessions"] += 1
         try:
@@ -257,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
             if folder.exists():
                 sys.exit(f"{folder} exists already: choose another --work folder, or remove it.")
             print(f"{name}, {side}: started {time.strftime('%H:%M')}", flush=True)
-            row = (plain(folder, problem, program, args.model, args.usd, args.hours, max(1, args.sessions), given)
+            row = (plain(folder, problem, program, args.model, args.usd, args.hours, args.sessions, given)
                    if side == "plain"
                    else harness(folder, problem, title, args.program, args.model, args.usd, args.hours, args.sessions, given))
             row.update(problem=name, side=side)

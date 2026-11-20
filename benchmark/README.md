@@ -80,8 +80,8 @@ conjecture that this holds for every $n \ge 2$ is open, so neither side can fini
 gets. Three things differ from the four problems above:
 
 - **Several sessions on both sides.** With `--sessions 8` the plain side is started eight times in the same
-  folder. Each session starts fresh, as each cycle of `mh run` does, and is told so in two more lines (in
-  `run.py`): it has to find in its own notes what an earlier session learned.
+  folder. Each session starts fresh, as each cycle of `mh run` does, and is told so in three more lines (in
+  `run.py`), with the time it has: it has to find in its own notes what an earlier session learned.
 - **Files come with the problem.** Both sides get the folder `open/five-over-n/`: a Lean project with the
   definition of "solvable" and one theorem as an example of the form.
 - **Lean scores the work.** A result is a Lean theorem "every $n \ge 2$ with $n \equiv r \pmod M$ is

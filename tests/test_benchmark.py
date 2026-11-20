@@ -84,6 +84,7 @@ def test_several_sessions_each_start_fresh_in_the_same_folder_and_share_the_budg
     calls = [json.loads(line) for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
     assert [c["cwd"].endswith("work/tiny/plain") for c in calls] == [True, True, True]
     assert "This is session 2 of 3" in calls[1]["prompt"] and "Write what you can prove" in calls[1]["prompt"]
+    assert "ended after 2 minutes" in calls[1]["prompt"]   # 0.1 h in three sessions
     budgets = [c["argv"][c["argv"].index("--max-budget-usd") + 1] for c in calls]
     assert budgets == ["1.00", "0.75", "0.50"]
 
