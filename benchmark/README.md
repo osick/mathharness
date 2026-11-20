@@ -145,16 +145,19 @@ program reported the work would have cost.
 | Lean theorems, listed and accepted | 85 and 85 | 100 and 100 |
 | Proved solvable in Lean | every $n \ge 2$ outside 8 classes modulo 121687020 | every $n \ge 2$ outside 14 classes modulo 608435100 |
 | Classes of primes left without a theorem | 8 of 21897216 (0.000037%) | 14 of 109486080 (0.000013%) |
+| The same at the common modulus 608435100 | 40 of 109486080 | 14 of 109486080 |
 | Of the class $1 \bmod 278460$, where both sides arrived early | 8 of 396 parts left (2.0%) | 14 of 1980 parts left (0.7%) |
 | Sessions that added a Lean theorem | the first two (by its own write-up) | all eight |
 | Beyond the Lean theorems | 1500 lines: fifteen numbered statements on why the remaining classes resist, with proofs on paper and searches; a computation up to $10^{15}$ | 21 statements with 25 reviews by referees; two dead ends with their reasons; two questions for the mathematician |
 
 Said plainly:
 
-- **By the score, the harness side is ahead at the end, by little.** Both sides proved in Lean that every
-  $n \ge 2$ with $n \not\equiv 1 \pmod{278460}$ is solvable. Of the one class that was left then, the harness
-  side left about a third of what the plain side left. In the share of the primes this is a difference in the
-  seventh decimal place.
+- **By the score, the harness side is ahead at the end.** Both sides proved in Lean that every $n \ge 2$
+  with $n \not\equiv 1 \pmod{278460}$ is solvable. The share of all primes is no measure beyond that point:
+  it is above 99.9999% on both sides. What separates them is the one class that was left. Counted at the same
+  modulus 608435100, the plain side leaves 40 classes and the harness side 14, in two thirds of the time.
+- **The harness side did not stall.** Every one of its eight cycles ended with a further theorem that Lean
+  accepts. The plain side's Lean result is that of its second session.
 - **The plain side was faster at first.** After its first session of 20 minutes it had three classes left
   modulo 6404580. The harness side had as much after its fifth cycle, 80 minutes in.
 - **The two sides spent the remaining time differently.** The plain side added no Lean theorem after its
