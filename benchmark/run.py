@@ -217,12 +217,31 @@ def harness(folder: Path, problem: str, title: str, host: str, model: str, usd: 
     return row
 
 
+LARGE = 1_000_000   # bytes; a larger file of a side is listed, not kept
+
+
 def keep(folder: Path, into: Path, work: Path) -> None:
-    """Copy what a reader needs; leave out git, caches, builds and what `mh init` writes the same everywhere.
+    """Copy what a reader needs; leave out git, caches, builds, what `mh init` writes the same everywhere, and
+    files larger than LARGE, which are listed by name in `not-kept.md`.
     Where a file names the work folder, it says `<work>` instead: the path of the machine is nobody's business."""
-    skip = shutil.ignore_patterns(".git", ".mh", ".lake", "__pycache__", ".claude", "*.olean", "AGENTS.md", "CLAUDE.md",
+    skip = shutil.ignore_patterns(".git", ".mh", ".lake", "__pycache__", ".claude", "*.olean", "*.pkl", "AGENTS.md", "CLAUDE.md",
                                   ".gitignore", ".gitattributes", ".gitkeep")
-    shutil.copytree(folder, into, ignore=skip, dirs_exist_ok=True)
+    large: list[str] = []
+
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        out = set(skip(directory, names))
+        for name in sorted(set(names) - out):
+            path = Path(directory) / name
+            if path.is_file() and path.stat().st_size > LARGE:
+                out.add(name)
+                large.append(f"- `{path.relative_to(folder)}`, {path.stat().st_size / 1e6:.1f} MB")
+        return out
+
+    shutil.copytree(folder, into, ignore=ignore, dirs_exist_ok=True)
+    if large:
+        (into / "not-kept.md").write_text(
+            f"Files of this side that are larger than {LARGE / 1e6:g} MB and are not kept here:\n\n"
+            + "\n".join(large) + "\n", encoding="utf-8")
     scrub(into, work)
 
 
@@ -274,7 +293,7 @@ def summary(rows: list[dict], args: argparse.Namespace) -> str:
                 f"{s['classes_left']} of {s['classes_coprime']}" if s.get("classes_left") is not None
                 else f"not counted, of {s['classes_coprime']}")
             lines.append(f"| {r['problem']} | {r['side']} | {'yes' if s['builds'] else 'no'} | {s['listed']} | {s['accepted']} | "
-                         f"{100 * s['share_of_integers']:.4f}% | {100 * s['share_of_primes']:.4f}%{'' if s['exact'] else ' (sampled)'} | "
+                         f"{100 * s['share_of_integers']:.6f}% | {100 * s['share_of_primes']:.6f}%{'' if s['exact'] else ' (sampled)'} | "
                          f"{left} | {s['modulus']} |" + (f" {s['error'][:200]}" if s["error"] else ""))
     return "\n".join(lines) + "\n"
 

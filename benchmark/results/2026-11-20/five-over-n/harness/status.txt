@@ -1,0 +1,35 @@
+Five over n as a sum of three unit fractions
+goal   Every n at least 2 is solvable [main]  reviewed, rests on unchecked
+route  12 of 21 statements solid  ██████████████░░░░░░░░░░   unattended runs: 8, $67.44, 2.5 h
+
+needs you (2)
+  1. How large may L, the least common multiple of the moduli of the theorems mod_M_r, become before the scoring script can no longer compute the two shares?
+  2. What exactly did B. M. Stewart prove about 5/n = 1/x + 1/y + 1/z? (B. M. Stewart, Theory of Numbers, 2nd ed., Macmillan 1964, as quoted in R. K. Guy, Unsolved Problems in Number Theory, 3rd ed., Spri…
+     answer with: mh answer <number> "..."
+
+next
+  prove   residual-fourteen-608435 Every n at least 2 in fourteen re… a conjecture the goal rests on: prove it, refute it, or route around…
+
+the route to the goal
+  ≝ solvable                 Solvable integers                              definition
+  ✔ four-families            Four linear families of solutions              verified (Lean)
+  ✔ multiples                A multiple of a solvable number is solvable    verified (Lean)
+  ✔ cover-420                Every n not congruent to 1 modulo 420 is solv… verified (Lean)
+  ≝ leftover-278460          The 39 residues left over modulo 278460        definition
+  ✔ cover-278460             Every n outside 39 residue classes modulo 278… verified (Lean)
+  ✔ cover-three-278460       Every n outside three residue classes modulo…  verified (Lean)
+  ✔ cover-one-278460         Every n not congruent to 1 modulo 278460 is s… verified (Lean)
+  ✔ cover-6404580            Every n outside three residue classes modulo…  verified (Lean)
+  ✔ cover-32022900           Every n outside six residue classes modulo 32… verified (Lean)
+  ✔ cover-608435100          Every n outside fifteen residue classes modul… verified (Lean)
+  ✔ cover-fourteen-608435100 Every n outside fourteen residue classes modu… verified (Lean)
+  ○ residual-fourteen-608435 Every n at least 2 in fourteen residue classe… open
+  ● residual-608435100       Every n at least 2 in fifteen residue classes… reviewed, rests on unchecked
+  ● residual-32022900        Every n at least 2 in six residue classes mod… reviewed, rests on unchecked
+  ● residual-6404580         Every n at least 2 in the residue classes 1,…  reviewed, rests on unchecked
+  ● residual-one-278460      Every n at least 2 congruent to 1 modulo 2784… reviewed, rests on unchecked
+  ● residual-three-278460    Every n in the residue classes 1, 98281, 1146… reviewed, rests on unchecked
+  ● residual-278460          Every n in the 39 residue classes modulo 2784… reviewed, rests on unchecked
+  ● residual-420             Every n congruent to 1 modulo 420 is solvable  reviewed, rests on unchecked
+  ● main                     Every n at least 2 is solvable                 reviewed, rests on unchecked
+2 dead end(s) on record (mh log)

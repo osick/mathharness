@@ -298,7 +298,7 @@ def test_the_lean_score_of_each_side_is_in_the_rows_and_in_the_summary(tmp_path,
     assert r.returncode == 0, r.stdout + r.stderr
     row = json.loads((tmp_path / "out/rows.json").read_text())[0]
     assert row["lean"]["accepted"] == 1 and row["lean"]["modulus"] == 5
-    assert "| tiny | plain | yes | 1 | 1 | 20.0000% | 0.0000% | 4 of 4 | 5 |" in (tmp_path / "out/summary.md").read_text()
+    assert "| tiny | plain | yes | 1 | 1 | 20.000000% | 0.000000% | 4 of 4 | 5 |" in (tmp_path / "out/summary.md").read_text()
 
 
 def test_the_summary_says_when_the_classes_left_were_not_counted():
@@ -309,4 +309,20 @@ def test_the_summary_says_when_the_classes_left_were_not_counted():
             "share_of_primes": 0.5, "exact": False, "classes_coprime": 4, "classes_left": None}
     text = comparison.summary([{"problem": "tiny", "side": "plain", "lean": lean}],
                               argparse.Namespace(program="claude", model="", usd=1.0, hours=1.0, sessions=0))
-    assert "| 50.0000% (sampled) | not counted, of 4 | 12 |" in text
+    assert "| 50.000000% (sampled) | not counted, of 4 | 12 |" in text
+
+
+def test_a_large_file_of_a_side_is_listed_by_name_and_not_kept(tmp_path, monkeypatch):
+    import run as comparison
+    monkeypatch.setattr(comparison, "LARGE", 100)
+    side = tmp_path / "work/tiny/plain"
+    (side / "search/tmp").mkdir(parents=True)
+    (side / "result.md").write_text("the result\n")
+    (side / "search/tmp/cache.bin").write_bytes(b"x" * 101)
+    (side / "search/tmp/small.pkl").write_bytes(b"x")
+    (side / "search/find.py").write_text("print(1)\n")
+    comparison.keep(side, tmp_path / "out/tiny/plain", tmp_path / "work")
+    kept = tmp_path / "out/tiny/plain"
+    assert (kept / "result.md").is_file() and (kept / "search/find.py").is_file()
+    assert not (kept / "search/tmp/cache.bin").exists() and not (kept / "search/tmp/small.pkl").exists()
+    assert "- `search/tmp/cache.bin`, 0.0 MB" in (kept / "not-kept.md").read_text()
