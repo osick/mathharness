@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 
-def run_benchmark(tmp_path, fake_agent, mode, *extra, cost="0.25"):
+def run_benchmark(tmp_path, fake_agent, mode, *extra, cost="0.25", raw=""):
     bindir = tmp_path / "bin"
     bindir.mkdir(exist_ok=True)
     claude = bindir / "claude"
@@ -21,6 +21,8 @@ def run_benchmark(tmp_path, fake_agent, mode, *extra, cost="0.25"):
     env = dict(os.environ, PATH=f"{bindir}{os.pathsep}{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
                FAKE_STDIN="1", FAKE_MODE=mode, FAKE_COST=cost, FAKE_LOG=str(tmp_path / "calls.jsonl"),
                PYTHONPATH=str(REPO / "src"))
+    if raw:
+        env["FAKE_RAW"] = raw
     return subprocess.run([sys.executable, str(REPO / "benchmark/run.py"), "--out", str(tmp_path / "out"),
                            "--problem-dir", str(problems), "--usd", "1", "--hours", "0.1", *extra],
                           capture_output=True, text=True, env=env, cwd=tmp_path)
@@ -111,6 +113,42 @@ def test_files_that_come_with_a_problem_are_given_to_both_sides(tmp_path, fake_a
     for side in ("plain", "harness"):
         assert (tmp_path / "out/tiny" / side / "notes/given.txt").read_text() == "given with the problem\n"
     assert "What Lean accepts" not in (tmp_path / "out/summary.md").read_text()   # no Lean project came with it
+
+
+def test_a_session_that_failed_is_not_counted_and_the_work_goes_on_with_resume(tmp_path, fake_agent):
+    args = ("--work", str(tmp_path / "work"), "--sides", "plain", "--sessions", "2")
+    r = run_benchmark(tmp_path, fake_agent, "nothing", *args, raw="the usage limit is reached")
+    assert r.returncode == 0, r.stdout + r.stderr
+    row = json.loads((tmp_path / "out/rows.json").read_text())[0]
+    assert row["sessions"] == 0 and "go on with --resume" in row["error"] and "usage limit" in row["error"]
+    assert len((tmp_path / "calls.jsonl").read_text().splitlines()) == 1    # no second session after the failure
+    again = run_benchmark(tmp_path, fake_agent, "nothing", *args)
+    assert again.returncode != 0 and "--resume" in again.stderr
+    r = run_benchmark(tmp_path, fake_agent, "nothing", *args, "--resume")
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = json.loads((tmp_path / "out/rows.json").read_text())
+    assert len(rows) == 1 and rows[0]["sessions"] == 2 and rows[0]["usd"] == 0.5 and rows[0]["error"] == ""
+    calls = [json.loads(line) for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
+    assert ["session 1 of 2" in c["prompt"] for c in calls] == [True, True, False] and "session 2 of 2" in calls[2]["prompt"]
+    assert not (tmp_path / "work/tiny/plain/plain.sessions.jsonl").exists()   # the agent does not see the book
+
+
+def test_the_harness_side_goes_on_with_the_cycles_that_are_missing(tmp_path, fake_agent):
+    args = ("--work", str(tmp_path / "work"), "--sides", "harness", "--sessions", "3")
+    r = run_benchmark(tmp_path, fake_agent, "stop", *args)        # the run is stopped after its first cycle
+    assert r.returncode == 0, r.stdout + r.stderr
+    row = json.loads((tmp_path / "out/rows.json").read_text())[0]
+    assert row["cycles"] == 1 and "1 of 3 cycles done" in row["error"]
+    r = run_benchmark(tmp_path, fake_agent, "edit", *args, "--resume")
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = json.loads((tmp_path / "out/rows.json").read_text())
+    assert len(rows) == 1 and rows[0]["cycles"] == 3 and rows[0]["error"] == "" and rows[0]["usd"] == 0.75
+    assert "blueprint" in os.listdir(tmp_path / "work/tiny/harness")
+
+
+def test_resume_needs_the_number_of_sessions(tmp_path, fake_agent):
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"), "--resume")
+    assert r.returncode != 0 and "--sessions" in r.stderr
 
 
 # ---- the score of Lean theorems over residue classes

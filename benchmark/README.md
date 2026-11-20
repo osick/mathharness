@@ -99,6 +99,10 @@ python3 benchmark/score.py <a side's folder> --given benchmark/open/five-over-n 
 
 It needs `lake` on the PATH, on both sides and for the score.
 
+A session that fails - the program's usage limit is reached, the network is down - is not counted. The script
+stops that side and says so in the table; the same command with `--resume` goes on in the same work folder
+with the sessions that are missing.
+
 ## What it cannot show
 
 Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The
