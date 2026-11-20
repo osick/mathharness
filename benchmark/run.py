@@ -270,7 +270,9 @@ def summary(rows: list[dict], args: argparse.Namespace) -> str:
                   "|---|---|---|---|---|---|---|---|---|"]
         for r in scored:
             s = r["lean"]
-            left = f"{s['classes_left']} of {s['classes_coprime']}" if s.get("classes_coprime") else "-"
+            left = "-" if not s.get("classes_coprime") else (
+                f"{s['classes_left']} of {s['classes_coprime']}" if s.get("classes_left") is not None
+                else f"not counted, of {s['classes_coprime']}")
             lines.append(f"| {r['problem']} | {r['side']} | {'yes' if s['builds'] else 'no'} | {s['listed']} | {s['accepted']} | "
                          f"{100 * s['share_of_integers']:.4f}% | {100 * s['share_of_primes']:.4f}%{'' if s['exact'] else ' (sampled)'} | "
                          f"{left} | {s['modulus']} |" + (f" {s['error'][:200]}" if s["error"] else ""))
