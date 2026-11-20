@@ -10,7 +10,7 @@ This repository is the harness itself, not a research project. Read `README.md` 
 | `src/mathharness/` | The package: one module per concern, standard library only. `cli.py` is the entry point (`mh`). |
 | `src/mathharness/data/` | What `mh init` writes into a project: skills, subagents, templates; the vendored KaTeX for `mh view`. |
 | `tests/` | pytest. Real files in temporary projects, a fake `lake` and a fake agent program; no network, no model. |
-| `examples/erdos-straus/` | A complete small project, worked by real agents. CI checks it stays consistent. |
+| `examples/` | Two complete projects, worked by real agents: `erdos-straus` (small) and `five-over-n` (eight unattended cycles on an open problem). CI checks they stay consistent. |
 | `docs/` | Concepts, commands, the design and its reasons. |
 | `benchmark/` | The comparison with a plain prompt: problems, protocol, the script, results. |
 
@@ -32,4 +32,4 @@ uv venv && uv pip install -e . pytest ruff
 - **Small is a feature.** A new command, record type or config key needs a reason a mathematician would give.
   Prefer improving a skill's text (`data/skills/`) over adding code: the agent program does the work.
 - **Plain words** wherever a mathematician reads: messages, skills, docs. Name a thing by what it is.
-- After changing anything under `data/`, run `mh upgrade` in `examples/erdos-straus` (a test checks this).
+- After changing anything under `data/`, run `mh upgrade` in each folder of `examples/` (a test checks this).

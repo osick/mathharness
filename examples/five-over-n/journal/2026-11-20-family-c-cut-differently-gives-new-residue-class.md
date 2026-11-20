@@ -1,0 +1,5 @@
+---
+kind: note
+title: "Family C cut differently gives new residue classes: fix b, d and a factorisation m*k = 5*b^2*d + 1; every n = -m mod 5bd is solvable (a = ck - b and c grow with n, where n + m = 5bdc). Ten such classes (4 mod 130, 2 mod 170, 2 mod 255, 2 mod 510) contain 36 of the 39 leftover residues mod 278460; left are 1, 98281, 114661, i.e. n = 1 mod 16380 with n mod 17 in {1, 4, 13}. Lean: Three278460.lean, cover_278460_three, verified and reviewed; lcm of the moduli unchanged; share of primes proved 1 - 3/55296. Degree count (heuristic, not a statement): each of the two solution types has exactly three linear cuts; the sixth, n = -k - 5b^2d mod 5bdk from type A, adds nothing mod 278460. With all six kinds a further prime q leaves inside each of the three classes: q = 23: residues 1, 4, 6; q = 11: 5 to 6 of 10; q = 19: 5 to 9 of 18 (code/explore_new2.py). The classes 98281 and 114661 resist all six kinds with modulus dividing 278460*j for j = 2, 3, 4, 7, 11, 13, 17, 19, 23; if Stewart really proved all n not 1 mod 278460, his identity for these two is of another kind."
+at: "2026-11-20T16:44:21Z"
+---

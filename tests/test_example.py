@@ -1,4 +1,4 @@
-"""The shipped example project stays consistent with the packaged agent files."""
+"""The shipped example projects stay consistent with the packaged agent files."""
 
 import shutil
 from pathlib import Path
@@ -9,14 +9,13 @@ from mathharness import project as projmod
 from mathharness import scaffold
 from mathharness.check import check
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "erdos-straus"
-pytestmark = pytest.mark.skipif(not EXAMPLE.is_dir(), reason="examples/erdos-straus does not exist yet")
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
 
-@pytest.fixture
-def copy(tmp_path):
-    dest = tmp_path / "erdos-straus"
-    shutil.copytree(EXAMPLE, dest, symlinks=True)
+@pytest.fixture(params=["erdos-straus", "five-over-n"])
+def copy(request, tmp_path):
+    dest = tmp_path / request.param
+    shutil.copytree(EXAMPLES / request.param, dest, symlinks=True)
     return dest
 
 

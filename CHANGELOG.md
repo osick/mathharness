@@ -5,6 +5,8 @@
 - **New in `benchmark/`:** a comparison on a problem that takes more than one sitting. `run.py --sessions N`
   works both sides in N sessions; a problem can come with files; and `score.py` scores Lean theorems over
   residue classes by what Lean accepts. The first such problem is `open/five-over-n`.
+- **New example:** `examples/five-over-n`, the project that eight unattended cycles left on Sierpiński's
+  conjecture on $5/n$. CI checks its record and re-runs its Lean proofs.
 
 ## 1.0.0a3
 

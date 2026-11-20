@@ -148,6 +148,9 @@ mathharness starts the agent program you chose and does not sandbox it.
   coverage above 90%; CI runs them on Linux and macOS.
 - Claude Code worked the [example](examples/erdos-straus) for real, headless and in a session; its Lean proofs
   and its computation are re-run from a clean clone in CI.
+- Eight unattended cycles on an open problem, Sierpiński's $5/n$, are the
+  [second example](examples/five-over-n): 100 theorems in Lean, two dead ends and two questions on record, and
+  a goal that is shown as open because it is. CI re-runs its Lean proofs too.
 - The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
 - Codex (0.163) has reviewed one statement of the example and worked one unattended cycle on a copy of it. It
   reports no cost, so none is booked for its runs.
@@ -159,7 +162,8 @@ mathharness starts the agent program you chose and does not sandbox it.
 Expect the file format to stay and details to move.
 
 **Read on:** [concepts in one page](docs/concepts.md) · [commands](docs/commands.md) ·
-[a worked example](examples/erdos-straus) · [several people on one blueprint](docs/sharing.md) ·
+[a worked example](examples/erdos-straus) · [a longer one](examples/five-over-n) ·
+[several people on one blueprint](docs/sharing.md) ·
 [why it is built this way](docs/design.md)
 
 MIT licence, copyright 2026 Oliver Sick. If you use it in work you publish, [CITATION.cff](CITATION.cff) says how
