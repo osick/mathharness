@@ -64,7 +64,8 @@ def shares(classes: list[tuple[int, int]]) -> dict:
     """How much the classes (M, r) cover: of all integers, and of the classes modulo L that are coprime to L."""
     classes = sorted({(m, r % m) for m, r in classes if m >= 1})
     if not classes:
-        return {"modulus": 1, "share_of_integers": 0.0, "share_of_primes": 0.0, "exact": True}
+        return {"modulus": 1, "share_of_integers": 0.0, "share_of_primes": 0.0, "exact": True,
+                "classes_coprime": 1, "classes_left": 1}
     modulus = math.lcm(*[m for m, _ in classes])
     primes = prime_factors(modulus)
     if modulus <= EXACT:
@@ -77,8 +78,9 @@ def shares(classes: list[tuple[int, int]]) -> dict:
         coprime = modulus
         for p in primes:
             coprime = coprime // p * (p - 1)
-        return {"modulus": modulus, "share_of_integers": integers, "share_of_primes": 1 - open_.count(1) / coprime,
-                "exact": True}
+        left = open_.count(1)
+        return {"modulus": modulus, "share_of_integers": integers, "share_of_primes": 1 - left / coprime,
+                "exact": True, "classes_coprime": coprime, "classes_left": left}
     by_modulus: dict[int, set[int]] = {}
     for m, r in classes:
         by_modulus.setdefault(m, set()).add(r)

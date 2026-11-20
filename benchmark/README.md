@@ -103,6 +103,22 @@ A session that fails - the program's usage limit is reached, the network is down
 stops that side and says so in the table; the same command with `--resume` goes on in the same work folder
 with the sessions that are missing.
 
+### The pilot (20 November 2026)
+
+One session per side, Claude Code with Fable 5.2, at most 45 minutes: [results/2026-11-20-pilot](results/2026-11-20-pilot).
+
+| | Plain side | Harness side |
+|---|---|---|
+| Time used | 23 minutes | 10 minutes (one cycle is one piece of work) |
+| Lean theorems, listed and accepted | 88 and 88 | 31 and 31 |
+| Classes of primes left without a theorem | 341 of 1105920 modulo 6126120 (0.031%) | 14 of 34560 modulo 180180 (0.041%) |
+| Beyond the Lean theorems | Five further statements with proofs on paper, marked as not checked | The open part as one statement; a computation of the count that re-runs |
+
+Said plainly: the pilot was run to try the set-up, and it showed that this model covers more than 99.9% of the
+primes in its first sitting, with or without the harness. Both projects build, and Lean accepts every theorem
+either side lists. So the share covered will not separate the two sides; what is left is the small set of
+classes that the identities do not reach, and what each side makes of it over further sessions.
+
 ## What it cannot show
 
 Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The

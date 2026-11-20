@@ -53,6 +53,15 @@ def test_the_results_do_not_name_the_folder_the_work_was_done_in(tmp_path, fake_
     assert kept == "I wrote <work>/tiny/plain/result.md"
 
 
+def test_the_results_do_not_name_the_home_folder_either(tmp_path, fake_agent, monkeypatch):
+    home = str(Path.home())
+    monkeypatch.setenv("FAKE_RESULT", f"I looked at {home}/notes and at /tmp/x/{home.replace('/', '-')}-project/y")
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"), "--sides", "plain")
+    assert r.returncode == 0, r.stdout + r.stderr
+    kept = (tmp_path / "out/tiny/plain/last-message.md").read_text()
+    assert kept == "I looked at <home>/notes and at /tmp/x/<home>-project/y"
+
+
 def test_the_harness_side_reports_a_goal_that_was_reached(tmp_path, fake_agent):
     r = run_benchmark(tmp_path, fake_agent, "solve", "--work", str(tmp_path / "work"), "--sides", "harness")
     assert r.returncode == 0, r.stdout + r.stderr
@@ -133,6 +142,16 @@ def test_a_session_that_failed_is_not_counted_and_the_work_goes_on_with_resume(t
     assert not (tmp_path / "work/tiny/plain/plain.sessions.jsonl").exists()   # the agent does not see the book
 
 
+def test_a_folder_without_the_record_of_its_sessions_is_not_continued(tmp_path, fake_agent):
+    args = ("--work", str(tmp_path / "work"), "--sides", "plain", "--sessions", "1")
+    assert run_benchmark(tmp_path, fake_agent, "nothing", *args).returncode == 0
+    (tmp_path / "work/tiny/plain.sessions.jsonl").unlink()
+    r = run_benchmark(tmp_path, fake_agent, "nothing", *args, "--resume")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "no record of its sessions" in json.loads((tmp_path / "out/rows.json").read_text())[0]["error"]
+    assert len((tmp_path / "calls.jsonl").read_text().splitlines()) == 1    # no session was added
+
+
 def test_the_harness_side_goes_on_with_the_cycles_that_are_missing(tmp_path, fake_agent):
     args = ("--work", str(tmp_path / "work"), "--sides", "harness", "--sessions", "3")
     r = run_benchmark(tmp_path, fake_agent, "stop", *args)        # the run is stopped after its first cycle
@@ -158,11 +177,13 @@ import score as scoring  # noqa: E402
 
 
 def test_the_share_of_integers_and_of_primes_that_classes_cover():
-    assert scoring.shares([]) == {"modulus": 1, "share_of_integers": 0.0, "share_of_primes": 0.0, "exact": True}
+    assert scoring.shares([]) == {"modulus": 1, "share_of_integers": 0.0, "share_of_primes": 0.0, "exact": True,
+                                  "classes_coprime": 1, "classes_left": 1}
     s = scoring.shares([(2, 0), (3, 0)])            # 0, 2, 3, 4 of the six classes modulo 6; neither of 1 and 5
     assert s["modulus"] == 6 and abs(s["share_of_integers"] - 4 / 6) < 1e-12 and s["share_of_primes"] == 0.0
     s = scoring.shares([(2, 0), (3, 0), (6, 5)])    # 5 modulo 6 is one of the two classes that hold primes
     assert abs(s["share_of_integers"] - 5 / 6) < 1e-12 and abs(s["share_of_primes"] - 0.5) < 1e-12
+    assert (s["classes_left"], s["classes_coprime"]) == (1, 2)
     assert scoring.shares([(4, 1), (4, 3), (4, 3)])["share_of_primes"] == 1.0
     assert scoring.shares([(1, 0)])["share_of_integers"] == 1.0
 
@@ -252,4 +273,4 @@ def test_the_lean_score_of_each_side_is_in_the_rows_and_in_the_summary(tmp_path,
     assert r.returncode == 0, r.stdout + r.stderr
     row = json.loads((tmp_path / "out/rows.json").read_text())[0]
     assert row["lean"]["accepted"] == 1 and row["lean"]["modulus"] == 5
-    assert "| tiny | plain | yes | 1 | 1 | 20.00% | 0.00% | 5 |" in (tmp_path / "out/summary.md").read_text()
+    assert "| tiny | plain | yes | 1 | 1 | 20.0000% | 0.0000% | 4 of 4 | 5 |" in (tmp_path / "out/summary.md").read_text()

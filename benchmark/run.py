@@ -86,6 +86,9 @@ def plain(folder: Path, problem: str, program: list[str], model: str, usd: float
     if not folder.exists():
         start(folder, problem, given)
         git_start(folder)
+        book.write_text("", encoding="utf-8")
+    elif not book.is_file():   # without the book nobody knows how many sessions were here: do not add one blindly
+        return {"error": f"the folder has no record of its sessions ({book.name} is missing), so it cannot be continued"}
     done = [json.loads(line) for line in book.read_text(encoding="utf-8").splitlines()] if book.is_file() else []
     spec = BUILTIN["claude"]
     told, sessions = bool(sessions), max(1, sessions)
@@ -216,15 +219,25 @@ def keep(folder: Path, into: Path, work: Path) -> None:
     skip = shutil.ignore_patterns(".git", ".mh", ".lake", "__pycache__", ".claude", "*.olean", "AGENTS.md", "CLAUDE.md",
                                   ".gitignore", ".gitattributes", ".gitkeep")
     shutil.copytree(folder, into, ignore=skip, dirs_exist_ok=True)
-    here = str(work.resolve())
+    scrub(into, work)
+
+
+def scrub(into: Path, work: Path) -> None:
+    """Take the names of this machine's folders out of the kept files: the work folder, and the home folder
+    (also as programs write it into the names of their own folders, with `-` for `/`)."""
+    home = str(Path.home())
+    names = [(str(work.resolve()), "<work>"), (str(work), "<work>"), (home, "<home>"), (home.replace("/", "-"), "<home>")]
     for path in into.rglob("*"):
         if path.is_file():
             try:
                 text = path.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
                 continue
-            if here in text or str(work) in text:
-                path.write_text(text.replace(here, "<work>").replace(str(work), "<work>"), encoding="utf-8")
+            clean = text
+            for name, instead in names:
+                clean = clean.replace(name, instead) if len(name) > 1 else clean
+            if clean != text:
+                path.write_text(clean, encoding="utf-8")
 
 
 def summary(rows: list[dict], args: argparse.Namespace) -> str:
@@ -249,13 +262,14 @@ def summary(rows: list[dict], args: argparse.Namespace) -> str:
                   "Each side's Lean project, built from a clean copy with the given files put back (`score.py`). "
                   "A theorem is accepted if Lean takes it as a proof of the statement its name says, without `sorry` "
                   "and with the standard axioms only.", "",
-                  "| Problem | Side | Builds | Theorems listed | Accepted | Share of all integers covered | Share of the primes covered | Modulus |",
-                  "|---|---|---|---|---|---|---|---|"]
+                  "| Problem | Side | Builds | Theorems listed | Accepted | Share of all integers covered | Share of the primes covered | Classes of primes left | Modulus |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         for r in scored:
             s = r["lean"]
+            left = f"{s['classes_left']} of {s['classes_coprime']}" if s.get("classes_coprime") else "-"
             lines.append(f"| {r['problem']} | {r['side']} | {'yes' if s['builds'] else 'no'} | {s['listed']} | {s['accepted']} | "
-                         f"{100 * s['share_of_integers']:.2f}% | {100 * s['share_of_primes']:.2f}%{'' if s['exact'] else ' (sampled)'} | "
-                         f"{s['modulus']} |" + (f" {s['error'][:200]}" if s["error"] else ""))
+                         f"{100 * s['share_of_integers']:.4f}% | {100 * s['share_of_primes']:.4f}%{'' if s['exact'] else ' (sampled)'} | "
+                         f"{left} | {s['modulus']} |" + (f" {s['error'][:200]}" if s["error"] else ""))
     return "\n".join(lines) + "\n"
 
 
