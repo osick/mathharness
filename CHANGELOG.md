@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **New in `benchmark/`:** a comparison on a problem that takes more than one sitting. `run.py --sessions N`
+  works both sides in N sessions; a problem can come with files; and `score.py` scores Lean theorems over
+  residue classes by what Lean accepts. The first such problem is `open/five-over-n`.
+
 ## 1.0.0a3
 
 The first runs of the other programs: Codex and the Open Math OS referee.

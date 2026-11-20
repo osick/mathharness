@@ -9,7 +9,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 
 
-def run_benchmark(tmp_path, fake_agent, mode, *extra):
+def run_benchmark(tmp_path, fake_agent, mode, *extra, cost="0.25"):
     bindir = tmp_path / "bin"
     bindir.mkdir(exist_ok=True)
     claude = bindir / "claude"
@@ -19,7 +19,7 @@ def run_benchmark(tmp_path, fake_agent, mode, *extra):
     problems.mkdir(exist_ok=True)
     (problems / "tiny.md").write_text("# A tiny problem\n\n## The question\n\nIs 1 + 1 = 2?\n")
     env = dict(os.environ, PATH=f"{bindir}{os.pathsep}{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}",
-               FAKE_STDIN="1", FAKE_MODE=mode, FAKE_COST="0.25", FAKE_LOG=str(tmp_path / "calls.jsonl"),
+               FAKE_STDIN="1", FAKE_MODE=mode, FAKE_COST=cost, FAKE_LOG=str(tmp_path / "calls.jsonl"),
                PYTHONPATH=str(REPO / "src"))
     return subprocess.run([sys.executable, str(REPO / "benchmark/run.py"), "--out", str(tmp_path / "out"),
                            "--problem-dir", str(problems), "--usd", "1", "--hours", "0.1", *extra],
@@ -74,3 +74,143 @@ def test_a_work_folder_inside_the_repository_is_refused(tmp_path, fake_agent):
     r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(REPO / "benchmark" / "work"))
     assert r.returncode != 0 and "outside this repository" in r.stderr
     assert not (REPO / "benchmark" / "work").exists()
+
+
+def test_several_sessions_each_start_fresh_in_the_same_folder_and_share_the_budget(tmp_path, fake_agent):
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"), "--sides", "plain", "--sessions", "3")
+    assert r.returncode == 0, r.stdout + r.stderr
+    row = json.loads((tmp_path / "out/rows.json").read_text())[0]
+    assert row["sessions"] == 3 and row["usd"] == 0.75
+    calls = [json.loads(line) for line in (tmp_path / "calls.jsonl").read_text().splitlines()]
+    assert [c["cwd"].endswith("work/tiny/plain") for c in calls] == [True, True, True]
+    assert "This is session 2 of 3" in calls[1]["prompt"] and "Write what you can prove" in calls[1]["prompt"]
+    budgets = [c["argv"][c["argv"].index("--max-budget-usd") + 1] for c in calls]
+    assert budgets == ["1.00", "0.75", "0.50"]
+
+
+def test_no_further_session_is_started_once_the_budget_is_spent(tmp_path, fake_agent):
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"), "--sides", "plain", "--sessions", "3",
+                      cost="1.0")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert json.loads((tmp_path / "out/rows.json").read_text())[0]["sessions"] == 1
+
+
+def test_the_harness_side_gets_as_many_cycles_as_the_plain_side_has_sessions(tmp_path, fake_agent):
+    r = run_benchmark(tmp_path, fake_agent, "edit", "--work", str(tmp_path / "work"), "--sides", "harness", "--sessions", "2")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert json.loads((tmp_path / "out/rows.json").read_text())[0]["sessions"] == 2
+    assert "cycle_minutes = 3" in (tmp_path / "out/tiny/harness/mh.toml").read_text()   # 0.1 h in two cycles
+
+
+def test_files_that_come_with_a_problem_are_given_to_both_sides(tmp_path, fake_agent):
+    (tmp_path / "problems/tiny/notes").mkdir(parents=True)
+    (tmp_path / "problems/tiny/notes/given.txt").write_text("given with the problem\n")
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    for side in ("plain", "harness"):
+        assert (tmp_path / "out/tiny" / side / "notes/given.txt").read_text() == "given with the problem\n"
+    assert "What Lean accepts" not in (tmp_path / "out/summary.md").read_text()   # no Lean project came with it
+
+
+# ---- the score of Lean theorems over residue classes
+
+sys.path.insert(0, str(REPO / "benchmark"))
+import score as scoring  # noqa: E402
+
+
+def test_the_share_of_integers_and_of_primes_that_classes_cover():
+    assert scoring.shares([]) == {"modulus": 1, "share_of_integers": 0.0, "share_of_primes": 0.0, "exact": True}
+    s = scoring.shares([(2, 0), (3, 0)])            # 0, 2, 3, 4 of the six classes modulo 6; neither of 1 and 5
+    assert s["modulus"] == 6 and abs(s["share_of_integers"] - 4 / 6) < 1e-12 and s["share_of_primes"] == 0.0
+    s = scoring.shares([(2, 0), (3, 0), (6, 5)])    # 5 modulo 6 is one of the two classes that hold primes
+    assert abs(s["share_of_integers"] - 5 / 6) < 1e-12 and abs(s["share_of_primes"] - 0.5) < 1e-12
+    assert scoring.shares([(4, 1), (4, 3), (4, 3)])["share_of_primes"] == 1.0
+    assert scoring.shares([(1, 0)])["share_of_integers"] == 1.0
+
+
+def test_beyond_the_exact_limit_the_shares_are_sampled_and_come_out_the_same_each_time(monkeypatch):
+    monkeypatch.setattr(scoring, "EXACT", 10)
+    monkeypatch.setattr(scoring, "SAMPLE", 20000)
+    s = scoring.shares([(4, 1), (3, 0)])            # modulo 12: integers 1/4 + 1/3 - 1/12 = 1/2; primes: 1, 5 of 1, 5, 7, 11
+    assert s["exact"] is False and abs(s["share_of_integers"] - 0.5) < 0.02 and abs(s["share_of_primes"] - 0.5) < 0.02
+    assert s == scoring.shares([(4, 1), (3, 0)])
+
+
+FAKE_LAKE = r'''#!/usr/bin/env python3
+"""A stand-in for `lake`: builds unless a file says BROKEN; answers a probe file as Lean would."""
+import re, sys
+from pathlib import Path
+if sys.argv[1] == "build":
+    if any("BROKEN" in p.read_text() for p in Path(".").rglob("*.lean")):
+        print("error: FiveOverN/Results.lean:3:0: unexpected token"); sys.exit(1)
+    sys.exit(0)
+source = "\n".join(p.read_text() for p in Path(".").rglob("*.lean") if p.name != "Probe.lean")
+code = 0
+for i, line in enumerate(Path(sys.argv[3]).read_text().splitlines(), 1):
+    name = line.rsplit(".", 1)[-1]
+    body = re.search(r"theorem " + name + r"\b(.*)", source)
+    if line.startswith("example") and (body is None or "WRONGFORM" in body.group(1)):
+        print(f"Probe.lean:{i}:60: error: Type mismatch"); code = 1
+    elif line.startswith("#print axioms") and body is not None:
+        axioms = "sorryAx" if "sorry" in body.group(1) else "Lean.ofReduceBool" if "native" in body.group(1) else "propext, Quot.sound"
+        print(f"'FiveOverN.{name}' depends on axioms: [{axioms}]")
+sys.exit(code)
+'''
+
+
+def lean_side(tmp_path, monkeypatch, results: str, definition: str = "def Solvable := 5\n"):
+    bindir = tmp_path / "lakebin"
+    bindir.mkdir()
+    (bindir / "lake").write_text(FAKE_LAKE)
+    (bindir / "lake").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    for where, d in ((tmp_path / "given", "def Solvable := 5\n"), (tmp_path / "side", definition)):
+        (where / "lean/FiveOverN").mkdir(parents=True)
+        (where / "lean/FiveOverN.lean").write_text("import FiveOverN.Results\n")
+        (where / "lean/FiveOverN/Solvable.lean").write_text(d)
+        (where / "lean/FiveOverN/Results.lean").write_text("theorem mod_5_0 : given\n" if where.name == "given" else results)
+    return scoring.score(tmp_path / "side", tmp_path / "given")
+
+
+def test_only_theorems_lean_takes_for_what_their_name_says_are_counted(tmp_path, monkeypatch):
+    s = lean_side(tmp_path, monkeypatch, "theorem mod_2_0 : by grind\ntheorem mod_3_0 : by sorry\n"
+                                         "theorem mod_3_1 : WRONGFORM\ntheorem mod_3_2 : by native_decide\n"
+                                         "theorem helper : by sorry\n  theorem mod_6_5 : fine\n")
+    assert s["builds"] and s["error"] == "" and s["listed"] == 5 and s["accepted"] == 2
+    why = {r["theorem"]: r["why"] for r in s["rejected"]}
+    assert "sorry" in why["mod_3_0"] and "statement its name says" in why["mod_3_1"] and "Lean.ofReduceBool" in why["mod_3_2"]
+    assert s["modulus"] == 6 and abs(s["share_of_integers"] - 4 / 6) < 1e-12 and abs(s["share_of_primes"] - 0.5) < 1e-12
+
+
+def test_a_project_that_does_not_build_scores_nothing(tmp_path, monkeypatch):
+    s = lean_side(tmp_path, monkeypatch, "theorem mod_2_0 : fine\nBROKEN\n")
+    assert s["builds"] is False and s["listed"] == 1 and s["accepted"] == 0 and "does not build" in s["error"]
+    assert s["share_of_integers"] == 0.0
+
+
+def test_a_given_file_that_was_changed_is_put_back_before_the_build(tmp_path, monkeypatch):
+    s = lean_side(tmp_path, monkeypatch, "theorem mod_2_0 : fine\n", definition="def Solvable := 4\nBROKEN\n")
+    assert s["changed_given_files"] == ["FiveOverN/Solvable.lean"] and s["builds"] and s["accepted"] == 1
+    assert "BROKEN" in (tmp_path / "side/lean/FiveOverN/Solvable.lean").read_text()   # the side's own folder is not touched
+
+
+def test_without_lake_or_without_a_lean_folder_the_score_says_so(tmp_path, monkeypatch):
+    assert "no lean/ folder" in scoring.score(tmp_path, tmp_path)["error"]
+    (tmp_path / "lean").mkdir()
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert "`lake` is not installed" in scoring.score(tmp_path, tmp_path)["error"]
+
+
+def test_the_lean_score_of_each_side_is_in_the_rows_and_in_the_summary(tmp_path, fake_agent, monkeypatch):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "lake").write_text(FAKE_LAKE)
+    (bindir / "lake").chmod(0o755)
+    (tmp_path / "problems/tiny/lean/FiveOverN").mkdir(parents=True)
+    (tmp_path / "problems/tiny/lean/FiveOverN.lean").write_text("import FiveOverN.Results\n")
+    (tmp_path / "problems/tiny/lean/FiveOverN/Results.lean").write_text("theorem mod_5_0 : given\n")
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"), "--sides", "plain")
+    assert r.returncode == 0, r.stdout + r.stderr
+    row = json.loads((tmp_path / "out/rows.json").read_text())[0]
+    assert row["lean"]["accepted"] == 1 and row["lean"]["modulus"] == 5
+    assert "| tiny | plain | yes | 1 | 1 | 20.00% | 0.00% | 5 |" in (tmp_path / "out/summary.md").read_text()

@@ -73,6 +73,32 @@ So these four problems are too small to test what the harness is for. The next c
 take hours or days and several sessions on both sides, where a plain session has to find again what an
 earlier one learned.
 
+## A problem that takes more than one sitting
+
+`open/five-over-n` is the next comparison: for which $n$ is $5/n$ a sum of three unit fractions? The
+conjecture that this holds for every $n \ge 2$ is open, so neither side can finish, and each gets as far as it
+gets. Three things differ from the four problems above:
+
+- **Several sessions on both sides.** With `--sessions 8` the plain side is started eight times in the same
+  folder. Each session starts fresh, as each cycle of `mh run` does, and is told so in two more lines (in
+  `run.py`): it has to find in its own notes what an earlier session learned.
+- **Files come with the problem.** Both sides get the folder `open/five-over-n/`: a Lean project with the
+  definition of "solvable" and one theorem as an example of the form.
+- **Lean scores the work.** A result is a Lean theorem "every $n \ge 2$ with $n \equiv r \pmod M$ is
+  solvable". `score.py` builds each side's project from a clean copy, with the given files put back, and
+  counts the theorems that Lean accepts as proofs of what their names say, without `sorry` and with the
+  standard axioms only. It reports the share of all integers, and of the primes, that these theorems cover -
+  next to the number of theorems each side listed. No reading by a mathematician is needed for the score;
+  `answers/five-over-n.md` says what a reader may still look for.
+
+```bash
+python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<date> --model <model> \
+    --sessions 8 --hours 6 --usd 60
+python3 benchmark/score.py <a side's folder> --given benchmark/open/five-over-n     # the score alone
+```
+
+It needs `lake` on the PATH, on both sides and for the score.
+
 ## What it cannot show
 
 Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The
