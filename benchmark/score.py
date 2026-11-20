@@ -29,7 +29,8 @@ from pathlib import Path
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 OWN = ("Results.lean",)          # given as an example of the form, and then the side's own
-EXACT = 10**8                    # up to this least common multiple every class is looked at; beyond it, a sample
+EXACT = 10**10                   # up to this least common multiple every class is looked at; beyond it, a sample
+PIECE = 10**7                    # the classes are looked at in pieces of this length, so the memory stays small
 SAMPLE = 200_000
 
 _THEOREM = re.compile(r"(?m)^\s*(?:@\[[^\]]*\]\s*)?(?:protected\s+|private\s+)?theorem\s+(mod_(\d+)_(\d+))(?![\w.'])")
@@ -68,18 +69,23 @@ def shares(classes: list[tuple[int, int]]) -> dict:
                 "classes_coprime": 1, "classes_left": 1}
     modulus = math.lcm(*[m for m, _ in classes])
     primes = prime_factors(modulus)
+    coprime = modulus
+    for p in primes:
+        coprime = coprime // p * (p - 1)
     if modulus <= EXACT:
-        open_ = bytearray(b"\x01") * modulus            # 1: no accepted theorem covers this class modulo L
-        for m, r in classes:
-            open_[r::m] = bytes(len(range(r, modulus, m)))
-        integers = 1 - open_.count(1) / modulus
-        for p in primes:                                # leave only the classes coprime to L
-            open_[0::p] = bytes(len(range(0, modulus, p)))
-        coprime = modulus
-        for p in primes:
-            coprime = coprime // p * (p - 1)
-        left = open_.count(1)
-        return {"modulus": modulus, "share_of_integers": integers, "share_of_primes": 1 - left / coprime,
+        uncovered = left = 0
+        for a in range(0, modulus, PIECE):
+            b = min(a + PIECE, modulus)
+            open_ = bytearray(b"\x01") * (b - a)        # 1: no accepted theorem covers this class modulo L
+            for m, r in classes:
+                first = a + (r - a) % m
+                open_[first - a::m] = bytes(len(range(first, b, m)))
+            uncovered += open_.count(1)
+            for p in primes:                            # leave only the classes coprime to L
+                first = a + -a % p
+                open_[first - a::p] = bytes(len(range(first, b, p)))
+            left += open_.count(1)
+        return {"modulus": modulus, "share_of_integers": 1 - uncovered / modulus, "share_of_primes": 1 - left / coprime,
                 "exact": True, "classes_coprime": coprime, "classes_left": left}
     by_modulus: dict[int, set[int]] = {}
     for m, r in classes:
@@ -93,7 +99,8 @@ def shares(classes: list[tuple[int, int]]) -> dict:
         if all(n % p for p in primes):
             seen += 1
             hit += covered(n)
-    return {"modulus": modulus, "share_of_integers": integers, "share_of_primes": hit / SAMPLE, "exact": False}
+    return {"modulus": modulus, "share_of_integers": integers, "share_of_primes": hit / SAMPLE, "exact": False,
+            "classes_coprime": coprime, "classes_left": None}      # not counted: only a sample was looked at
 
 
 def score(folder: Path, given: Path, timeout: int = 3600) -> dict:

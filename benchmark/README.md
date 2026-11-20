@@ -133,10 +133,57 @@ question for the mathematician. That is what the harness is meant to do with a g
 is not eight sessions of work on an open problem. So the goal is given now, and the harness side was started
 again; this first start is kept as it is.
 
+### The full run (20 November 2026)
+
+Eight sessions per side, Claude Code with Fable 5.2, at most 45 minutes each, both sides at the same time on
+one machine: [results/2026-11-20](results/2026-11-20). The runs used a subscription login; the cost is what the
+program reported the work would have cost.
+
+| | Plain side | Harness side |
+|---|---|---|
+| Time used, cost reported | 228 minutes, $77.48 | 152 minutes, $67.44 |
+| Lean theorems, listed and accepted | 85 and 85 | 100 and 100 |
+| Proved solvable in Lean | every $n \ge 2$ outside 8 classes modulo 121687020 | every $n \ge 2$ outside 14 classes modulo 608435100 |
+| Classes of primes left without a theorem | 8 of 21897216 (0.000037%) | 14 of 109486080 (0.000013%) |
+| The same at the common modulus 608435100 | 40 of 109486080 | 14 of 109486080 |
+| Of the class $1 \bmod 278460$, where both sides arrived early | 8 of 396 parts left (2.0%) | 14 of 1980 parts left (0.7%) |
+| Sessions that added a Lean theorem | the first two (by its own write-up) | all eight |
+| Beyond the Lean theorems | 1500 lines: fifteen numbered statements on why the remaining classes resist, with proofs on paper and searches; a computation up to $10^{15}$ | 21 statements with 25 reviews by referees; two dead ends with their reasons; two questions for the mathematician |
+
+Said plainly:
+
+- **By the score, the harness side is ahead at the end.** Both sides proved in Lean that every $n \ge 2$
+  with $n \not\equiv 1 \pmod{278460}$ is solvable. The share of all primes is no measure beyond that point:
+  it is above 99.9999% on both sides. What separates them is the one class that was left. Counted at the same
+  modulus 608435100, the plain side leaves 40 classes and the harness side 14, in two thirds of the time.
+- **The harness side did not stall.** Every one of its eight cycles ended with a further theorem that Lean
+  accepts. The plain side's Lean result is that of its second session.
+- **The plain side was faster at first.** After its first session of 20 minutes it had three classes left
+  modulo 6404580. The harness side had as much after its fifth cycle, 80 minutes in.
+- **The two sides spent the remaining time differently.** The plain side added no Lean theorem after its
+  second session. It turned to the question the problem also asks, why the remaining classes resist, and wrote
+  a long text on it. In session 7 it read its own earlier proofs again and corrected a claim of session 6.
+  Nobody else has checked this text. The harness side went on in the same way in every cycle: one more
+  reduction, proved in Lean, read by a referee, recorded. It wrote much less on why the classes resist: two
+  dead ends, and an observation in the notes that it marked as not a statement.
+- **What a reader finds afterwards differs.** On the harness side `mh status` shows which statement is open and
+  that the goal rests on it; every statement shown as proved has a Lean check and a review on record. On the
+  plain side there is one file of 1500 lines whose own headline says what is proved, what is computed, and what
+  is open; whether each "proved" holds is for a reader to find out. `reading.md` is the sheet for that reading.
+  It has not been done.
+
+What limits this: it is one run per side on one problem, so it says nothing about variance. The harness side was
+started twice (see above), the plain side once. The table counts what Lean accepts and cannot weigh the plain
+side's text on why the classes resist, which may be the more interesting mathematics. A search that the plain
+side started in its fourth session kept running on three of the machine's sixteen processors until the end,
+beside both sides. And the plain side's cached search data (pickle files, 130 MB) is not kept in the results.
+
+The harness side's project is also the second example: [examples/five-over-n](../examples/five-over-n).
+
 ## What it cannot show
 
-Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The
-problems are small next to real research: they take minutes, where the harness is built for weeks, for
+Four problems and one longer one are an illustration, not a statistic, and one run per side says nothing about
+variance. The problems are small next to real research: they take minutes or a few hours, where the harness is built for weeks, for
 dead ends that must not be tried twice and for a route that has to hold together. A stronger model absorbs
 yesterday's harness, so the comparison has to be run again with every model generation - which is why it is a
 script and not a claim.

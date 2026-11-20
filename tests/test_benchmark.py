@@ -206,6 +206,19 @@ def test_beyond_the_exact_limit_the_shares_are_sampled_and_come_out_the_same_eac
     s = scoring.shares([(4, 1), (3, 0)])            # modulo 12: integers 1/4 + 1/3 - 1/12 = 1/2; primes: 1, 5 of 1, 5, 7, 11
     assert s["exact"] is False and abs(s["share_of_integers"] - 0.5) < 0.02 and abs(s["share_of_primes"] - 0.5) < 0.02
     assert s == scoring.shares([(4, 1), (3, 0)])
+    assert s["classes_coprime"] == 4 and s["classes_left"] is None      # a sample counts no classes
+
+
+def test_a_large_modulus_is_counted_in_pieces_and_comes_out_as_in_one_piece(monkeypatch):
+    classes = [(4, 1), (3, 0), (35, 6), (11, 7), (77, 76)]              # modulo 4620
+    whole = scoring.shares(classes)
+    assert whole["exact"] and whole["modulus"] == 4620 and whole["classes_coprime"] == 2 * 2 * 4 * 6 * 10
+    by_hand = [n for n in range(4620) if n % 4 != 1 and n % 3 and n % 35 != 6 and n % 11 != 7 and n % 77 != 76]
+    assert whole["share_of_integers"] == 1 - len(by_hand) / 4620
+    assert whole["classes_left"] == sum(1 for n in by_hand if all(n % p for p in (2, 3, 5, 7, 11)))
+    for piece in (1, 7, 100, 4619, 4620):
+        monkeypatch.setattr(scoring, "PIECE", piece)
+        assert scoring.shares(classes) == whole
 
 
 FAKE_LAKE = r'''#!/usr/bin/env python3
@@ -285,4 +298,31 @@ def test_the_lean_score_of_each_side_is_in_the_rows_and_in_the_summary(tmp_path,
     assert r.returncode == 0, r.stdout + r.stderr
     row = json.loads((tmp_path / "out/rows.json").read_text())[0]
     assert row["lean"]["accepted"] == 1 and row["lean"]["modulus"] == 5
-    assert "| tiny | plain | yes | 1 | 1 | 20.0000% | 0.0000% | 4 of 4 | 5 |" in (tmp_path / "out/summary.md").read_text()
+    assert "| tiny | plain | yes | 1 | 1 | 20.000000% | 0.000000% | 4 of 4 | 5 |" in (tmp_path / "out/summary.md").read_text()
+
+
+def test_the_summary_says_when_the_classes_left_were_not_counted():
+    import argparse
+
+    import run as comparison
+    lean = {"builds": True, "listed": 2, "accepted": 2, "error": "", "modulus": 12, "share_of_integers": 0.5,
+            "share_of_primes": 0.5, "exact": False, "classes_coprime": 4, "classes_left": None}
+    text = comparison.summary([{"problem": "tiny", "side": "plain", "lean": lean}],
+                              argparse.Namespace(program="claude", model="", usd=1.0, hours=1.0, sessions=0))
+    assert "| 50.000000% (sampled) | not counted, of 4 | 12 |" in text
+
+
+def test_a_large_file_of_a_side_is_listed_by_name_and_not_kept(tmp_path, monkeypatch):
+    import run as comparison
+    monkeypatch.setattr(comparison, "LARGE", 100)
+    side = tmp_path / "work/tiny/plain"
+    (side / "search/tmp").mkdir(parents=True)
+    (side / "result.md").write_text("the result\n")
+    (side / "search/tmp/cache.bin").write_bytes(b"x" * 101)
+    (side / "search/tmp/small.pkl").write_bytes(b"x")
+    (side / "search/find.py").write_text("print(1)\n")
+    comparison.keep(side, tmp_path / "out/tiny/plain", tmp_path / "work")
+    kept = tmp_path / "out/tiny/plain"
+    assert (kept / "result.md").is_file() and (kept / "search/find.py").is_file()
+    assert not (kept / "search/tmp/cache.bin").exists() and not (kept / "search/tmp/small.pkl").exists()
+    assert "- `search/tmp/cache.bin`, 0.0 MB" in (kept / "not-kept.md").read_text()

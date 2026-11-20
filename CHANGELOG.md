@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The full run on `open/five-over-n`:** eight sessions per side, in `benchmark/results/2026-11-20` and in the
+  benchmark's README. For it, `score.py` counts the classes exactly up to a modulus of $10^{10}$ (it sampled
+  above $10^8$, and the table then showed a count that was none), and `run.py` leaves out a side's pickle caches
+  and files above 1 MB, which it lists by name.
 - **New in `benchmark/`:** a comparison on a problem that takes more than one sitting. `run.py --sessions N`
   works both sides in N sessions; a problem can come with files; and `score.py` scores Lean theorems over
   residue classes by what Lean accepts. The first such problem is `open/five-over-n`.
