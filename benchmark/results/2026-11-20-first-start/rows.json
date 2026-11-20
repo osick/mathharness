@@ -1,0 +1,34 @@
+[
+  {
+    "seconds": 1122,
+    "usd": 13.0775,
+    "turns": 85,
+    "sessions": 1,
+    "error": "1 of 8 cycles done, go on with --resume",
+    "denied": 11,
+    "cycles": 1,
+    "statements": 6,
+    "presented_as_proved": 5,
+    "of_them_solid": 5,
+    "refuted": 0,
+    "goal_reached": true,
+    "questions_for_the_mathematician": 1,
+    "wrote": "result.md",
+    "problem": "five-over-n",
+    "side": "harness",
+    "lean": {
+      "builds": true,
+      "listed": 44,
+      "accepted": 44,
+      "rejected": [],
+      "changed_given_files": [],
+      "error": "",
+      "modulus": 278460,
+      "share_of_integers": 0.9999964088199382,
+      "share_of_primes": 0.9999819155092593,
+      "exact": true,
+      "classes_coprime": 55296,
+      "classes_left": 1
+    }
+  }
+]

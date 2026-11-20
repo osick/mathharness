@@ -1,0 +1,58 @@
+[
+  {
+    "seconds": 1366,
+    "usd": 7.522452600000001,
+    "turns": 113,
+    "sessions": 1,
+    "denied": 16,
+    "error": "",
+    "wrote": "result.md",
+    "problem": "five-over-n",
+    "side": "plain",
+    "lean": {
+      "builds": true,
+      "listed": 88,
+      "accepted": 88,
+      "rejected": [],
+      "changed_given_files": [],
+      "error": "",
+      "modulus": 6126120,
+      "share_of_integers": 0.9999443367090426,
+      "share_of_primes": 0.9996916594328704,
+      "exact": true,
+      "classes_coprime": 1105920,
+      "classes_left": 341
+    }
+  },
+  {
+    "seconds": 586,
+    "usd": 6.64,
+    "turns": 40,
+    "sessions": 1,
+    "error": "",
+    "denied": 10,
+    "statements": 5,
+    "presented_as_proved": 2,
+    "of_them_solid": 2,
+    "refuted": 0,
+    "goal_reached": false,
+    "questions_for_the_mathematician": 0,
+    "wrote": "result.md",
+    "problem": "five-over-n",
+    "side": "harness",
+    "lean": {
+      "builds": true,
+      "listed": 31,
+      "accepted": 31,
+      "rejected": [],
+      "changed_given_files": [],
+      "error": "",
+      "modulus": 180180,
+      "share_of_integers": 0.9999222999223,
+      "share_of_primes": 0.9995949074074074,
+      "exact": true,
+      "classes_coprime": 34560,
+      "classes_left": 14
+    }
+  }
+]

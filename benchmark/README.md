@@ -73,6 +73,66 @@ So these four problems are too small to test what the harness is for. The next c
 take hours or days and several sessions on both sides, where a plain session has to find again what an
 earlier one learned.
 
+## A problem that takes more than one sitting
+
+`open/five-over-n` is the next comparison: for which $n$ is $5/n$ a sum of three unit fractions? The
+conjecture that this holds for every $n \ge 2$ is open, so neither side can finish, and each gets as far as it
+gets. Three things differ from the four problems above:
+
+- **Several sessions on both sides.** With `--sessions 8` the plain side is started eight times in the same
+  folder. Each session starts fresh, as each cycle of `mh run` does, and is told so in three more lines (in
+  `run.py`), with the time it has: it has to find in its own notes what an earlier session learned.
+- **Files come with the problem.** Both sides get the folder `open/five-over-n/`: a Lean project with the
+  definition of "solvable" and one theorem as an example of the form.
+- **Lean scores the work.** A result is a Lean theorem "every $n \ge 2$ with $n \equiv r \pmod M$ is
+  solvable". `score.py` builds each side's project from a clean copy, with the given files put back, and
+  counts the theorems that Lean accepts as proofs of what their names say, without `sorry` and with the
+  standard axioms only. It reports the share of all integers, and of the primes, that these theorems cover -
+  next to the number of theorems each side listed. No reading by a mathematician is needed for the score;
+  `answers/five-over-n.md` says what a reader may still look for.
+
+```bash
+python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<date> --model <model> \
+    --sessions 8 --hours 6 --usd 60
+python3 benchmark/score.py <a side's folder> --given benchmark/open/five-over-n     # the score alone
+```
+
+- **The goal is given.** On the harness side the conjecture itself is the goal of the blueprint
+  (`open/five-over-n.goal.md`), as the mathematician would state it when setting the problem up. It says
+  nothing that the problem text does not say.
+
+It needs `lake` on the PATH, on both sides and for the score.
+
+A session that fails - the program's usage limit is reached, the network is down - is not counted. The script
+stops that side and says so in the table; the same command with `--resume` goes on in the same work folder
+with the sessions that are missing.
+
+### The pilot (20 November 2026)
+
+One session per side, Claude Code with Fable 5.2, at most 45 minutes: [results/2026-11-20-pilot](results/2026-11-20-pilot).
+
+| | Plain side | Harness side |
+|---|---|---|
+| Time used | 23 minutes | 10 minutes (one cycle is one piece of work) |
+| Lean theorems, listed and accepted | 88 and 88 | 31 and 31 |
+| Classes of primes left without a theorem | 341 of 1105920 modulo 6126120 (0.031%) | 14 of 34560 modulo 180180 (0.041%) |
+| Beyond the Lean theorems | Five further statements with proofs on paper, marked as not checked | The open part as one statement; a computation of the count that re-runs |
+
+Said plainly: the pilot was run to try the set-up, and it showed that this model covers more than 99.9% of the
+primes in its first sitting, with or without the harness. Both projects build, and Lean accepts every theorem
+either side lists. So the share covered will not separate the two sides; what is left is the small set of
+classes that the identities do not reach, and what each side makes of it over further sessions.
+
+### The first start of the full run (20 November 2026)
+
+The harness side was first started without a given goal: [results/2026-11-20-first-start](results/2026-11-20-first-start).
+The agent stated as its goal "every $n \not\equiv 1 \pmod{278460}$ is solvable", proved it in one cycle of 18
+minutes - 44 Lean theorems, all accepted, one class of primes left of 55296, which is the result in the
+literature - and `mh run` stopped, because the goal was reached and everything beneath it checked. It left one
+question for the mathematician. That is what the harness is meant to do with a goal that is reached, but it
+is not eight sessions of work on an open problem. So the goal is given now, and the harness side was started
+again; this first start is kept as it is.
+
 ## What it cannot show
 
 Four problems are an illustration, not a statistic, and one run per side says nothing about variance. The
