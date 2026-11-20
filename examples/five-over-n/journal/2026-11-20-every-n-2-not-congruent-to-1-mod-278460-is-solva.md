@@ -1,0 +1,5 @@
+---
+kind: note
+title: "Every n >= 2 not congruent to 1 mod 278460 is solvable: proved, Lean-verified (cover_278460_one, mod_1190_421, mod_1190_701), reviewed. The classes 98281 and 114661 fall to a SEVENTH linear cut that the degree count in the notes of cover-three-278460 overlooked (that count is wrong): case C with b growing. Fix c, d, m and b0 with 5 d b0^2 = -1 mod m; then every n = 5cd*b0 - m mod 5cdm is solvable (b = (n+m)/(5cd) linear, k = (5 d b^2+1)/m and a = ck - b quadratic in n). Used with c = 1, d = 7, m = 34, b0 = 13, 21 (square roots of -1 mod 34): every n = 1 mod 70 with n = 4 or 13 mod 17. lcm of the moduli unchanged at 278460; share of primes proved 1 - 1/55296; this agrees with what Guy D11 attributes to Stewart. New crux: residual-one-278460 (n = 1 mod 278460). With all seven kinds a further prime q leaves inside 1 mod 278460: q = 23: residues 1, 4, 6 (3 of 22); q = 19: 5 of 18; q = 43: 9 of 42; q = 11: 6 of 10; q = 29: 10 of 28 (code/explore_seven.py, unchecked). Lean: omega closes the hypotheses linear in t and t*t (it treats t*t as an atom), grind closes the cubic identity n k + 1 = 5 a b d."
+at: "2026-11-20T16:53:40Z"
+---

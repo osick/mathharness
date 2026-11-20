@@ -27,7 +27,7 @@ reads just as well for people. In short:
 
 A change comes with its tests, keeps the suite, the linter and the type check clean, and adds a line to
 `CHANGELOG.md` under "Unreleased". After a change under `src/mathharness/data/`, run `mh upgrade` in
-`examples/erdos-straus`.
+each folder of `examples/`.
 
 ## Sharing a worked project
 
