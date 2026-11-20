@@ -11,7 +11,8 @@ copied to the results folder, with a sheet for the person who reads the proofs.
 A problem that takes more than one sitting is worked in several sessions on both sides (`--sessions`): each
 session of the plain side starts fresh in the same folder, as each cycle of `mh run` does. A problem may come
 with files (a folder of its name next to it), which both sides get; if they hold a Lean project, the Lean
-theorems each side leaves are scored by `score.py`.
+theorems each side leaves are scored by `score.py`. An open problem also comes with its goal as a statement
+(`<name>.goal.md`), which the harness side gets as the goal of its blueprint.
 
     python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<date> --model <model> \
         --sessions 8 --hours 6 --usd 60
@@ -138,7 +139,7 @@ def cycle_counts(booked: dict) -> bool:
 
 
 def harness(folder: Path, problem: str, title: str, host: str, model: str, usd: float, hours: float,
-            sessions: int = 0, given: Path | None = None) -> dict:
+            sessions: int = 0, given: Path | None = None, goal: Path | None = None) -> dict:
     """`mh init`, the same problem accepted as the question, then `mh run` inside the same budget. In a folder
     that exists already, the run goes on with the cycles that are still missing."""
     ledger = folder / "journal/runs.jsonl"
@@ -155,6 +156,9 @@ def harness(folder: Path, problem: str, title: str, host: str, model: str, usd: 
             return {"error": out.stderr.strip() or out.stdout.strip()}
         start(folder, problem, given)
         sh(["mh", "problem", "accept"], folder)
+        if goal:   # the goal is the mathematician's, as the problem is: without it the agent states one it can reach
+            (folder / "blueprint").mkdir(exist_ok=True)
+            shutil.copyfile(goal, folder / "blueprint/main.md")
         if sessions:   # as many cycles as the plain side has sessions, each as long
             toml = folder / "mh.toml"
             text, n = re.subn(r"(?m)^cycle_minutes\s*=\s*[\d.]+", f"cycle_minutes = {hours * 60 / sessions:g}", toml.read_text(encoding="utf-8"))
@@ -300,7 +304,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--problem-dir", type=Path, default=HERE / "problems")
     args = ap.parse_args(argv)
 
-    names = [n for n in args.problems.split(",") if n] or sorted(p.stem for p in args.problem_dir.glob("*.md"))
+    names = [n for n in args.problems.split(",") if n] or sorted(
+        p.stem for p in args.problem_dir.glob("*.md") if not p.name.endswith(".goal.md"))
     sides = [s for s in args.sides.split(",") if s]
     work = args.work or Path(tempfile.mkdtemp(prefix="mh-benchmark-"))
     if HERE.parent in work.resolve().parents or work.resolve() == HERE.parent:
@@ -314,6 +319,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in names:
         problem = (args.problem_dir / f"{name}.md").read_text(encoding="utf-8")
         given = args.problem_dir / name if (args.problem_dir / name).is_dir() else None
+        goal = args.problem_dir / f"{name}.goal.md" if (args.problem_dir / f"{name}.goal.md").is_file() else None
         title = problem.splitlines()[0].lstrip("# ").strip()
         for side in sides:
             folder = work / name / side
@@ -323,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{name}, {side}: started {time.strftime('%H:%M')}", flush=True)
             row = (plain(folder, problem, program, args.model, args.usd, args.hours, args.sessions, given)
                    if side == "plain"
-                   else harness(folder, problem, title, args.program, args.model, args.usd, args.hours, args.sessions, given))
+                   else harness(folder, problem, title, args.program, args.model, args.usd, args.hours, args.sessions, given, goal))
             row.update(problem=name, side=side)
             if given and (given / "lean").is_dir() and folder.is_dir():
                 print(f"{name}, {side}: building its Lean project to score it", flush=True)

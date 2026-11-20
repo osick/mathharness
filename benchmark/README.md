@@ -97,6 +97,10 @@ python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<d
 python3 benchmark/score.py <a side's folder> --given benchmark/open/five-over-n     # the score alone
 ```
 
+- **The goal is given.** On the harness side the conjecture itself is the goal of the blueprint
+  (`open/five-over-n.goal.md`), as the mathematician would state it when setting the problem up. It says
+  nothing that the problem text does not say.
+
 It needs `lake` on the PATH, on both sides and for the score.
 
 A session that fails - the program's usage limit is reached, the network is down - is not counted. The script
@@ -118,6 +122,16 @@ Said plainly: the pilot was run to try the set-up, and it showed that this model
 primes in its first sitting, with or without the harness. Both projects build, and Lean accepts every theorem
 either side lists. So the share covered will not separate the two sides; what is left is the small set of
 classes that the identities do not reach, and what each side makes of it over further sessions.
+
+### The first start of the full run (20 November 2026)
+
+The harness side was first started without a given goal: [results/2026-11-20-first-start](results/2026-11-20-first-start).
+The agent stated as its goal "every $n \not\equiv 1 \pmod{278460}$ is solvable", proved it in one cycle of 18
+minutes - 44 Lean theorems, all accepted, one class of primes left of 55296, which is the result in the
+literature - and `mh run` stopped, because the goal was reached and everything beneath it checked. It left one
+question for the mathematician. That is what the harness is meant to do with a goal that is reached, but it
+is not eight sessions of work on an open problem. So the goal is given now, and the harness side was started
+again; this first start is kept as it is.
 
 ## What it cannot show
 

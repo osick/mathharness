@@ -170,6 +170,18 @@ def test_resume_needs_the_number_of_sessions(tmp_path, fake_agent):
     assert r.returncode != 0 and "--sessions" in r.stderr
 
 
+def test_a_goal_that_comes_with_a_problem_is_the_goal_of_the_harness_side(tmp_path, fake_agent):
+    (tmp_path / "problems").mkdir()
+    goal = "---\nkind: theorem\ntitle: The goal\n---\n\nOne plus one is two.\n"
+    (tmp_path / "problems/tiny.goal.md").write_text(goal)
+    r = run_benchmark(tmp_path, fake_agent, "nothing", "--work", str(tmp_path / "work"))
+    assert r.returncode == 0, r.stdout + r.stderr
+    rows = json.loads((tmp_path / "out/rows.json").read_text())
+    assert [(row["problem"], row["side"]) for row in rows] == [("tiny", "plain"), ("tiny", "harness")]   # the goal is no problem
+    assert (tmp_path / "out/tiny/harness/blueprint/main.md").read_text() == goal
+    assert not (tmp_path / "out/tiny/plain/blueprint").exists() and rows[1]["statements"] == 1
+
+
 # ---- the score of Lean theorems over residue classes
 
 sys.path.insert(0, str(REPO / "benchmark"))
