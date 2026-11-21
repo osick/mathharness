@@ -1,0 +1,5 @@
+---
+kind: note
+title: "Inside the class of 1 mod 278460 the two solution types reach further classes once a new prime enters the modulus. Modulo 23: every residue except 1, 4, 6 (19 identity classes with moduli 69, 115, 299, 690, 1449; in Lean, solvable_of_mod_278460_one_of_mod_23), so L = 6404580 and three classes remain. Unchecked exploration (code/explore_residual.py f) for other moduli, classes over 1 coprime to f not reached / all: 11: 6/10, 19: 5/18, 29: 10/28, 31: 18/30, 37: 21/36, 41: 20/40, 43: 9/42, 47: 17/46, 53: 31/52, 59: 23/58, 61: 42/60, 67: 36/66, 71: 54/70, 73: 39/72, 79: 57/78, 83: 49/82, 89: 47/88, 97: 61/96, 25: 3/5, 49: 4/7, 19*23: 10/396; nothing reached for 8, 27, 169, 289. Squares are not an obstruction here (unlike 4/n): quadratic residues mod 19 and 23 are reached. code/gen_residual.py writes the Lean file for one prime P; code/famlib.py enumerates family classes for any modulus (its divisor routine uses trial division and is slow once two new primes are in the modulus: 19*23 took ten minutes)."
+at: "2026-11-21T10:33:54Z"
+---

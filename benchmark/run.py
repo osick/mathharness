@@ -217,31 +217,47 @@ def harness(folder: Path, problem: str, title: str, host: str, model: str, usd: 
     return row
 
 
-LARGE = 1_000_000   # bytes; a larger file of a side is listed, not kept
+LARGE = 100_000     # bytes; a larger file of a side is listed, not kept, unless it is Markdown or Lean
 
 
 def keep(folder: Path, into: Path, work: Path) -> None:
-    """Copy what a reader needs; leave out git, caches, builds, what `mh init` writes the same everywhere, and
-    files larger than LARGE, which are listed by name in `not-kept.md`.
+    """Copy what a reader needs; leave out git, caches, builds and what `mh init` writes the same everywhere.
+    Two kinds of files are listed by name in `not-kept.md` instead of being kept: files larger than LARGE that
+    are not Markdown or Lean (what a side's programs wrote, not what it wrote for a reader), and the copies of
+    sources in `refs/` (other people's work; the side's own notes on them, `*.md`, are kept).
     Where a file names the work folder, it says `<work>` instead: the path of the machine is nobody's business."""
     skip = shutil.ignore_patterns(".git", ".mh", ".lake", "__pycache__", ".claude", "*.olean", "*.pkl", "AGENTS.md", "CLAUDE.md",
                                   ".gitignore", ".gitattributes", ".gitkeep")
     large: list[str] = []
+    sources: list[str] = []
 
     def ignore(directory: str, names: list[str]) -> set[str]:
         out = set(skip(directory, names))
+        in_refs = Path(directory).relative_to(folder).parts[:1] == ("refs",)
         for name in sorted(set(names) - out):
             path = Path(directory) / name
-            if path.is_file() and path.stat().st_size > LARGE:
+            if not path.is_file():
+                continue
+            if in_refs and path.suffix != ".md":
+                out.add(name)
+                sources.append(f"- `{path.relative_to(folder)}`")
+            elif path.suffix not in (".md", ".lean") and path.stat().st_size > LARGE:
                 out.add(name)
                 large.append(f"- `{path.relative_to(folder)}`, {path.stat().st_size / 1e6:.1f} MB")
         return out
 
     shutil.copytree(folder, into, ignore=ignore, dirs_exist_ok=True)
+    for path in sorted(into.rglob("*"), reverse=True):          # a folder that held only such copies is left out too
+        if path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    parts = []
     if large:
-        (into / "not-kept.md").write_text(
-            f"Files of this side that are larger than {LARGE / 1e6:g} MB and are not kept here:\n\n"
-            + "\n".join(large) + "\n", encoding="utf-8")
+        parts.append(f"Files of this side that are larger than {LARGE / 1e6:g} MB, and neither Markdown nor Lean, are not kept here:\n\n" + "\n".join(large))
+    if sources:
+        parts.append("Copies of sources that this side fetched. They are other people's work and are not kept here; "
+                     "the side's notes on them are in `refs/`:\n\n" + "\n".join(sources))
+    if parts:
+        (into / "not-kept.md").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
     scrub(into, work)
 
 

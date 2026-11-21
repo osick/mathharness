@@ -1,0 +1,13 @@
+class (1, 1 mod 125): n = 1 mod 23, point u = 1, rho = 1 mod 1280916: 144 cofactors (levels up to 5^34 for the largest): 0 hits
+class (1, 26 mod 125): n = 1 mod 23, point u = 26, rho = 1 mod 1280916: 144 cofactors (levels up to 5^43 for the largest): 0 hits
+class (1, 51 mod 125): n = 1 mod 23, point u = 51, rho = 1 mod 1280916: 144 cofactors (levels up to 5^44 for the largest): 0 hits
+class (1, 76 mod 125): n = 1 mod 23, point u = 76, rho = 1 mod 1280916: 144 cofactors (levels up to 5^45 for the largest): 0 hits
+class (1, 101 mod 125): n = 1 mod 23, point u = 101, rho = 1 mod 1280916: 144 cofactors (levels up to 5^46 for the largest): 0 hits
+class (1, 6 mod 125): n = 1 mod 23, point u = 6, rho = 1 mod 1280916: 144 cofactors (levels up to 5^39 for the largest): 0 hits
+class (1, 21 mod 125): n = 1 mod 23, point u = 21, rho = 1 mod 1280916: 144 cofactors (levels up to 5^42 for the largest): 0 hits
+class (4, 1 mod 125): n = 4 mod 23, point u = 1, rho = 445537 mod 1280916: 144 cofactors (levels up to 5^34 for the largest): 0 hits
+class (4, 26 mod 125): n = 4 mod 23, point u = 26, rho = 445537 mod 1280916: 144 cofactors (levels up to 5^43 for the largest): 0 hits
+class (4, 76 mod 125): n = 4 mod 23, point u = 76, rho = 445537 mod 1280916: 144 cofactors (levels up to 5^45 for the largest): 0 hits
+class (4, 101 mod 125): n = 4 mod 23, point u = 101, rho = 445537 mod 1280916: 144 cofactors (levels up to 5^46 for the largest): 0 hits
+class (4, 21 mod 125): n = 4 mod 23, point u = 21, rho = 445537 mod 1280916: 144 cofactors (levels up to 5^42 for the largest): 0 hits
+class (6, 21 mod 125): n = 6 mod 23, point u = 21, rho = 1169533 mod 1280916: 144 cofactors (levels up to 5^42 for the largest): 0 hits

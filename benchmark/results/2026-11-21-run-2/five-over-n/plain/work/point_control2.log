@@ -1,0 +1,10 @@
+u = 1771: 2400 cofactors (largest 2999, levels up to 5^40 there): 1 hits
+    ('Ib,d', 6, 163, 11, 1, 163, 13854, 93641869)
+u = 4396: 2400 cofactors (largest 2999, levels up to 5^42 there): 3 hits
+    ('Ib,k', 6, 18, 11, 1, 18, 323729, 48869)
+    ('Ib,d', 6, 54, 11, 9, 6, 323729, 48869)
+    ('Ib,k', 6, 54, 11, 9, 6, 323729, 48869)
+u = 8271: 2400 cofactors (largest 2999, levels up to 5^44 there): 2 hits
+    ('Ib,d', 6, 1532, 10, 2, 766, 22979, 498719619)
+    ('Ib,k', 7, 87, 13, 29, 3, 366632354, 869)
+u = 14896: 2400 cofactors (largest 2999, levels up to 5^45 there): 0 hits

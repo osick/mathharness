@@ -1,0 +1,34 @@
+Five over n as a sum of three unit fractions
+goal   Every n at least 2 is solvable [main]  open
+route  12 of 14 statements solid  █████████████████████░░░   unattended runs: 10, $64.34, 3.6 h
+
+needs you (2)
+  1. Does the scoring script cope with a large least common multiple L of the moduli? Each further prime in the moduli multiplies L by that prime.
+  2. Up to which least common multiple L may the scored theorems go: 6404580 (now), 32022900 (times 5), 160114500 (times 25), 121687020 (times 19) or 3042175500 (times 475)?
+     answer with: mh answer <number> "..."
+
+next
+  prove   residual-class           Every n in the 18900 classes that… a conjecture the goal rests on: prove it, refute it, or route around…
+  prove   main                     Every n at least 2 is solvable     open; its plan rests on 1 statement(s) that are not solid yet
+
+the route to the goal
+  ≝ solvable                 Solvable integers                              definition
+  ✔ divisor-identity         The divisor identity                           verified (Lean)
+  ✔ type-one                 Solutions of type one                          verified (Lean)
+  ✔ type-two                 Solutions of type two                          verified (Lean)
+  ✔ classes-mod-60           Every n not congruent to 1 modulo 60 is solva… verified (Lean)
+  ✔ covered-classes          Every n not congruent to 1 modulo 278460 is s… verified (Lean)
+  ✔ residual-mod-23          An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ✔ residual-mod-437         An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ✔ residual-mod-54625       An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ✔ residual-mod-11          An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ✔ residual-mod-29          An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ✔ residual-mod-43          An n that is 1 modulo 278460 is solvable unle… verified (Lean)
+  ○ residual-class           Every n in the 18900 classes that the identit… open
+  ○ main                     Every n at least 2 is solvable                 open
+
+not on the route to the goal
+  ● identity-obstruction     No polynomial identity covers a residue class… reviewed
+  ● identity-positivity      In a polynomial identity of type one or two t… reviewed
+  ● identity-types           A polynomial identity for 5/n with n linear i… reviewed
+2 dead end(s) on record (mh log)

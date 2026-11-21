@@ -1,0 +1,5 @@
+selftest level 5^2, cofactors <= 40: 2 (family, residue, cofactor) triples by brute force
+selftest level 5^3, cofactors <= 40: 25 (family, residue, cofactor) triples by brute force
+selftest level 5^4, cofactors <= 40: 32 (family, residue, cofactor) triples by brute force
+selftest level 5^5, cofactors <= 40: 58 (family, residue, cofactor) triples by brute force
+SELFTEST PASSED

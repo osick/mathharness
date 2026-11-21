@@ -200,8 +200,9 @@ def test_the_share_of_integers_and_of_primes_that_classes_cover():
     assert scoring.shares([(1, 0)])["share_of_integers"] == 1.0
 
 
-def test_beyond_the_exact_limit_the_shares_are_sampled_and_come_out_the_same_each_time(monkeypatch):
+def test_where_counting_takes_too_long_the_shares_are_sampled_and_come_out_the_same_each_time(monkeypatch):
     monkeypatch.setattr(scoring, "EXACT", 10)
+    monkeypatch.setattr(scoring, "STEPS", 0)
     monkeypatch.setattr(scoring, "SAMPLE", 20000)
     s = scoring.shares([(4, 1), (3, 0)])            # modulo 12: integers 1/4 + 1/3 - 1/12 = 1/2; primes: 1, 5 of 1, 5, 7, 11
     assert s["exact"] is False and abs(s["share_of_integers"] - 0.5) < 0.02 and abs(s["share_of_primes"] - 0.5) < 0.02
@@ -219,6 +220,26 @@ def test_a_large_modulus_is_counted_in_pieces_and_comes_out_as_in_one_piece(monk
     for piece in (1, 7, 100, 4619, 4620):
         monkeypatch.setattr(scoring, "PIECE", piece)
         assert scoring.shares(classes) == whole
+
+
+def test_beyond_the_exact_limit_the_classes_are_counted_prime_by_prime_and_come_out_the_same(monkeypatch):
+    import random
+    rng = random.Random(1)
+    for _ in range(40):
+        moduli = [rng.choice([2, 3, 4, 5, 6, 7, 9, 10, 12, 14, 15, 21, 25, 35, 45, 49]) for _ in range(rng.randrange(1, 9))]
+        classes = [(m, rng.randrange(m)) for m in moduli]
+        whole = scoring.shares(classes)                     # every class looked at
+        monkeypatch.setattr(scoring, "EXACT", 0)
+        assert scoring.shares(classes) == whole             # counted prime by prime
+        monkeypatch.undo()
+
+
+def test_a_modulus_far_beyond_the_exact_limit_is_still_counted():
+    primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]       # their product is 200560490130
+    classes = [(p, r) for p in primes for r in range(p) if r != 1]      # all but: 1 modulo every one of them
+    s = scoring.shares(classes + [(49, 1)])                 # and of the seven classes modulo 49 above 1 modulo 7, one more
+    assert s["modulus"] == 200560490130 * 7 and s["exact"]
+    assert s["classes_left"] == 6 and abs(s["share_of_integers"] - (1 - 6 / s["modulus"])) < 1e-15
 
 
 FAKE_LAKE = r'''#!/usr/bin/env python3
@@ -317,7 +338,7 @@ def test_a_large_file_of_a_side_is_listed_by_name_and_not_kept(tmp_path, monkeyp
     monkeypatch.setattr(comparison, "LARGE", 100)
     side = tmp_path / "work/tiny/plain"
     (side / "search/tmp").mkdir(parents=True)
-    (side / "result.md").write_text("the result\n")
+    (side / "result.md").write_text("the result\n" * 50)           # Markdown and Lean are kept whatever their size
     (side / "search/tmp/cache.bin").write_bytes(b"x" * 101)
     (side / "search/tmp/small.pkl").write_bytes(b"x")
     (side / "search/find.py").write_text("print(1)\n")
@@ -326,3 +347,22 @@ def test_a_large_file_of_a_side_is_listed_by_name_and_not_kept(tmp_path, monkeyp
     assert (kept / "result.md").is_file() and (kept / "search/find.py").is_file()
     assert not (kept / "search/tmp/cache.bin").exists() and not (kept / "search/tmp/small.pkl").exists()
     assert "- `search/tmp/cache.bin`, 0.0 MB" in (kept / "not-kept.md").read_text()
+
+
+def test_of_the_sources_a_side_fetched_only_its_own_notes_are_kept(tmp_path):
+    import run as comparison
+    side = tmp_path / "work/tiny/harness"
+    (side / "refs/src/webb-1974").mkdir(parents=True)
+    (side / "refs/webb-1974.md").write_text("What the article says, and what was checked.\n")
+    (side / "refs/src/webb-1974/article.pdf").write_bytes(b"%PDF")
+    (side / "refs/src/webb-1974/page.html").write_text("<html></html>\n")
+    (side / "refs/page.txt").write_text("a copy of a page\n")
+    (side / "code").mkdir()
+    (side / "code/refs.py").write_text("print(1)\n")
+    comparison.keep(side, tmp_path / "out/tiny/harness", tmp_path / "work")
+    kept = tmp_path / "out/tiny/harness"
+    assert (kept / "refs/webb-1974.md").is_file() and (kept / "code/refs.py").is_file()
+    assert [p.name for p in kept.rglob("*") if p.is_file() and "refs" in p.parts] == ["webb-1974.md"]
+    listed = (kept / "not-kept.md").read_text()
+    assert "- `refs/src/webb-1974/article.pdf`" in listed and "- `refs/page.txt`" in listed
+    assert "larger than" not in listed          # nothing here is large: that heading is only for large files

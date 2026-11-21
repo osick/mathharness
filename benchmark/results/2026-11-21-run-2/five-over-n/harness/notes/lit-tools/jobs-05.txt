@@ -1,0 +1,6 @@
+sierpinski-etn-1964/contents.html http://matwbn.icm.edu.pl/kstresc.php?tom=42&wyd=10
+google-books/q1.json https://www.googleapis.com/books/v1/volumes?q=%22278460%22+Stewart+Sierpinski&maxResults=20
+google-books/q2.json https://www.googleapis.com/books/v1/volumes?q=%221057438801%22&maxResults=20
+google-books/q3.json https://www.googleapis.com/books/v1/volumes?q=%22278460k%22&maxResults=20
+mathworld/egyptian-fraction.html https://mathworld.wolfram.com/EgyptianFraction.html
+mathworld/erdos-straus.html https://mathworld.wolfram.com/Erdos-StrausConjecture.html

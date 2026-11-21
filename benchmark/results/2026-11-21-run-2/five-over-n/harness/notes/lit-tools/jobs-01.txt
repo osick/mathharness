@@ -1,0 +1,8 @@
+graham-2013/graham-2013-paul-erdos-and-egyptian-fractions.pdf https://mathweb.ucsd.edu/~ronspubs/13_03_Egyptian.pdf
+gong-1992/gong-1992-egyptian-fractions.pdf https://kevingong.com/Math/EgyptianFractions.pdf
+arxiv-2502.19198/eprint.bin https://arxiv.org/e-print/2502.19198
+pomerance-weingartner-2025/arxiv-abs.html https://export.arxiv.org/abs/2511.16817
+archive-search/guy-upint.json https://archive.org/advancedsearch.php?q=title%3A%28unsolved+problems+in+number+theory%29+AND+creator%3A%28guy%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&fl%5B%5D=creator&rows=50&output=json
+archive-search/stewart-theory-of-numbers.json https://archive.org/advancedsearch.php?q=title%3A%28theory+of+numbers%29+AND+creator%3A%28stewart%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&fl%5B%5D=creator&rows=50&output=json
+archive-search/mordell-diophantine-equations.json https://archive.org/advancedsearch.php?q=title%3A%28diophantine+equations%29+AND+creator%3A%28mordell%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&fl%5B%5D=creator&rows=50&output=json
+archive-search/sierpinski-elementary-theory.json https://archive.org/advancedsearch.php?q=title%3A%28elementary+theory+of+numbers%29+AND+creator%3A%28sierpinski%29&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&fl%5B%5D=creator&rows=50&output=json

@@ -1,0 +1,5 @@
+level 2: 2 Ib classes, 2 with i <= 1 checked against (ii), 0 with i >= 2 inside lower balls; brute force of (ii) in the box gives the same 2 residues
+level 3: 26 Ib classes, 24 with i <= 1 checked against (ii), 2 with i >= 2 inside lower balls; brute force of (ii) in the box gives the same 12 residues
+level 4: 58 Ib classes, 34 with i <= 1 checked against (ii), 24 with i >= 2 inside lower balls
+level 5: 138 Ib classes, 86 with i <= 1 checked against (ii), 52 with i >= 2 inside lower balls
+level 6: 312 Ib classes, 192 with i <= 1 checked against (ii), 120 with i >= 2 inside lower balls

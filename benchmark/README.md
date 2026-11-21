@@ -150,7 +150,7 @@ program reported the work would have cost.
 | Sessions that added a Lean theorem | the first two (by its own write-up) | all eight |
 | Beyond the Lean theorems | 1500 lines: fifteen numbered statements on why the remaining classes resist, with proofs on paper and searches; a computation up to $10^{15}$ | 21 statements with 25 reviews by referees; two dead ends with their reasons; two questions for the mathematician |
 
-Said plainly:
+Said plainly (two repetitions on the next day came out differently, see below):
 
 - **By the score, the harness side is ahead at the end.** Both sides proved in Lean that every $n \ge 2$
   with $n \not\equiv 1 \pmod{278460}$ is solvable. The share of all primes is no measure beyond that point:
@@ -180,10 +180,70 @@ beside both sides. And the plain side's cached search data (pickle files, 130 MB
 
 The harness side's project is also the second example: [examples/five-over-n](../examples/five-over-n).
 
+### Two repetitions (21 November 2026)
+
+The same set-up twice more, nothing changed: [results/2026-11-21-run-2](results/2026-11-21-run-2) and
+[results/2026-11-21-run-3](results/2026-11-21-run-3). All six sides proved in Lean that every $n \ge 2$ with
+$n \not\equiv 1 \pmod{278460}$ is solvable, so one number compares them: of the primes in the class
+$1 \bmod 278460$, the share that lies in no class with an accepted theorem.
+
+| Run | Side | Time, cost reported | Lean theorems accepted | Classes of primes left | Of the primes in $1 \bmod 278460$, left | Added a scored theorem |
+|---|---|---|---|---|---|---|
+| 1 | plain | 228 min, $77.48 | 85 | 8 modulo 121687020 | 2.0% | sessions 1 and 2 |
+| 1 | harness | 152 min, $67.44 | 100 | 14 modulo 608435100 | 0.7% | all eight cycles |
+| 2 | plain | 244 min, $87.68 | 69 | 6 modulo 32022900 | 5.5% | none after session 4 |
+| 2 | harness | 215 min, $64.34 | 67 | 3 modulo 6404580 | 13.6% | cycles 1 to 3 |
+| 3 | plain | 233 min, $79.50 | 2740 | 1057268 modulo $7.7 \cdot 10^{20}$ | 0.00000005% | sessions 1 and 5 to 8 |
+| 3 | harness | 126 min, $79.80 | 85 | 18 modulo 121687020 | 4.5% | all eight cycles |
+
+Said plainly:
+
+- **The runs differ more than the sides do.** The plain side left 2.0%, 5.5% and 0.00000005%; the harness side
+  0.7%, 13.6% and 4.5%. By the score the harness side is ahead in the first run and behind in the other two, in
+  the third by a wide margin. The first run alone would have been read wrongly.
+- **What made the third run's plain side.** In its first session it wrote a program that searches for
+  identities and writes the Lean theorems for them: 2543 theorems after 39 minutes, later with the primes up to
+  47 in the moduli. Every other side, plain or harness, added one prime at a time, each step led by hand.
+  Nothing in the harness asks for the one way or the other; its skills speak of one statement at a time, and
+  its sides worked that way in all three runs.
+- **The harness side asked where it should have decided.** In the second run it asked how large the modulus of
+  the scored theorems may get. Nobody answers in an unattended run, and from then on it proved its results under
+  names that are not scored. By those theorems it left 0.016% of the primes in $1 \bmod 278460$ (18900 classes
+  of 116424000; Lean confirms the six statements and their axioms on its build), against the 13.6% that are
+  scored. The plain side had the same doubt, wrote down its reasons, and went one step further in its fourth
+  session; by its notes it holds more under unscored names too (13 classes modulo 160114500, 2.4%). In the
+  third run the harness side asked again and went on meanwhile.
+- **The harness side left time unused.** In the third run six of its eight cycles ended after 6 to 12 minutes,
+  each with one statement proved, verified and reviewed: 126 of the 360 minutes it had. In the second run two
+  cycles were cut off at 45 minutes and left nothing on record.
+- **What was the same in every harness run** is the form of the result: 21, 17 and 15 statements with their
+  status; every statement shown as verified has a Lean check on record, and the reviews are there to read (25,
+  15 and 16); the open statement the goal rests on is named; dead ends (two each time) and questions for the
+  mathematician (two, two, one) are on record. In the second and third run it also looked up the literature
+  and kept a note on each source (22 and 7 notes). The plain side's `result.md` has a form of its own each
+  time: 1500, 1669 and 1069 lines, with fifteen, seventeen and twenty-two numbered statements, most of it on
+  what identities can and cannot do for the remaining classes. Nobody has read any of these texts.
+
+What limits this:
+
+- Three runs per side are still few, on one problem, with one model.
+- The problem's text does not say how large the modulus may get. Both sides of the second run held results
+  back for this reason. The text was left as it was for the third run; it should say it before a further one.
+- In the second run the program's usage limit refused two of the harness side's cycles after the fourth (they
+  are not counted) and that side stood still for 20 minutes; the plain side went on after 4 minutes. Its next two cycles were
+  the ones cut off; during the second of them the plain side ran a search with 32 processes on the machine's
+  16 processors. A cut-off cycle reports no cost, so that side's cost is too low.
+- In the third run the harness side's agent called for a second referee from another program once (Codex, for
+  the main statement, 83 seconds). Everything else in the three runs was done by Claude Code with Fable 5.2.
+- The third run's plain side has a modulus far beyond what `score.py` could count when it ran. The script now
+  counts such a case prime by prime (see `walk`), and its count is the one the side had found itself.
+- Of each side's files, those above 0.1 MB that are neither Markdown nor Lean, and the copies of articles a
+  side fetched, are listed in its `not-kept.md` and not kept.
+
 ## What it cannot show
 
-Four problems and one longer one are an illustration, not a statistic, and one run per side says nothing about
-variance. The problems are small next to real research: they take minutes or a few hours, where the harness is built for weeks, for
+Four problems and one longer one are an illustration, not a statistic. Where the longer one was run three
+times, the runs differed more than the sides. The problems are small next to real research: they take minutes or a few hours, where the harness is built for weeks, for
 dead ends that must not be tried twice and for a route that has to hold together. A stronger model absorbs
 yesterday's harness, so the comparison has to be run again with every model generation - which is why it is a
 script and not a claim.

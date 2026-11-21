@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Two repetitions of the full run on `open/five-over-n`:** `benchmark/results/2026-11-21-run-2` and `-run-3`,
+  and all three runs side by side in the benchmark's README. The runs differ more than the sides do. For them,
+  `score.py` counts the classes exactly beyond $10^{10}$ too, prime by prime, and samples only where that takes
+  too long; `run.py` lists, and does not keep, the copies of sources a side fetched into `refs/` and its files
+  above 0.1 MB that are neither Markdown nor Lean.
 - **The full run on `open/five-over-n`:** eight sessions per side, in `benchmark/results/2026-11-20` and in the
   benchmark's README. For it, `score.py` counts the classes exactly up to a modulus of $10^{10}$ (it sampled
   above $10^8$, and the table then showed a count that was none), and `run.py` leaves out a side's pickle caches

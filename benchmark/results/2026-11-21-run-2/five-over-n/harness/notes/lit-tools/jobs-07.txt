@@ -1,0 +1,4 @@
+arxiv-search/banderier.xml http://export.arxiv.org/api/query?search_query=ti:%22Egyptian+fractions+of+length%22&max_results=10
+arxiv-search/sierpinski-conj.xml http://export.arxiv.org/api/query?search_query=abs:Sierpinski+AND+abs:%22unit+fractions%22&max_results=30&sortBy=submittedDate
+arxiv-search/schinzel-unit.xml http://export.arxiv.org/api/query?search_query=abs:Schinzel+AND+abs:%22unit+fractions%22&max_results=30&sortBy=submittedDate
+arxiv-search/five-over.xml http://export.arxiv.org/api/query?search_query=all:%22Erdos-Straus%22+AND+all:Sierpinski&max_results=40&sortBy=submittedDate
