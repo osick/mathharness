@@ -13,7 +13,7 @@ sha256 = ""
 host = "claude"        # claude | codex | a host you define below
 hours = 2
 usd = 10
-cycle_minutes = 45     # one piece of work gets at most this long
+cycle_minutes = 45     # one start of the program is stopped after this long
 model = ""             # empty: the program's default
 
 [lean]

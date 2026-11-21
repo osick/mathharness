@@ -25,7 +25,7 @@ another one. `mh <command> --help` lists the options. With no command, `mh` prin
 | Command | What it does |
 |---|---|
 | `mh brief` | What an agent reads first: the status, the dead ends, your decisions, the rules in short. Injected at the start of every Claude Code session. |
-| `mh next [--json]` | What is worth doing on the route, in order: fix, verify, review, prove, plan. |
+| `mh next [--json]` | What is worth doing on the route, in order: fix, verify, review, prove, plan. In a cycle of `mh run` it also says how long the cycle still has. |
 | `mh new <kind> <id> [--title "..."]` | A statement file from a template. Writing the file by hand is as good. |
 | `mh check [--strict]` | Is the record well-formed? Runs before every commit. |
 | `mh packet <id>` | What a referee of this statement reads, and how to report. |
@@ -49,7 +49,7 @@ sha256 = "…"               # written by `mh problem accept`
 host = "claude"            # claude | codex | a host defined below
 hours = 2
 usd = 10
-cycle_minutes = 45
+cycle_minutes = 45         # one start of the agent program is stopped after this long
 model = ""
 
 [lean]

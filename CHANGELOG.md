@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
+  - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
+    thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of
+    proved results back because it had asked how large a modulus may get.)
+  - *A cycle goes on while time is left.* The agent is told when its cycle is stopped, and `mh next` says how
+    long it still has; after a piece of work it takes the next if it expects to finish it. (One run used a
+    third of its time: six of eight cycles ended after ten minutes.)
+  - *A cycle that is cut off leaves a record.* The program is interrupted as Ctrl-C would before it is killed,
+    so Claude Code still reports the cost; and the cycle is booked with the work committed in it. (Two cycles
+    of 45 minutes were booked with no cost and no word.)
 - **Changed in the problem text of `open/five-over-n`:** it now says that there is no bound on the moduli. In the
   second full run both sides held proved results back because they did not know whether the scoring would cope
   with a large modulus. Earlier runs had the text without this sentence.
