@@ -29,9 +29,10 @@ from pathlib import Path
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 OWN = ("Results.lean",)          # given as an example of the form, and then the side's own
-EXACT = 10**10                   # up to this least common multiple every class is looked at; beyond it, a sample
+EXACT = 10**10                   # up to this least common multiple every class is looked at
 PIECE = 10**7                    # the classes are looked at in pieces of this length, so the memory stays small
-SAMPLE = 200_000
+STEPS = 10**8                    # beyond EXACT the classes are counted prime by prime, if that takes at most this many steps
+SAMPLE = 200_000                 # and if it takes more, this many classes are drawn and looked at
 
 _THEOREM = re.compile(r"(?m)^\s*(?:@\[[^\]]*\]\s*)?(?:protected\s+|private\s+)?theorem\s+(mod_(\d+)_(\d+))(?![\w.'])")
 _AXIOMS = re.compile(r"'([^']+)' depends on axioms:\s*\[(.*?)\]", re.S)
@@ -61,6 +62,48 @@ def prime_factors(n: int) -> list[int]:
     return out + ([n] if n > 1 else [])
 
 
+def walk(classes: list[tuple[int, int]], modulus: int, primes: list[int], coprime_only: bool) -> int | None:
+    """How many classes modulo L no class of `classes` covers, counted prime by prime: choose the residue modulo
+    the first prime power in L, then modulo the second, and so on. A branch ends as soon as a class covers it, or
+    as soon as no class agrees with the residues chosen so far: then everything below it is uncovered.
+    With `coprime_only`, only the classes coprime to L are counted. None if it takes more than STEPS steps."""
+    powers = [(p, p ** max(k for k in range(1, modulus.bit_length()) if modulus % p**k == 0)) for p in primes]
+    agrees, decided, below, seen = [], [], [1] * len(powers), 1
+    for _, q in powers:                                 # as bit sets over the classes
+        sets = [0] * q
+        for c, (m, r) in enumerate(classes):
+            g = math.gcd(m, q)
+            for a in range(r % g, q, g):
+                sets[a] |= 1 << c
+        agrees.append(sets)                             # the classes that hold n if n = a modulo q
+        seen *= q
+        decided.append(sum(1 << c for c, (m, _) in enumerate(classes) if seen % m == 0))     # nothing more to choose for them
+    for i in range(len(powers) - 2, -1, -1):
+        p, q = powers[i + 1]
+        below[i] = below[i + 1] * (q // p * (p - 1) if coprime_only else q)
+    residues = [[a for a in range(q) if a % p or not coprime_only] for p, q in powers]
+    steps = 0
+
+    def count(i: int, open_: int) -> int:               # open_: the classes that agree with the residues chosen so far
+        nonlocal steps
+        steps += len(residues[i])
+        if steps > STEPS:
+            raise OverflowError
+        total = 0
+        for a in residues[i]:
+            still = open_ & agrees[i][a]
+            if not still:
+                total += below[i]
+            elif not still & decided[i]:
+                total += count(i + 1, still)
+        return total
+
+    try:
+        return count(0, (1 << len(classes)) - 1)
+    except OverflowError:
+        return None
+
+
 def shares(classes: list[tuple[int, int]]) -> dict:
     """How much the classes (M, r) cover: of all integers, and of the classes modulo L that are coprime to L."""
     classes = sorted({(m, r % m) for m, r in classes if m >= 1})
@@ -87,6 +130,10 @@ def shares(classes: list[tuple[int, int]]) -> dict:
             left += open_.count(1)
         return {"modulus": modulus, "share_of_integers": 1 - uncovered / modulus, "share_of_primes": 1 - left / coprime,
                 "exact": True, "classes_coprime": coprime, "classes_left": left}
+    counted = walk(classes, modulus, primes, False), walk(classes, modulus, primes, True)
+    if counted[0] is not None and counted[1] is not None:
+        return {"modulus": modulus, "share_of_integers": 1 - counted[0] / modulus, "share_of_primes": 1 - counted[1] / coprime,
+                "exact": True, "classes_coprime": coprime, "classes_left": counted[1]}
     by_modulus: dict[int, set[int]] = {}
     for m, r in classes:
         by_modulus.setdefault(m, set()).add(r)

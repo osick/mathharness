@@ -217,13 +217,14 @@ def harness(folder: Path, problem: str, title: str, host: str, model: str, usd: 
     return row
 
 
-LARGE = 1_000_000   # bytes; a larger file of a side is listed, not kept
+LARGE = 100_000     # bytes; a larger file of a side is listed, not kept, unless it is Markdown or Lean
 
 
 def keep(folder: Path, into: Path, work: Path) -> None:
     """Copy what a reader needs; leave out git, caches, builds and what `mh init` writes the same everywhere.
-    Two kinds of files are listed by name in `not-kept.md` instead of being kept: files larger than LARGE, and
-    the copies of sources in `refs/` (other people's work; the side's own notes on them, `*.md`, are kept).
+    Two kinds of files are listed by name in `not-kept.md` instead of being kept: files larger than LARGE that
+    are not Markdown or Lean (what a side's programs wrote, not what it wrote for a reader), and the copies of
+    sources in `refs/` (other people's work; the side's own notes on them, `*.md`, are kept).
     Where a file names the work folder, it says `<work>` instead: the path of the machine is nobody's business."""
     skip = shutil.ignore_patterns(".git", ".mh", ".lake", "__pycache__", ".claude", "*.olean", "*.pkl", "AGENTS.md", "CLAUDE.md",
                                   ".gitignore", ".gitattributes", ".gitkeep")
@@ -240,7 +241,7 @@ def keep(folder: Path, into: Path, work: Path) -> None:
             if in_refs and path.suffix != ".md":
                 out.add(name)
                 sources.append(f"- `{path.relative_to(folder)}`")
-            elif path.stat().st_size > LARGE:
+            elif path.suffix not in (".md", ".lean") and path.stat().st_size > LARGE:
                 out.add(name)
                 large.append(f"- `{path.relative_to(folder)}`, {path.stat().st_size / 1e6:.1f} MB")
         return out
@@ -251,7 +252,7 @@ def keep(folder: Path, into: Path, work: Path) -> None:
             path.rmdir()
     parts = []
     if large:
-        parts.append(f"Files of this side that are larger than {LARGE / 1e6:g} MB and are not kept here:\n\n" + "\n".join(large))
+        parts.append(f"Files of this side that are larger than {LARGE / 1e6:g} MB, and neither Markdown nor Lean, are not kept here:\n\n" + "\n".join(large))
     if sources:
         parts.append("Copies of sources that this side fetched. They are other people's work and are not kept here; "
                      "the side's notes on them are in `refs/`:\n\n" + "\n".join(sources))
