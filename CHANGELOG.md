@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Changed in the problem text of `open/five-over-n`:** it now says that there is no bound on the moduli. In the
+  second full run both sides held proved results back because they did not know whether the scoring would cope
+  with a large modulus. Earlier runs had the text without this sentence.
 - **Two repetitions of the full run on `open/five-over-n`:** `benchmark/results/2026-11-21-run-2` and `-run-3`,
   and all three runs side by side in the benchmark's README. The runs differ more than the sides do. For them,
   `score.py` counts the classes exactly beyond $10^{10}$ too, prime by prime, and samples only where that takes
