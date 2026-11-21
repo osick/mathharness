@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 from . import __version__, evidence, journal, review
@@ -117,6 +118,13 @@ def cmd_next(args: argparse.Namespace) -> int:
     if args.json:
         print(json.dumps([{"action": a, "node": n, "why": w} for a, n, w in steps], ensure_ascii=False, indent=1))
         return 0
+    try:        # in a cycle of `mh run`: the agent sees how long it still has before it is cut off
+        ends = float(os.environ.get("MH_CYCLE_ENDS") or 0)
+    except ValueError:
+        ends = 0.0
+    if ends:
+        print(f"This cycle is stopped at {time.strftime('%H:%M', time.localtime(ends))}, in {max(0, int(ends - time.time())) // 60} "
+              "minutes. What is not in the files and committed by then is lost.\n")
     if ledger.goal_reached():
         print("The goal is solid. What is left is the write-up: `mh paper`.")
     if not steps and not ledger.goal_reached():

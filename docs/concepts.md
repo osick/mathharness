@@ -153,6 +153,16 @@ spent, a question marked blocking waits for you, two cycles in a row changed not
 or `mh run --stop`). By default the agent may edit files in the project and run `mh`, Python, `lake` and local
 git commands; `--unattended` lifts all limits and belongs in a container.
 
+One start of the program is a cycle; it gets at most `cycle_minutes` (45 by default). The agent is told when
+its cycle is stopped. When a piece of work is committed it takes the next one if it expects to finish that in
+the time left, and `mh next` tells it how long that is. A cycle that is cut off all the same is interrupted as
+Ctrl-C would, so that the program can still report what it spent, and it is booked with the work that was
+committed in it.
+
+Nobody answers a question during a run. Where the work can go on either way, the agent is told to assume the
+answer it thinks most likely, to act on it, and to say in the question what it assumed, so that you can
+overturn it. What only you may decide stays a question, and the agent works on something else meanwhile.
+
 ## The journal and dead ends
 
 `mh log --dead-end "what was tried" --why "what killed it" --reopen-if "what would change that"`. Every agent
