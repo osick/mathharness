@@ -1,0 +1,48 @@
+level 2 (P = 25): 2 classes of Ib; residues = 1 mod 5 reached: {'Ib': 2}; all families together 2 of 5
+   reached by IIa/Ia/Id but not by Ib: 0 []
+   lifts of the residues open so far: 5; reached at this level: 2 [11, 16]; of these not by Ib: 0; open: 3
+   open, by residue mod 125: {1: 1, 6: 1, 21: 1}
+   reached lifts, by residue mod 125: {11: 1, 16: 1}
+   is the residue 6 / 21 mod P open: True True
+level 3 (P = 125): 26 classes of Ib; residues = 1 mod 5 reached: {'IIa': 2, 'Ia': 2, 'Ib': 12, 'Id': 2}; all families together 12 of 25
+   reached by IIa/Ia/Id but not by Ib: 0 []
+   lifts of the residues open so far: 15; reached at this level: 8 [31, 46, 56, 71, 81, 96, 106, 121]; of these not by Ib: 0; open: 7
+   open, by residue mod 125: {1: 1, 6: 1, 21: 1, 26: 1, 51: 1, 76: 1, 101: 1}
+   reached lifts, by residue mod 125: {31: 1, 46: 1, 56: 1, 71: 1, 81: 1, 96: 1, 106: 1, 121: 1}
+   is the residue 6 / 21 mod P open: True True
+level 4 (P = 625): 58 classes of Ib; residues = 1 mod 5 reached: {'IIa': 6, 'Ia': 6, 'Ib': 26, 'Id': 6}; all families together 26 of 125
+   reached by IIa/Ia/Id but not by Ib: 0 []
+   lifts of the residues open so far: 35; reached at this level: 4 [131, 176, 396, 451]; of these not by Ib: 0; open: 31
+   open, by residue mod 125: {1: 5, 6: 4, 21: 4, 26: 5, 51: 4, 76: 4, 101: 5}
+   reached lifts, by residue mod 125: {6: 1, 51: 1, 21: 1, 76: 1}
+   is the residue 6 / 21 mod P open: True True
+level 5 (P = 3125): 138 classes of Ib; residues = 1 mod 5 reached: {'IIa': 16, 'Ia': 16, 'Ib': 68, 'Id': 16}; all families together 68 of 625
+   reached by IIa/Ia/Id but not by Ib: 0 []
+   lifts of the residues open so far: 155; reached at this level: 2 [776, 2976]; of these not by Ib: 0; open: 153
+   open, by residue mod 125: {1: 25, 6: 20, 21: 20, 26: 24, 51: 20, 76: 20, 101: 24}
+   reached lifts, by residue mod 125: {26: 1, 101: 1}
+   is the residue 6 / 21 mod P open: True True
+level 6 (P = 15625): 312 classes of Ib; residues = 1 mod 5 reached: {'IIa': 22, 'Ia': 22, 'Ib': 140, 'Id': 22}; all families together 144 of 3125
+   reached by IIa/Ia/Id but not by Ib: 4 [6846, 11241, 15431, 15486]
+   lifts of the residues open so far: 765; reached at this level: 8 [1771, 4396, 8271, 10631, 13631, 14381, 14756, 14896]; of these not by Ib: 0; open: 757
+   open, by residue mod 125: {1: 125, 6: 96, 21: 96, 26: 120, 51: 100, 76: 100, 101: 120}
+   reached lifts, by residue mod 125: {21: 4, 6: 4}
+   is the residue 6 / 21 mod P open: True True
+level 7 (P = 78125): 538 classes of Ib; residues = 1 mod 5 reached: {'IIa': 32, 'Ia': 32, 'Ib': 318, 'Id': 32}; all families together 338 of 15625
+   reached by IIa/Ia/Id but not by Ib: 20 [2996, 3111, 12366, 18331, 24671, 27986, 34366, 40606, 43541, 59061, 74031, 76116, 76236, 76736, 76866, 77796, 77811, 77916, 77946, 78106]
+   lifts of the residues open so far: 3785; reached at this level: 24 [3506, 10976, 12771, 20881, 22521, 27881, 32021, 32851, 42776, 46151, 49426, 51351, 59076, 59881, 63896, 64256, 64651, 68026, 71506, 72771, 73226, 76896, 77801, 78076]; of these not by Ib: 0; open: 3761
+   open, by residue mod 125: {1: 625, 6: 474, 21: 474, 26: 596, 51: 498, 76: 498, 101: 596}
+   reached lifts, by residue mod 125: {6: 6, 101: 4, 21: 6, 26: 4, 51: 2, 76: 2}
+   is the residue 6 / 21 mod P open: True True
+level 8 (P = 390625): 916 classes of Ib; residues = 1 mod 5 reached: {'IIa': 51, 'Ia': 51, 'Ib': 578, 'Id': 51}; all families together 600 of 78125
+   reached by IIa/Ia/Id but not by Ib: 22 [14996, 31231, 46546, 62441, 73281, 118731, 124146, 163096, 202916, 292031, 293436, 324686, 324791, 343436, 384046, 384356, 389036, 389996, 390131, 390296, 390416, 390431]
+   lifts of the residues open so far: 18805; reached at this level: 38 ; of these not by Ib: 0; open: 18767
+   open, by residue mod 125: {1: 3123, 6: 2366, 21: 2366, 26: 2972, 51: 2484, 76: 2484, 101: 2972}
+   reached lifts, by residue mod 125: {6: 4, 101: 8, 21: 4, 76: 6, 51: 6, 26: 8, 1: 2}
+   is the residue 6 / 21 mod P open: True True
+level 9 (P = 1953125): 1662 classes of Ib; residues = 1 mod 5 reached: {'IIa': 76, 'Ia': 76, 'Ib': 1056, 'Id': 76}; all families together 1094 of 390625
+   reached by IIa/Ia/Id but not by Ib: 38 [74996, 78056, 112491, 118731, 155711, 174581, 309366, 366406, 393736, 864236, 887361, 934891, 935911, 1074686, 1088541, 1460156, 1476561, 1567361, 1624941, 1721746, 1796816, 1857786, 1859316, 1945311, 1947916, 1948596, 1949031, 1949991, 1949996, 1950516, 1951116, 1951536, 1951736, 1951866, 1952586, 1952796, 1952916, 1952946]
+   lifts of the residues open so far: 93835; reached at this level: 82 ; of these not by Ib: 0; open: 93753
+   open, by residue mod 125: {1: 15613, 6: 11808, 21: 11808, 26: 14848, 51: 12414, 76: 12414, 101: 14848}
+   reached lifts, by residue mod 125: {21: 22, 6: 22, 76: 6, 101: 12, 51: 6, 26: 12, 1: 2}
+   is the residue 6 / 21 mod P open: True True

@@ -1,0 +1,3 @@
+palama-1958/palama-1958-congettura-di-sierpinski-5n.pdf http://www.bdim.eu/item?id=BUMI_1958_3_13_1_65_0&fmt=pdf
+palama-1959/palama-1959-congettura-di-schinzel.pdf http://www.bdim.eu/item?id=BUMI_1959_3_14_1_82_0&fmt=pdf
+webb-1974/gdz-manifest.json https://manifests.sub.uni-goettingen.de/iiif/presentation/PPN378850199_0029/manifest

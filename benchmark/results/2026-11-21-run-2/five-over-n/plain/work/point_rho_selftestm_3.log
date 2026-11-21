@@ -1,0 +1,4 @@
+selftest level 5^1, cofactors <= 667 done; 2096 residues compared so far, 1413 of them covered
+selftest level 5^2, cofactors <= 667 done; 12576 residues compared so far, 10002 of them covered
+selftest level 5^3, cofactors <= 667 done; 64976 residues compared so far, 53395 of them covered
+SELFTEST PASSED

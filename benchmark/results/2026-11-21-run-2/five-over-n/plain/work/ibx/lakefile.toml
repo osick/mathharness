@@ -1,0 +1,11 @@
+name = "ibx"
+version = "0.1.0"
+defaultTargets = ["ibx", "ibx2"]
+
+[[lean_exe]]
+name = "ibx"
+root = "Main"
+
+[[lean_exe]]
+name = "ibx2"
+root = "Main2"

@@ -1,0 +1,17 @@
+p = 23, moduli <= 1000000
+level 1: not anchored (besides 0, 1): []
+level 1: largest cofactor seen: 18270  bound 43478
+residue 4: anchored at level 1: True; lifts mod p^2 anchored at level 2: 5 of 23: [119, 211, 326, 395, 510]
+    119: cofactors [470]
+    211: cofactors [85]
+    326: cofactors [530]
+    395: cofactors [5, 295, 670]
+    510: cofactors [20, 380]
+residue 6: anchored at level 1: True; lifts mod p^2 anchored at level 2: 6 of 23: [75, 167, 213, 351, 443, 489]
+    75: cofactors [5, 295]
+    167: cofactors [20]
+    213: cofactors [150]
+    351: cofactors [85]
+    443: cofactors [10, 110]
+    489: cofactors [470]
+level 2: number of anchored residues mod p^2: 127  largest cofactor seen: 1890  bound 1890

@@ -1,0 +1,2 @@
+upto: n = 4 mod 23, point u = 1, cofactors 23*m0, m0 <= 50000 prime to 115 (38261 of them), rho = 4 mod 23, 1 mod m0: 1 hits
+    ('Ic', 1, 84042, 1, 58, 1449, 572)
