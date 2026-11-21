@@ -221,10 +221,26 @@ log = os.environ.get("FAKE_LOG")
 if log:
     with open(log, "a", encoding="utf-8") as f:
         f.write(json.dumps({"argv": args, "prompt": prompt, "env_headless": os.environ.get("MH_HEADLESS"),
-                            "cwd": os.getcwd()}) + "\n")
-if os.environ.get("FAKE_SLEEP"):
-    time.sleep(float(os.environ["FAKE_SLEEP"]))
+                            "env_cycle_ends": os.environ.get("MH_CYCLE_ENDS"), "cwd": os.getcwd()}) + "\n")
 bp = Path("blueprint")
+if mode == "commit":    # work that is committed before the program is cut off
+    import subprocess
+    (bp / "early.md").write_text("---\nkind: definition\ntitle: Early\n---\nAn early definition.\n")
+    subprocess.run(["git", "add", "-A"], check=True)
+    subprocess.run(["git", "commit", "-q", "--no-verify", "-m", "early: a definition written before the cut"], check=True)
+if os.environ.get("FAKE_ON_INTERRUPT"):     # what the program does when it is interrupted: "report" or "ignore"
+    import signal
+    def interrupted(*_):
+        if os.environ["FAKE_ON_INTERRUPT"] == "report":
+            print(json.dumps({"total_cost_usd": 0.75, "num_turns": 9, "is_error": True, "subtype": "error_during_execution"}))
+            sys.stdout.flush()
+            os._exit(130)
+    signal.signal(signal.SIGINT, interrupted)
+if os.environ.get("FAKE_SLEEP"):
+    end = time.time() + float(os.environ["FAKE_SLEEP"])
+    while time.time() < end:
+        time.sleep(0.05)
+
 if mode == "edit":      # a new, definition-only statement each cycle, left uncommitted
     n = len(list(bp.glob("aux-*.md")))
     (bp / f"aux-{n}.md").write_text(f"---\nkind: definition\ntitle: Aux {n}\n---\nA definition number {n}.\n")

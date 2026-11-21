@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -50,6 +51,9 @@ BUILTIN: dict[str, dict[str, Any]] = {
 }
 
 
+GRACE = 20   # seconds a program that is cut off has to end and to report, once it has been interrupted
+
+
 @dataclass
 class Result:
     text: str = ""
@@ -78,7 +82,10 @@ def available(project: Project, host: str) -> bool:
 
 
 def headless(project: Project, host: str, prompt: str, model: str = "", usd: float = 0.0, timeout: int = 3600,
-             readonly: bool = False, unattended: bool = False) -> Result:
+             readonly: bool = False, unattended: bool = False, tell: dict[str, str] | None = None) -> Result:
+    """Start the program on the prompt and wait for its report. `tell` is put into its environment.
+    A program that runs longer than `timeout` is interrupted as Ctrl-C would, so that it can still report what
+    it spent, and killed if it does not end."""
     s = spec(project, host)
     cmd = [str(c) for c in s["cmd"]]
     if not shutil.which(cmd[0]):
@@ -91,22 +98,30 @@ def headless(project: Project, host: str, prompt: str, model: str = "", usd: flo
     cmd += [str(c) for c in s.get(mode, [])]
     fill = {"{prompt}": prompt, "{model}": model, "{usd}": f"{usd:.2f}"}
     cmd = [re.sub(r"\{prompt\}|\{model\}|\{usd\}", lambda m: fill[m.group(0)], c) for c in cmd]
-    env = dict(os.environ)
-    env["MH_HEADLESS"] = "1"
+    env = {**os.environ, **(tell or {}), "MH_HEADLESS": "1"}
     started = time.time()
     feed = prompt if s.get("stdin") else None
+    proc = subprocess.Popen(cmd, cwd=project.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+                            stdin=subprocess.PIPE if feed is not None else subprocess.DEVNULL)
+    cut = ""
     try:
-        proc = subprocess.run(cmd, cwd=project.root, capture_output=True, text=True, timeout=timeout, env=env,
-                              input=feed, stdin=None if feed is not None else subprocess.DEVNULL)
-    except subprocess.TimeoutExpired as e:
-        out = e.stdout.decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-        return Result(text=out, seconds=time.time() - started, error=f"stopped after {timeout // 60} minutes" if timeout >= 120 else f"stopped after {timeout} seconds")
-    res = Result(text=proc.stdout.strip(), seconds=time.time() - started, model=model)
-    if proc.returncode != 0:
-        res.error = (proc.stderr.strip() or f"exit code {proc.returncode}")[-400:]
-    if s.get("json") and proc.stdout.strip().startswith("{"):
+        out, err = proc.communicate(feed, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        cut = f"stopped after {timeout // 60} minutes" if timeout >= 120 else f"stopped after {timeout} seconds"
         try:
-            data = json.loads(proc.stdout)
+            proc.send_signal(signal.SIGINT)
+            out, err = proc.communicate(timeout=GRACE)
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            proc.kill()
+            out, err = proc.communicate()
+    res = Result(text=out.strip(), seconds=time.time() - started, model=model)
+    if cut:
+        res.error = cut
+    elif proc.returncode != 0:
+        res.error = (err.strip() or f"exit code {proc.returncode}")[-400:]
+    if s.get("json") and out.strip().startswith("{"):
+        try:
+            data = json.loads(out)
         except json.JSONDecodeError:
             return res
         res.text = str(data.get("result") or "")

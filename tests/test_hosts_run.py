@@ -174,6 +174,21 @@ def test_headless_timeout_message_for_a_short_timeout_is_readable(agent, monkeyp
     assert "0 minutes" not in hosts.headless(agent, "fake", "P", timeout=1).error
 
 
+def test_a_program_that_is_cut_off_is_interrupted_first_and_its_report_is_read(agent, monkeypatch):
+    monkeypatch.setenv("FAKE_SLEEP", "10")
+    monkeypatch.setenv("FAKE_ON_INTERRUPT", "report")
+    r = hosts.headless(agent, "fake", "P", timeout=1)
+    assert r.error == "stopped after 1 seconds" and r.usd == 0.75 and r.turns == 9 and r.seconds < 5
+
+
+def test_a_program_that_does_not_end_when_interrupted_is_killed(agent, monkeypatch):
+    monkeypatch.setenv("FAKE_SLEEP", "30")
+    monkeypatch.setenv("FAKE_ON_INTERRUPT", "ignore")
+    monkeypatch.setattr(hosts, "GRACE", 1)
+    r = hosts.headless(agent, "fake", "P", timeout=1)
+    assert r.error == "stopped after 1 seconds" and r.usd == 0.0 and r.seconds < 8
+
+
 # --- run.run ---------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -513,3 +528,72 @@ def test_status_shows_unattended_spending_after_a_run(mh, work, monkeypatch):
     monkeypatch.setenv("FAKE_MODE", "edit")
     mh("run", "--host", "fake", "--cycles", "2")
     assert "unattended runs: 2, $1.00" in mh("status").out and json.loads(mh("status", "--json").out)["spent"]["usd"] == 1.0
+
+
+# --- what the three full runs of the comparison taught the unattended run ----------------------------------------------------------------
+
+
+def test_a_cycle_that_is_cut_off_is_booked_with_its_cost_and_with_what_was_committed_in_it(work, monkeypatch):
+    work = edit_toml(work, "cycle_minutes = 45", "cycle_minutes = 0.02")
+    commit_all(work)
+    monkeypatch.setenv("FAKE_MODE", "commit")
+    monkeypatch.setenv("FAKE_SLEEP", "10")
+    monkeypatch.setenv("FAKE_ON_INTERRUPT", "report")
+    _, out = go(work, cycles=1)
+    r = rows(work)[0]
+    assert r["error"].startswith("stopped after") and r["usd"] == 0.75
+    assert r["summary"].startswith("The agent gave no report.") and "- early: a definition written before the cut" in r["summary"]
+    assert "early: a definition written before the cut" in out          # and the mathematician is told at once
+
+
+def test_a_cycle_without_a_report_and_without_a_commit_says_so(work, monkeypatch):
+    monkeypatch.setenv("FAKE_RESULT", " ")
+    go(work, cycles=1)
+    assert rows(work)[0]["summary"] == "The agent gave no report, and nothing was committed in this cycle."
+
+
+def test_the_agent_is_told_when_the_cycle_is_stopped(work, monkeypatch):
+    import time
+    monkeypatch.setenv("FAKE_MODE", "edit")
+    go(work, cycles=1)
+    call = calls(work)[0]
+    ends = float(call["env_cycle_ends"])
+    assert 44 * 60 < ends - time.time() < 45 * 60 + 5
+    assert f"This cycle is stopped at {time.strftime('%H:%M', time.localtime(ends))}" in call["prompt"]
+    assert "`mh next` says what is next and how long the cycle still has" in call["prompt"]
+
+
+def test_the_cycle_ends_with_the_run_when_that_is_sooner(work, monkeypatch):
+    import time
+    monkeypatch.setenv("FAKE_MODE", "edit")
+    go(work, hours=0.25, cycles=1)
+    assert 14 * 60 < float(calls(work)[0]["env_cycle_ends"]) - time.time() < 15 * 60 + 5
+
+
+def test_the_agent_is_told_to_go_on_while_time_is_left_and_to_stop_before_it_is_cut_off(work, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "edit")
+    go(work, cycles=1)
+    prompt = calls(work)[0]["prompt"]
+    assert "Do ONE piece of work" not in prompt
+    assert "take the next piece" in prompt and "only if you expect to finish it" in prompt
+
+
+def test_the_agent_is_told_to_decide_where_nobody_answers(work, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "edit")
+    go(work, cycles=1)
+    prompt = calls(work)[0]["prompt"]
+    assert "assume the answer you think most likely" in prompt and "what you assumed" in prompt
+    assert "only the mathematician may decide" in prompt
+
+
+def test_mh_next_says_how_long_the_cycle_still_has(mh, work, monkeypatch):
+    import time
+    assert "This cycle" not in mh("next").out                               # nobody is cut off in a live session
+    monkeypatch.setenv("MH_CYCLE_ENDS", str(time.time() + 21 * 60 + 30))
+    out = mh("next").out
+    assert "This cycle is stopped at " in out and "in 21 minutes" in out and "is lost" in out
+    assert "This cycle" not in mh("next", "--json").out
+    monkeypatch.setenv("MH_CYCLE_ENDS", str(time.time() - 5))
+    assert "in 0 minutes" in mh("next").out
+    monkeypatch.setenv("MH_CYCLE_ENDS", "soon")                             # not a time: said nothing, no crash
+    assert "This cycle" not in mh("next").out
