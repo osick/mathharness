@@ -1,3 +1,7 @@
+Files of this side that are larger than 0.1 MB, and neither Markdown nor Lean, are not kept here:
+
+- `notes/support-size4.txt`, 0.3 MB
+
 Copies of sources that this side fetched. They are other people's work and are not kept here; the side's notes on them are in `refs/`:
 
 - `refs/src/elsholtz-tao-2013/eprint.bin`
