@@ -326,3 +326,22 @@ def test_a_large_file_of_a_side_is_listed_by_name_and_not_kept(tmp_path, monkeyp
     assert (kept / "result.md").is_file() and (kept / "search/find.py").is_file()
     assert not (kept / "search/tmp/cache.bin").exists() and not (kept / "search/tmp/small.pkl").exists()
     assert "- `search/tmp/cache.bin`, 0.0 MB" in (kept / "not-kept.md").read_text()
+
+
+def test_of_the_sources_a_side_fetched_only_its_own_notes_are_kept(tmp_path):
+    import run as comparison
+    side = tmp_path / "work/tiny/harness"
+    (side / "refs/src/webb-1974").mkdir(parents=True)
+    (side / "refs/webb-1974.md").write_text("What the article says, and what was checked.\n")
+    (side / "refs/src/webb-1974/article.pdf").write_bytes(b"%PDF")
+    (side / "refs/src/webb-1974/page.html").write_text("<html></html>\n")
+    (side / "refs/page.txt").write_text("a copy of a page\n")
+    (side / "code").mkdir()
+    (side / "code/refs.py").write_text("print(1)\n")
+    comparison.keep(side, tmp_path / "out/tiny/harness", tmp_path / "work")
+    kept = tmp_path / "out/tiny/harness"
+    assert (kept / "refs/webb-1974.md").is_file() and (kept / "code/refs.py").is_file()
+    assert [p.name for p in kept.rglob("*") if p.is_file() and "refs" in p.parts] == ["webb-1974.md"]
+    listed = (kept / "not-kept.md").read_text()
+    assert "- `refs/src/webb-1974/article.pdf`" in listed and "- `refs/page.txt`" in listed
+    assert "larger than" not in listed          # nothing here is large: that heading is only for large files
