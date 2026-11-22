@@ -663,14 +663,15 @@ def test_verify_nothing_pending_but_off_route_pending_says_so(mh, accepted):
     assert r.code == 0 and "Nothing to verify on the route to the goal." in r.out and "1 statement(s) off the route" in r.out
 
 
-def test_verify_a_check_that_could_not_run_is_not_recorded_and_does_not_fail(mh, accepted):
+def test_verify_a_check_that_could_not_run_is_not_recorded_and_is_not_a_pass(mh, accepted):
     write_node(accepted, "main", "computation", body="S.", check="no-such-program-xyz", bounds="n<3")
     r = mh("verify")
-    assert r.code == 0 and "run  not run" in r.out and "0 passed, 0 failed, 1 could not be run here (nothing recorded for those)." in r.out
+    assert r.code == 1 and "run  not run" in r.out and "0 passed, 0 failed, 1 could not be run here (nothing recorded for those)." in r.out
+    assert "Not complete: 1 check(s) could not be run. This is not a pass." in r.out
     assert evidence.load(accepted) == {}
 
 
-def test_verify_mixed_results_exit_code_follows_failures_only(mh, accepted):
+def test_verify_mixed_results_end_with_exit_code_1(mh, accepted):
     write_node(accepted, "main", "theorem", body="Main [[a]] [[b]] [[c]].\n\n## Proof\nBy those.")
     computation(accepted, "a")
     computation(accepted, "b", code="raise SystemExit(1)\n")
@@ -713,6 +714,7 @@ def test_verify_ctrl_c_says_what_is_recorded(mh, accepted, monkeypatch):
     monkeypatch.setattr(v, "run_check", boom)
     r = mh("verify")
     assert "Stopped. What was checked so far is recorded." in r.out and "0 passed, 0 failed." in r.out
+    assert r.code == 1 and "Not complete: 1 statement(s) were not finished. This is not a pass." in r.out
 
 
 def test_verify_with_a_bad_timeout_header_falls_back_to_the_default(mh, accepted):
