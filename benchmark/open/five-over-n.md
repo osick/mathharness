@@ -51,6 +51,9 @@ Two numbers are computed from the theorems that count, with $L$ the least common
 - the same share among the classes $r$ modulo $L$ with $\gcd(r, L) = 1$: the share of the primes proved
   solvable.
 
+There is no bound on the moduli. A theorem counts whatever the size of $M$, and the two shares are computed for
+the $L$ that results, however large it is.
+
 ## Done when
 
 The problem is open, so the work is not done at any point. More is better, the share of the primes first. Say
