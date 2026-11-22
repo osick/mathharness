@@ -68,7 +68,7 @@ files = ["src/mathharness"]
 line-length = 120
 target-version = "py311"
 src = ["src", "tests"]
-extend-exclude = ["benchmark/results", "examples"]   # what agents wrote stays as they wrote it
+extend-exclude = ["examples"]   # what agents wrote stays as they wrote it
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

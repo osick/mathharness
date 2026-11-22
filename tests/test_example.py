@@ -12,7 +12,7 @@ from mathharness.check import check
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 
 
-@pytest.fixture(params=["erdos-straus", "five-over-n"])
+@pytest.fixture(params=["erdos-straus"])
 def copy(request, tmp_path):
     dest = tmp_path / request.param
     shutil.copytree(EXAMPLES / request.param, dest, symlinks=True)

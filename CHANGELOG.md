@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Moved out of this repository:** the results of the benchmark runs (`benchmark/results`, 1600 files) and the
+  second worked example (`examples/five-over-n`) are now in the repository `mathharness-examples`. The benchmark's
+  README keeps its tables and links there. `examples/erdos-straus` stays, and CI still replays it.
 - **Changed: a review is of the text the referee read.** The packet now names its text by a code, and the
   command it gives ends with `--read <code>`. If the statement, its proof or what it uses has changed when the
   report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an

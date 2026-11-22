@@ -1,8 +1,0 @@
-A greatest common divisor
-goal   Some n has a common divisor greater than 1 for n^17+9 and (n+1)^17+9 [main]  reviewed
-route  2 of 2 statements solid  ████████████████████████   unattended runs: 1, $0.04, 0.0 h
-       The goal is solid: it and everything it rests on is checked.
-
-the route to the goal
-  ✔ witness-n                An explicit n whose two numbers share the div… verified (re-run)
-  ● main                     Some n has a common divisor greater than 1 fo… reviewed

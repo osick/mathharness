@@ -23,7 +23,6 @@ jobs:
       - name: the example projects are consistent
         run: |
           uv run mh -C examples/erdos-straus check
-          uv run mh -C examples/five-over-n check
 
   example:
     runs-on: ubuntu-latest
@@ -38,7 +37,6 @@ jobs:
       - name: the examples' computations and Lean proofs re-run from a clean clone
         run: |
           uv run mh -C examples/erdos-straus verify --all
-          uv run mh -C examples/five-over-n verify --all
       - name: the score of the open problem's given Lean files, with real Lean
         run: uv run python benchmark/score.py benchmark/open/five-over-n --given benchmark/open/five-over-n --expect 1
 

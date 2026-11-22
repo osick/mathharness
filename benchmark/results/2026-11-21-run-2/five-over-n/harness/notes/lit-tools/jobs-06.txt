@@ -1,7 +1,0 @@
-trybushnyi-2026/eprint.bin https://arxiv.org/e-print/2611.14167
-trybushnyi-2026/arxiv-abs.html https://export.arxiv.org/abs/2611.14167
-erdosproblems-242/page.html https://www.erdosproblems.com/242
-pomerance-weingartner-2025/crossref.json https://api.crossref.org/works/10.1007/s11139-025-01312-2
-arxiv-search/sierpinski-5n.xml http://export.arxiv.org/api/query?search_query=all:%22unit+fractions%22+AND+all:Sierpinski&max_results=40&sortBy=submittedDate
-arxiv-search/erdos-straus-5n.xml http://export.arxiv.org/api/query?search_query=abs:%225/n%22+AND+abs:%22unit+fractions%22&max_results=40&sortBy=submittedDate
-arxiv-search/schinzel-conj.xml http://export.arxiv.org/api/query?search_query=abs:%22Erdos-Straus%22+AND+abs:Schinzel&max_results=40&sortBy=submittedDate

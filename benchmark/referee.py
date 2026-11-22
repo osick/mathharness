@@ -9,7 +9,7 @@ read-only in a copy of the side's folder that holds no earlier review, with one 
   program lists them once; the list is kept in `statements.json` beside the reports, for a reader to check
   and to correct.
 
-    python3 benchmark/referee.py benchmark/results/<a run> --model <model>
+    python3 benchmark/referee.py <the folder of a run> --model <model>
 
 The reports go to `<the run>/reading/<problem>/<side>/`, the table to `<the run>/reading-by-referee.md`. A
 statement that has a report is not read again, so a reading that was interrupted goes on where it stopped.

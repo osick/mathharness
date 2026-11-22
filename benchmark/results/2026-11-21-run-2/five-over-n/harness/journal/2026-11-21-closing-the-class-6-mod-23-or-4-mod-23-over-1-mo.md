@@ -1,7 +1,0 @@
----
-kind: dead-end
-title: "Closing the class 6 mod 23 or 4 mod 23 (over 1 mod 278460) by a finite tree of case distinctions that may also use powers of 5 and of 23, which would give a scored theorem with modulus 6404580 and no growth of L"
-at: "2026-11-21T12:40:57Z"
-why: "Unchecked explorations (code/explore_levels.py, explore_close.py, explore_point.py, explore_support.py). With new primes only the open classes multiply by about 3 per prime (4 mod 23 with 19, 29, 11, 43: 2, 9, 16, 63; 6 mod 23 with 19, 11, 43, 29: 3, 7, 23, 80) and the open set is nearly a product over the primes. With 25, 125, 19, 11, 27 the class 6 mod 23 keeps exactly one open subclass at every level (21 mod 125, 1 mod 19, 1 mod 11, 1 mod 27) but it never closes: a class closes only if its subclass that is 1 modulo all further prime powers lies in a family class rho mod W0*g with rho = 1 mod g, and for 6 mod 23, 21 mod 125 no such class exists with g built from 2, 3, 7, 13, 17, 19, 11, 29, 43 (moduli up to 278460*23*25*19*11*29*43*3*7 searched exactly). Refining by 529 or 625 instead leaves 17 of 23 and 4 of 5 lifts open. Such all-ones family classes are sporadic (example: 4 mod 23 and 1 mod 2*9*5*7*29, W = 420210)."
-reopen_if: "a family class is found that contains the subclass 6 mod 23, 21 mod 125, 1 modulo everything else (search with larger boxes in code/explore_support.py or with further primes in code/explore_point.py), or the families are shown to admit none, which would prove that the class cannot close"
----

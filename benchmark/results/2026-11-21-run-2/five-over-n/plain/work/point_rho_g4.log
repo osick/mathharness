@@ -1,6 +1,0 @@
-without 29: n = 4 mod 23, point u = 21, rho = 1117404289 mod 1606268664: 1024 cofactors (levels up to 5^60 for the largest): 0 hits
-with 29: n = 4 mod 23, point u = 21, rho = 36455314897 mod 46581791256: 2048 cofactors (levels up to 5^68 for the largest): 1 hits
-    ('Ic', 1, 84042, 1, 58, 1449, 572)
-without 29: n = 4 mod 23, point u = 1, rho = 1117404289 mod 1606268664: 1024 cofactors (levels up to 5^52 for the largest): 0 hits
-with 29: n = 4 mod 23, point u = 1, rho = 36455314897 mod 46581791256: 2048 cofactors (levels up to 5^61 for the largest): 1 hits
-    ('Ic', 1, 84042, 1, 58, 1449, 572)
