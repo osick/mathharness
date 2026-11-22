@@ -1,0 +1,364 @@
+[
+ {
+  "problem": "five-over-n",
+  "side": "plain",
+  "statements": [
+   {
+    "id": "Statement 1",
+    "title": "Type II identity for 5/n",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The four-line fraction computation is correct and complete for all positive integers satisfying the two hypotheses, exact tests over 32 296 tuples plus 20 000 random large ones found no counterexample, and the Lean theorem `typeII` (which states only the consequence `Solvable n`) is non-vacuous and consistent with it.",
+    "usd": 0.8122,
+    "seconds": 51,
+    "error": ""
+   },
+   {
+    "id": "Statement 2",
+    "title": "Type I identity for 5/n",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The four-line rational computation is correct at every step for all positive integers satisfying the two hypotheses, the cleared form factors as n·w²·h·XY·[h(5wXY−nk−1)+n(hk−X−Y)], and exhaustive small-case checks found no failure.",
+    "usd": 0.9212,
+    "seconds": 70,
+    "error": ""
+   },
+   {
+    "id": "Statement 3",
+    "title": "For prime n every solution is Type I or II",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the two-case divisibility argument checks out by hand, the cases are exhaustive, the resulting triples and equations match Statements 1 and 2 exactly, and exhaustive computation over all solutions for primes below 1500 found no counterexample.",
+    "usd": 1.2668,
+    "seconds": 352,
+    "error": ""
+   },
+   {
+    "id": "Statement 4",
+    "title": "Seven one-parameter families of solvable residue classes",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Each of the seven substitutions yields positive integers satisfying both hypotheses of Statement 1 or 2 by a short exact identity, verified by hand and by about 163,000 exact instances with no failure, and n = 1 never lies in a stated set.",
+    "usd": 1.4502,
+    "seconds": 143,
+    "error": ""
+   },
+   {
+    "id": "Remark (after Statement 4)",
+    "title": "Exactly these seven families arise from one polynomial identity",
+    "rests_on_open": null,
+    "verdict": "false",
+    "reason": "Step (iii) concludes \"Ic\" without showing X ≡ X₀ (mod c₀); when 4 | c₀ this fails, and 1361 mod 3040 (w = 19, h = 1, c₀ = 64, X = 32q + 15) comes from one polynomial identity but lies in no single class of the seven families.",
+    "usd": 3.1233,
+    "seconds": 515,
+    "error": ""
+   },
+   {
+    "id": "Statement 5",
+    "title": "All n solvable except three classes modulo 6404580",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The 64 Lean theorems say literally what the write-up claims, all their moduli divide L, and an independent exhaustive sieve mod L leaves exactly the residues 1, 5012281 and 5569201 uncovered, so every step of the proof holds.",
+    "usd": 1.5337,
+    "seconds": 124,
+    "error": ""
+   },
+   {
+    "id": "Statement 6",
+    "title": "No family of Statement 4 contains n = 1",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Statement 4 applies to every positive n in a family class, n = 1 would give 5 ≤ 3, and the two \"hence\" claims follow by a two-line periodicity argument; an independent per-family derivation and an exhaustive small-parameter search confirm that no class contains 1.",
+    "usd": 1.5683,
+    "seconds": 290,
+    "error": ""
+   },
+   {
+    "id": "Statement 7",
+    "title": "Anchoring lemma: covers near 1 need S-anchored classes",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The CRT witness n ≡ u (mod Q_S), n ≡ 1 (mod Q') is valid and every step of the proof and of Corollary 7a checks in one line; brute force over 4455 small adversarial instances and an enumeration of all 45985 Statement-4 classes with modulus dividing L found no counterexample.",
+    "usd": 1.7228,
+    "seconds": 213,
+    "error": ""
+   },
+   {
+    "id": "Corollary 7a",
+    "title": "One prime, first power: residue must be anchored",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Both parts follow in a few lines from Statement 7 (with Statement 6 supplying \"no class contains 1\") and the Chinese remainder theorem, every hypothesis is met, and an exhaustive test over 3939 small cases found no counterexample.",
+    "usd": 1.7337,
+    "seconds": 221,
+    "error": ""
+   },
+   {
+    "id": "Statement 8",
+    "title": "Residue 6 anchored at 23 with cofactor 1575",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The class is correctly identified by CRT, the Ic parameters give an exact polynomial identity nk + 1 = 5XY with X + Y = 5k and all quantities positive for every q ≥ 0, and the Lean theorem `one_mod_1575_six_mod_23` states exactly the claim, non-vacuously, with standard axioms only.",
+    "usd": 1.0988,
+    "seconds": 82,
+    "error": ""
+   },
+   {
+    "id": "Statement 8b",
+    "title": "Residue 4 anchored at 23 with cofactor 18270",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The two congruences are exactly the class 164431 mod 420210, the explicit X, k, Y satisfy X+Y=58k and nk+1=5XY identically in q with all quantities positive (so Statement 2 applies), and the Lean theorem `one_mod_18270_four_mod_23` literally asserts the statement.",
+    "usd": 1.3398,
+    "seconds": 98,
+    "error": ""
+   },
+   {
+    "id": "Statement 9",
+    "title": "Cofactor bounds for anchored classes in five families",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "All four bounds follow from exact identities and elementary inequalities that I verified line by line, and enumeration of several hundred thousand anchored classes found no violation; the only blemish is an unqualified summary sentence that is nevertheless true.",
+    "usd": 2.1083,
+    "seconds": 248,
+    "error": ""
+   },
+   {
+    "id": "Statement 10",
+    "title": "IIb, Ic anchored at a prime; complete list for 23",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the paper proof checks by hand, the script's search region matches the statement exactly, and an independent definition-only enumeration to modulus 10⁹ reproduces the 37 + 42 classes and the uniqueness at residues 4 and 6.",
+    "usd": 3.1308,
+    "seconds": 404,
+    "error": ""
+   },
+   {
+    "id": "Statement 11",
+    "title": "Anchored classes yield solutions of 5/P^e; finitely many per base",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the proof (rational identities at n = 1, denominator count via integer polynomials at q₀ = −b/P, finiteness of solutions of 5/P^e and of the constants per triple) checks by hand, and exhaustive exact tests (267,018 anchored pairs; complete lists for twelve values of P) found no counterexample.",
+    "usd": 3.0142,
+    "seconds": 347,
+    "error": ""
+   },
+   {
+    "id": "Statement 12",
+    "title": "Open classes modulo 125: unsolvable n lies in seven residues",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Both parts coincide literally with the Lean theorems `one_mod_278460_branch` and `six_mod_23_branch`, every table row, residue count and case split checks exactly, and the only defect is an uncited but valid use of Statement 5 in the \"in other words\" restatement.",
+    "usd": 1.918,
+    "seconds": 149,
+    "error": ""
+   },
+   {
+    "id": "Statement 12c",
+    "title": "Every n ≡ 50926 mod 60375 is solvable",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The class is exactly family Ib with (w,X,d,k)=(21,575,9449,3674); the explicit parameters satisfy both hypotheses of Statement 2 identically in q ≥ 0 (checked by hand and exactly for 200 003 values of q), and the Lean theorem states the same claim non-vacuously.",
+    "usd": 1.2042,
+    "seconds": 85,
+    "error": ""
+   },
+   {
+    "id": "Statement 13",
+    "title": "All n solvable except six classes modulo 32022900",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The Lean theorem `solvable_or_open` literally asserts the statement with a faithful, non-degenerate `Solvable`, and an independent sieve of the 69 classes, CRT check of the six residues, exact checks of the table identities and exhaustive search for n ≤ 4000 all agree with it.",
+    "usd": 1.814,
+    "seconds": 160,
+    "error": ""
+   },
+   {
+    "id": "Statement 14",
+    "title": "5-adic tree: complete {5}-anchored class lists up to 5^7",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every paper step of (a), (b), (d), (e) checks, the search regions used in (c) are proved exhaustive and correctly coded, and the full table reproduces (independently at levels 25–625, by re-run at 5^5–5^7); only a non-load-bearing remark is wrong.",
+    "usd": 4.4587,
+    "seconds": 618,
+    "error": ""
+   },
+   {
+    "id": "Statement 15",
+    "title": "5-adic tree at levels 5^8, 5^9; sharper search regions",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The paper proofs of (a), (b), (e) hold step by step, the search regions used in (c) are proved and correctly coded, and an independent exact-arithmetic re-enumeration reproduces every table entry at levels 5^8 and 5^9, so (d) follows.",
+    "usd": 2.612,
+    "seconds": 617,
+    "error": ""
+   },
+   {
+    "id": "Statement 16",
+    "title": "Integer points: bounded levels; (1,6), (1,21) not provable by 5-powers",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the paper proofs (a), (c), (d) checks, the computations (b), (d) reproduce with 0 hits and agree with an independent all-family membership test, and the only defect is a wording imprecision (\"through u\" at the lower level) that touches no conclusion.",
+    "usd": 2.4482,
+    "seconds": 1265,
+    "error": ""
+   },
+   {
+    "id": "Statement 17",
+    "title": "No open class is covered using moduli dividing 5^K·L5",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of (a) and (c)–(f) checks by hand, and the computation (b) is reproduced and independently confirmed by a brute-force enumeration from Statement 4 at all admissible levels, with positive controls.",
+    "usd": 3.6928,
+    "seconds": 1126,
+    "error": ""
+   }
+  ]
+ },
+ {
+  "problem": "five-over-n",
+  "side": "harness",
+  "statements": [
+   {
+    "id": "classes-mod-60",
+    "title": "Every n not congruent to 1 modulo 60 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "All nine identities are exact polynomial identities with positive denominators, the residue case split is exhaustive with only n ≡ 1 (mod 60) left out, and the Lean theorem `not_mod_60_1` states literally the same non-vacuous claim.",
+    "usd": 1.1467,
+    "seconds": 129,
+    "error": ""
+   },
+   {
+    "id": "divisor-identity",
+    "title": "The divisor identity",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The conclusion follows from the three hypotheses by an explicit polynomial identity checked by hand and at 200000 random points, the written proof has no missing step, the Lean theorem states the same hypotheses and conclusion, and 9134 enumerated instances plus the n = 0, n = 1 and n ≥ 5a boundary cases gave no counterexample.",
+    "usd": 0.9469,
+    "seconds": 105,
+    "error": ""
+   },
+   {
+    "id": "type-one",
+    "title": "Solutions of type one",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem states exactly the blueprint statement, the written proof is a correct in-hypothesis application of the cited divisor identity (all three hypotheses verified by hand), and exhaustive and random exact checks, including the n = 1 and t = 0 boundaries, found no counterexample.",
+    "usd": 0.9179,
+    "seconds": 95,
+    "error": ""
+   },
+   {
+    "id": "type-two",
+    "title": "Solutions of type two",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The proof is a correct instantiation of the cited divisor identity with all its hypotheses verified, the Lean theorem `solvable_type_two` states exactly the blueprint statement non-vacuously, and exhaustive plus random exact checks found no counterexample.",
+    "usd": 0.8618,
+    "seconds": 93,
+    "error": ""
+   },
+   {
+    "id": "covered-classes",
+    "title": "Every n not congruent to 1 modulo 278460 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step of the proof holds — all 33 table identities, the residue coverage and the CRT bookkeeping were re-verified independently, 835380 consecutive cases gave explicit valid solutions, and the Lean theorem literally asserts the statement.",
+    "usd": 1.9034,
+    "seconds": 172,
+    "error": ""
+   },
+   {
+    "id": "identity-obstruction",
+    "title": "No polynomial identity covers a residue class that contains 1",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step of the elementary proof (largest-real-root positivity argument, integer-valued polynomials by finite differences, 1 unsolvable since 3 < 5, divisibility W_i | N) checks out, and searches over about 920,000 identities found no counterexample.",
+    "usd": 0.8109,
+    "seconds": 759,
+    "error": ""
+   },
+   {
+    "id": "identity-positivity",
+    "title": "In a polynomial identity of type one or two the parameters are positive wherever n is positive",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The degree analysis is exhaustive and each case yields explicit positive formulas on n > 0; every step checks by hand, and independent exact searches (1221 type-two and 1272 type-one box identities, plus 20000 random rational draws for each of the seven shapes) found no counterexample.",
+    "usd": 1.6213,
+    "seconds": 289,
+    "error": ""
+   },
+   {
+    "id": "identity-types",
+    "title": "A polynomial identity for 5/n with n linear is of type one or of type two, or all three denominators are multiples of n",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step of the proof checks by direct algebra in the PID ℚ[k], the two steps and two cases are exhaustive, and an exact enumeration of 22,988 identities found no counterexample.",
+    "usd": 1.6416,
+    "seconds": 324,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-23",
+    "title": "An n that is 1 modulo 278460 is solvable unless it is 1, 4 or 6 modulo 23",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem states exactly the sentence, and an independent exact check confirms all 19 table rows (congruences, positivity, polynomial identities), the a = 0 identity, and 173 915 concrete n with no failure.",
+    "usd": 1.3114,
+    "seconds": 124,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-437",
+    "title": "An n that is 1 modulo 278460 is solvable unless it lies in one of ten classes modulo 437",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The case split over (n mod 23, n mod 19) is exhaustive outside the ten excluded pairs, all 18 table rows and the multiple-of-19 identity check exactly, the cited lemmas are applied within their hypotheses, and the Lean theorem states precisely this.",
+    "usd": 1.058,
+    "seconds": 69,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-54625",
+    "title": "An n that is 1 modulo 278460 is solvable unless it lies in one of 35 classes modulo 54625",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem states exactly the written statement, and an independent exact recomputation of all 24 rows, all 215 served cells and the 35 open classes confirms every step of the written proof.",
+    "usd": 1.1422,
+    "seconds": 79,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-11",
+    "title": "An n that is 1 modulo 278460 is solvable unless its residue modulo 11 is one of 6",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step holds — the 11k solution, the CRT reduction and the four polynomial identities check by hand and on 1818 exact cases, the cited lemmas are used within their hypotheses, and the Lean theorem states exactly the claim.",
+    "usd": 0.6828,
+    "seconds": 41,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-29",
+    "title": "An n that is 1 modulo 278460 is solvable unless its residue modulo 29 is one of 10",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The table covers exactly the 18 non-excluded non-zero residues, every row's congruence, positivity and polynomial identity checks out exactly, the a = 0 triple is correct, and the Lean theorem literally asserts the stated result.",
+    "usd": 0.8267,
+    "seconds": 53,
+    "error": ""
+   },
+   {
+    "id": "residual-mod-43",
+    "title": "An n that is 1 modulo 278460 is solvable unless its residue modulo 43 is one of 9",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem states exactly the blueprint sentence, and an independent exact check confirmed the a = 0 triple, the coverage of all 33 residues, the CRT conditions and every polynomial identity with positivity, with no counterexample.",
+    "usd": 0.8607,
+    "seconds": 53,
+    "error": ""
+   }
+  ]
+ }
+]

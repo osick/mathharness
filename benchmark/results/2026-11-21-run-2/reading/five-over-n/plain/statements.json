@@ -1,0 +1,107 @@
+[
+ {
+  "id": "Statement 1",
+  "title": "Type II identity for 5/n",
+  "line": 103
+ },
+ {
+  "id": "Statement 2",
+  "title": "Type I identity for 5/n",
+  "line": 112
+ },
+ {
+  "id": "Statement 3",
+  "title": "For prime n every solution is Type I or II",
+  "line": 121
+ },
+ {
+  "id": "Statement 4",
+  "title": "Seven one-parameter families of solvable residue classes",
+  "line": 152
+ },
+ {
+  "id": "Remark (after Statement 4)",
+  "title": "Exactly these seven families arise from one polynomial identity",
+  "line": 185
+ },
+ {
+  "id": "Statement 5",
+  "title": "All n solvable except three classes modulo 6404580",
+  "line": 210
+ },
+ {
+  "id": "Statement 6",
+  "title": "No family of Statement 4 contains n = 1",
+  "line": 299
+ },
+ {
+  "id": "Statement 7",
+  "title": "Anchoring lemma: covers near 1 need S-anchored classes",
+  "line": 308
+ },
+ {
+  "id": "Corollary 7a",
+  "title": "One prime, first power: residue must be anchored",
+  "line": 333
+ },
+ {
+  "id": "Statement 8",
+  "title": "Residue 6 anchored at 23 with cofactor 1575",
+  "line": 348
+ },
+ {
+  "id": "Statement 8b",
+  "title": "Residue 4 anchored at 23 with cofactor 18270",
+  "line": 363
+ },
+ {
+  "id": "Statement 9",
+  "title": "Cofactor bounds for anchored classes in five families",
+  "line": 375
+ },
+ {
+  "id": "Statement 10",
+  "title": "IIb, Ic anchored at a prime; complete list for 23",
+  "line": 436
+ },
+ {
+  "id": "Statement 11",
+  "title": "Anchored classes yield solutions of 5/P^e; finitely many per base",
+  "line": 482
+ },
+ {
+  "id": "Statement 12",
+  "title": "Open classes modulo 125: unsolvable n lies in seven residues",
+  "line": 577
+ },
+ {
+  "id": "Statement 12c",
+  "title": "Every n ≡ 50926 mod 60375 is solvable",
+  "line": 626
+ },
+ {
+  "id": "Statement 13",
+  "title": "All n solvable except six classes modulo 32022900",
+  "line": 638
+ },
+ {
+  "id": "Statement 14",
+  "title": "5-adic tree: complete {5}-anchored class lists up to 5^7",
+  "line": 702
+ },
+ {
+  "id": "Statement 15",
+  "title": "5-adic tree at levels 5^8, 5^9; sharper search regions",
+  "line": 840
+ },
+ {
+  "id": "Statement 16",
+  "title": "Integer points: bounded levels; (1,6), (1,21) not provable by 5-powers",
+  "line": 974
+ },
+ {
+  "id": "Statement 17",
+  "title": "No open class is covered using moduli dividing 5^K·L5",
+  "line": 1126
+ }
+]

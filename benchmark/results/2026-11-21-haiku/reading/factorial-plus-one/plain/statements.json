@@ -1,0 +1,22 @@
+[
+ {
+  "id": "Statement 1",
+  "title": "n = 4, 5, 7 give n! + 1 square",
+  "line": 7
+ },
+ {
+  "id": "Statement 2",
+  "title": "n = 1, 2, 3, 6 give no square",
+  "line": 11
+ },
+ {
+  "id": "Statement 3",
+  "title": "Reduction to n! = (m−1)(m+1), m odd",
+  "line": 15
+ },
+ {
+  "id": "Statement 4",
+  "title": "Computation: only solutions up to 5000 are 4, 5, 7",
+  "line": 19
+ }
+]

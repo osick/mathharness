@@ -1,0 +1,32 @@
+[
+ {
+  "id": "Lemma 1",
+  "title": "Block structure of terms in [m^2,(m+1)^2)",
+  "line": 12
+ },
+ {
+  "id": "Lemma 2",
+  "title": "Range of t_m: 0 ≤ t_m ≤ m-1",
+  "line": 18
+ },
+ {
+  "id": "Lemma 3",
+  "title": "Residue recurrence t_{m+1} ≡ t_m - 1 mod m",
+  "line": 28
+ },
+ {
+  "id": "Corollary 4",
+  "title": "Exact recurrence for t_{m+1} from t_m",
+  "line": 33
+ },
+ {
+  "id": "Lemma 5",
+  "title": "m^2 is a term iff t_m = 0",
+  "line": 40
+ },
+ {
+  "id": "Theorem",
+  "title": "t_m = 0 iff m power of 2; squares are 4^n",
+  "line": 46
+ }
+]

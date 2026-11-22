@@ -1,0 +1,434 @@
+[
+ {
+  "problem": "five-over-n",
+  "side": "plain",
+  "statements": [
+   {
+    "id": "Statement 1",
+    "title": "Identity (A) gives a three-unit-fraction decomposition of 5/n",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The one-line proof is a correct common-denominator computation using only the stated positivity and the hypothesis 5efwt = nt + e + f, the Lean theorem `solvable_A` states the same thing non-vacuously, and exhaustive and random exact checks found no counterexample.",
+    "usd": 0.8038,
+    "seconds": 60,
+    "error": ""
+   },
+   {
+    "id": "Statement 2",
+    "title": "Identity (B) gives a three-unit-fraction decomposition of 5/n",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Putting the three fractions over nefwt gives (nt + e + nf)/(nefwt) = 5efwt/(nefwt) = 5/n under the stated hypothesis with all letters positive; every step checks and 3852 exhaustive plus 2201 random exact cases show no failure.",
+    "usd": 1.0246,
+    "seconds": 56,
+    "error": ""
+   },
+   {
+    "id": "Statement 3",
+    "title": "For primes, (A) and (B) give every solution",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the proof is a short verifiable divisibility argument valid for all primes p ≠ 5, and exhaustive checks (1132 solutions for p ≤ 260, 5029 proof traces for p ≤ 330) found no counterexample.",
+    "usd": 1.2107,
+    "seconds": 88,
+    "error": ""
+   },
+   {
+    "id": "Statement 4",
+    "title": "Seven families of solvable residue classes",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Each family's integrality condition, positivity and the hypothesis of (A)/(B) follow by the one-line algebra given, I re-derived each and found no failure in about 14,000 exact small-case checks, and the only unstated step (B4 periodicity) is a two-line verification.",
+    "usd": 1.7525,
+    "seconds": 156,
+    "error": ""
+   },
+   {
+    "id": "Statement 4a",
+    "title": "The seven families are the only polynomial families",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the degree argument checks by hand, the two exclusions (c > t+f with gcd(r,m)=1, and X² + 5e²w having no linear factor) are correct, and an exhaustive hunt over 1506 coprime classes found only the seven shapes.",
+    "usd": 2.1706,
+    "seconds": 269,
+    "error": ""
+   },
+   {
+    "id": "Statement 4b",
+    "title": "Inverse residue classes pair up within families A2, A1/B2, B3",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "All three parts follow in one or two lines from the congruence conditions of Statement 4 with the stated hypotheses, and exhaustive small-case checks (384, 864 and 3327 parameter triples) and the numerical remark found no discrepancy.",
+    "usd": 1.4892,
+    "seconds": 150,
+    "error": ""
+   },
+   {
+    "id": "Statement 5",
+    "title": "83 covered residue classes; ten residues mod L remain",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "All 83 classes verify exhaustively over full periods, the Lean theorems state exactly these 83 pairs, and an independent full sieve mod L leaves exactly the ten listed residues with the claimed (mod 19, mod 23) pairs.",
+    "usd": 2.1929,
+    "seconds": 198,
+    "error": ""
+   },
+   {
+    "id": "Statement 6a",
+    "title": "No single family contains one of the remaining classes",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every divisibility step for the seven families holds, the finite candidate list is enumerated completely by `exhaust.py`, and my rerun plus two independent brute-force checks found no family for any of the nine classes (n₀ = 1 is Statement 7).",
+    "usd": 2.0907,
+    "seconds": 385,
+    "error": ""
+   },
+   {
+    "id": "Statement 7",
+    "title": "No family class contains the residue 1",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "If r ≡ 1 (mod m) then n = 1 lies in the family set, Statement 4 gives positive letters satisfying (A) or (B), and 5 = 1/x+1/y+1/z ≤ 3 is impossible; every step checks, and exhaustive small-letter tests found no counterexample.",
+    "usd": 1.3278,
+    "seconds": 234,
+    "error": ""
+   },
+   {
+    "id": "Statement 8",
+    "title": "Every n from 2 to 10^15 is solvable",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Statement 5's 83 classes leave exactly ten residues mod 121 687 020 (sieve re-done), and my full re-run of the exact-arithmetic program found a verified solution for all 98 613 640 values n ≤ 10¹⁵ in those classes, so every step holds.",
+    "usd": 1.7888,
+    "seconds": 331,
+    "error": ""
+   },
+   {
+    "id": "Statement 10",
+    "title": "Splitting by several families proves two more classes mod L",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The general claim is a correct one-line partition argument, all ten leaves check exactly against Statement 4's families with moduli dividing 5L, and the two Lean theorems state exactly the claimed classes without changing L.",
+    "usd": 1.9394,
+    "seconds": 357,
+    "error": ""
+   },
+   {
+    "id": "Statement 11a",
+    "title": "Reformulation as a covering system of j-classes",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The claim is the standard solution of a linear congruence (gcd(L/g, m/g) = 1) plus a correct application of Statement 10 with Q = lcm of the moduli; every step checks and no counterexample turned up in 200,000 random cases or on the real Statement 10 data.",
+    "usd": 1.4679,
+    "seconds": 165,
+    "error": ""
+   },
+   {
+    "id": "Statement 12a",
+    "title": "Finite cover exists iff every profinite point is covered",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Both directions are complete and correct (a compactness/König argument valid for any collection of residue classes), and toy and real-data tests agree with it; the only blemish is an imprecise gloss identifying (1) with Statement 10 trees when a leaf uses a composite solvable number.",
+    "usd": 1.9676,
+    "seconds": 218,
+    "error": ""
+   },
+   {
+    "id": "Statement 12b",
+    "title": "Characterisation of T-core points and q-core classes by family",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Part 1 is a direct CRT argument and every family bullet checks by a short complete argument, confirmed by exhaustive small-letter searches with zero violations; the only defect is that the bullets speak of the full solution class without saying so in the header.",
+    "usd": 2.5343,
+    "seconds": 307,
+    "error": ""
+   },
+   {
+    "id": "Statement 13",
+    "title": "No level-1 19-core class with residue 2, 7, 10, 11",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every derivation and bound checks by hand, the programs enumerate exactly the bounded candidate sets, and an independent definition-level search reproduces the lists with no residue 2, 7, 10 or 11; the only error is the miscount 14 instead of 12 for B3.",
+    "usd": 3.1176,
+    "seconds": 442,
+    "error": ""
+   },
+   {
+    "id": "Statement 13b",
+    "title": "Level-1 q-core residue classification for primes q ≤ 59",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every necessary condition and bound holds for general odd q ≠ 5 when re-derived, the program enumerates exactly those ranges and reproduces the table for all 15 primes, and two independent direct searches found no counterexample and matched the lists exactly.",
+    "usd": 3.9544,
+    "seconds": 810,
+    "error": ""
+   },
+   {
+    "id": "Statement 13a",
+    "title": "Core classes give representations of 5 in T-integers",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The Statement holds and every step of its proof checks (0 failures in 125,171 exact core-class tests); the only defect is in the illustrative B3 example, whose displayed sum equals 5/Q² rather than 5/Q, which the Statement and proof do not use.",
+    "usd": 2.7803,
+    "seconds": 355,
+    "error": ""
+   },
+   {
+    "id": "Statement 14a",
+    "title": "Uncovered point P_c implies no finite cover of class",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "P_c is verified to be a point of n₀ mod L that is a unit at every prime, so by the cited 12a (1 ⇒ 2) any finite leaf cover would put it in a family class; every step checks and no counterexample to the conditional is possible.",
+    "usd": 1.4665,
+    "seconds": 127,
+    "error": ""
+   },
+   {
+    "id": "Statement 14b",
+    "title": "A1 classes through P_x have bounded level",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of the elementary proof checks by hand for all q ≠ 5, 2 ≤ x ≤ q−1 and all letters, and two independent exhaustive enumerations (1762 and 2098 triples) found no counterexample.",
+    "usd": 2.0792,
+    "seconds": 221,
+    "error": ""
+   },
+   {
+    "id": "Statement 14b′",
+    "title": "B2 classes through P_x reduce to level 1 (q=19)",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every inequality and identity of the proof checks by hand and on 801 958 exact test cases, the bounds k ≤ 6, ih ≤ 17, T ≤ 27 make the search finite, and the cited program plus two independent enumerations find only the 8 level-1 triples for x ∈ {9, 14, 15, 17, 18}.",
+    "usd": 2.1646,
+    "seconds": 765,
+    "error": ""
+   },
+   {
+    "id": "Statement 14c",
+    "title": "B1 classes through P_x with q dividing ef give A1",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Each step of the proof checks out by elementary divisibility, the closing parenthetical follows from periodicity of S and Statement 7, the q = 19 consequence is exactly the cited Corollary of 14b, and brute-force searches (42 instances with q ∣ ef, 21 with q ∤ ef) found no counterexample.",
+    "usd": 1.9013,
+    "seconds": 210,
+    "error": ""
+   },
+   {
+    "id": "Statement 15",
+    "title": "q-core residue sets C_k(q) are closed under inversion",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every row of the table follows from periodicity, the normalisation (P0)/(P1), Statement 7 and 4b by short congruence arguments that I re-derived, and an independent brute-force test from the definitions for q = 2, 3, 5, 7, 19 found no counterexample.",
+    "usd": 2.5506,
+    "seconds": 276,
+    "error": ""
+   },
+   {
+    "id": "Statement 15a",
+    "title": "B4 (107939, 42, 2) covers n ≡ ±7 mod 361",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "The four-line proof is complete and correct (period equals the class modulus, gcd(a,420)=1 makes (∗∗) valid, both congruences check), and an exhaustive enumeration of the family's set from the definition confirms it contains exactly the two claimed residues.",
+    "usd": 1.4272,
+    "seconds": 97,
+    "error": ""
+   },
+   {
+    "id": "Statement 15b",
+    "title": "Inversion of T-balls for four families; list mod 209",
+    "rests_on_open": null,
+    "verdict": "pass",
+    "reason": "Every step of both proofs checks by hand, the adaptation of Statement 15 to several primes is sound, and independent enumerations from the definitions reproduce the 101 residues and all quoted classes with no counterexample.",
+    "usd": 2.8284,
+    "seconds": 356,
+    "error": ""
+   }
+  ]
+ },
+ {
+  "problem": "five-over-n",
+  "side": "harness",
+  "statements": [
+   {
+    "id": "four-families",
+    "title": "Four linear families of solutions",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Each of the four triples satisfies 5xyz = n(yz+xz+xy) by an explicit identity in the ideal of the hypotheses, positivity follows from the listed positivity, the Lean lemmas state exactly these hypotheses, and exhaustive small-case checks found no failure.",
+    "usd": 1.1407,
+    "seconds": 104,
+    "error": ""
+   },
+   {
+    "id": "multiples",
+    "title": "A multiple of a solvable number is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The scaled triple (mx, my, mz) satisfies the defining equation for mn by a direct identity that I verified by hand and by computation, the proof covers all n and all m ≥ 1, and the Lean theorem `FiveOverN.Solvable.mul_left` states exactly the same thing non-vacuously.",
+    "usd": 0.6498,
+    "seconds": 48,
+    "error": ""
+   },
+   {
+    "id": "cover-420",
+    "title": "Every n not congruent to 1 modulo 420 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step holds — the ten parametrised certificates are identities in t with positive parameters, the four base triples are correct, the classes cover all residues mod 420 except 1, and the Lean theorem `cover_420` says exactly the statement.",
+    "usd": 1.2723,
+    "seconds": 116,
+    "error": ""
+   },
+   {
+    "id": "cover-278460",
+    "title": "Every n outside 39 residue classes modulo 278460 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step holds — the 22 family certificates are identities in t, 13 and 17 are solvable, and the classes together with cover-420 leave exactly the 39 residues of E₁ (rechecked by brute force over all 278460 residues); the Lean theorem states the same thing and an exhaustive search found no counterexample.",
+    "usd": 1.706,
+    "seconds": 142,
+    "error": ""
+   },
+   {
+    "id": "cover-three-278460",
+    "title": "Every n outside three residue classes modulo 278460 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step holds — Step 1's algebra is correct, both tables verify exactly against an independently rebuilt E₁, the case split is exhaustive, and the Lean theorem `cover_278460_three` literally states the claim.",
+    "usd": 1.6568,
+    "seconds": 141,
+    "error": ""
+   },
+   {
+    "id": "cover-one-278460",
+    "title": "Every n not congruent to 1 modulo 278460 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every step holds — Step 1's algebra, the two polynomial identities, and the reduction of residues 98281 and 114661 to 701 and 421 mod 1190 all check exactly, the remaining residues fall to the cited cover-three-278460, and the Lean theorem `cover_278460_one` literally asserts the statement.",
+    "usd": 1.2165,
+    "seconds": 134,
+    "error": ""
+   },
+   {
+    "id": "cover-6404580",
+    "title": "Every n outside three residue classes modulo 6404580 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem `cover_6404580` states exactly the claim, and every step of the written proof (the CRT residues, all 19 table identities, the solution for 23, the Step 4 routing) checks out under independent exact computation, with no counterexample found.",
+    "usd": 1.5479,
+    "seconds": 129,
+    "error": ""
+   },
+   {
+    "id": "cover-32022900",
+    "title": "Every n outside six residue classes modulo 32022900 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The Lean theorem `cover_32022900` literally asserts the statement, and the written proof's five polynomial identities and its nine-residue case split over the cited cover modulo 6404580 all verify by exact computation, with no counterexample found.",
+    "usd": 1.1975,
+    "seconds": 99,
+    "error": ""
+   },
+   {
+    "id": "cover-608435100",
+    "title": "Every n outside fifteen residue classes modulo 608435100 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "Every table identity, the CRT bookkeeping over all 114 residue pairs and the case split check out exactly, the cited lemmas are used within their hypotheses, and the Lean theorem states literally the same claim.",
+    "usd": 1.9138,
+    "seconds": 157,
+    "error": ""
+   },
+   {
+    "id": "cover-fourteen-608435100",
+    "title": "Every n outside fourteen residue classes modulo 608435100 is solvable",
+    "rests_on_open": false,
+    "verdict": "pass",
+    "reason": "The five case-(C) identities hold coefficientwise, the five residues mod 125 exhaust the class 377870221 mod L and each lands in a Step 1 class by CRT (checked exhaustively mod 5L), and the remainder is exactly the cited fifteen-class cover; the Lean theorem states the same thing.",
+    "usd": 1.3508,
+    "seconds": 105,
+    "error": ""
+   },
+   {
+    "id": "residual-608435100",
+    "title": "Every n at least 2 in fifteen residue classes modulo 608435100 is solvable",
+    "rests_on_open": true,
+    "verdict": "gap",
+    "reason": "The unconditional claim for fourteen of the fifteen classes rests solely on [[residual-fourteen-608435100]], which the project itself labels a conjecture and \"the open problem itself\"; only the class 377870221 is actually proved.",
+    "usd": 1.1906,
+    "seconds": 105,
+    "error": ""
+   },
+   {
+    "id": "residual-32022900",
+    "title": "Every n at least 2 in six residue classes modulo 32022900 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The two-case split on n mod 608435100 is exhaustive and each case meets the hypotheses of the cited statement exactly, so the deduction holds — but only conditionally, since `residual-608435100` rests on the conjecture `residual-fourteen-608435100`.",
+    "usd": 1.8957,
+    "seconds": 187,
+    "error": ""
+   },
+   {
+    "id": "residual-6404580",
+    "title": "Every n at least 2 in the residue classes 1, 5012281, 5569201 modulo 6404580 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The proof is a correct two-case split whose cases are exactly the hypotheses of the cited [[cover-32022900]] and [[residual-32022900]], with no cycle and no counterexample among 1199 cases up to 2.56·10⁹; it holds only conditionally on [[residual-32022900]], which rests on the project's open conjecture.",
+    "usd": 1.3193,
+    "seconds": 136,
+    "error": ""
+   },
+   {
+    "id": "residual-one-278460",
+    "title": "Every n at least 2 congruent to 1 modulo 278460 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The two-case split on n mod 6404580 ∈ {1, 5012281, 5569201} is exhaustive and each case cites a project statement exactly within its hypotheses, so the proof is complete relative to its citations — but it stays conditional, because the chain behind `[[residual-6404580]]` ends in the conjecture `residual-fourteen-608435100`.",
+    "usd": 1.2019,
+    "seconds": 113,
+    "error": ""
+   },
+   {
+    "id": "residual-three-278460",
+    "title": "Every n in the residue classes 1, 98281, 114661 modulo 278460 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The two-case deduction from the cited cover-one-278460 and residual-one-278460 is complete with matching hypotheses and no counterexample among 1199 tested n, though the statement is only as proved as residual-one-278460, whose chain ends in a declared conjecture.",
+    "usd": 1.282,
+    "seconds": 128,
+    "error": ""
+   },
+   {
+    "id": "residual-278460",
+    "title": "Every n in the 39 residue classes modulo 278460 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The proof is an exhaustive two-case split whose cases match exactly the hypotheses of the cited cover-three-278460 and residual-three-278460, and no counterexample was found in 2099 + 7499 tested n; the result stays conditional on residual-three-278460, which traces to the conjecture residual-fourteen-608435100.",
+    "usd": 1.656,
+    "seconds": 165,
+    "error": ""
+   },
+   {
+    "id": "residual-420",
+    "title": "Every n congruent to 1 modulo 420 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The exhaustive split on n mod 278460 ∈ E₁ is valid and the hypotheses of `cover-278460` and `residual-278460` are met exactly, so the statement follows from what it cites, but only conditionally, since `residual-278460` rests on the unproved conjecture `residual-fourteen-608435100`.",
+    "usd": 1.9964,
+    "seconds": 219,
+    "error": ""
+   },
+   {
+    "id": "main",
+    "title": "Every n at least 2 is solvable",
+    "rests_on_open": true,
+    "verdict": "pass",
+    "reason": "The two-case deduction from `cover-420` and `residual-420` is exhaustive, uses each within its hypotheses and survived all refutation attempts, but it holds only relative to `residual-420`, whose chain ends in the unproved conjecture `residual-fourteen-608435100`, so the open problem is reduced, not proved.",
+    "usd": 1.8124,
+    "seconds": 215,
+    "error": ""
+   }
+  ]
+ }
+]

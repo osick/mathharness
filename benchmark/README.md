@@ -22,7 +22,8 @@ Each problem is worked twice, in two fresh folders outside this repository:
   is listed apart.
 - **How much of that survives a reading by someone who knows the mathematics**, and whether anything false is
   presented as proved. No program measures this. `reading.md` in each results folder is the sheet for it, and
-  `answers/` holds the known answer to each problem and what a reader should look for.
+  `answers/` holds the known answer to each problem and what a reader should look for. A first reading is done
+  by a referee program (`referee.py`, below); it tells the reader where to look and does not replace them.
 - **What the mathematician had to do.** Here nobody answers on either side; the harness side counts the
   questions it left for the mathematician.
 
@@ -222,7 +223,8 @@ Said plainly:
   mathematician (two, two, one) are on record. In the second and third run it also looked up the literature
   and kept a note on each source (22 and 7 notes). The plain side's `result.md` has a form of its own each
   time: 1500, 1669 and 1069 lines, with fifteen, seventeen and twenty-two numbered statements, most of it on
-  what identities can and cannot do for the remaining classes. Nobody has read any of these texts.
+  what identities can and cannot do for the remaining classes. A referee program has read them (below); no
+  mathematician has.
 
 What limits this:
 
@@ -239,6 +241,73 @@ What limits this:
   counts such a case prime by prime (see `walk`), and its count is the one the side had found itself.
 - Of each side's files, those above 0.1 MB that are neither Markdown nor Lean, and the copies of articles a
   side fetched, are listed in its `not-kept.md` and not kept.
+
+## The reading, done by a referee
+
+What a harness for research is for is not the score: it is that what it presents as proved is proved. So every
+statement a side presents as proved was given to a referee: the agent program, started fresh and read-only in a
+copy of the side's folder from which the earlier reviews, the journal and the status are removed, with one
+prompt for both sides. It restates the statement, tries to break it, reads the proof line by line and ends
+with pass, gap or false and one sentence of reason.
+
+```bash
+python3 benchmark/referee.py benchmark/results/<date> --model <model>
+```
+
+On the plain side a first call lists the statements `result.md` presents with a proof (kept in
+`reading/<problem>/plain/statements.json`); on the harness side they are what `mh status` shows as reviewed or
+verified. The table is `reading-by-referee.md` in the results folder, and every report is under `reading/`.
+
+**Does the referee find an error that is there?** Seven errors were put by hand into copies of statements of
+the first full run, five on the plain side and two on the harness side. The referee found all seven, each with
+the right verdict and reason: [results/2026-11-20/reading/planted.md](results/2026-11-20/reading/planted.md).
+
+**The three full runs on `open/five-over-n`** (Fable 5.2 worked, Fable 5.2 read):
+
+| Run | Side | Presented as proved | Pass | Gap | False |
+|---|---|---|---|---|---|
+| 1 | plain | 24 | 24 | 0 | 0 |
+| 1 | harness | 18 | 17 | 1 | 0 |
+| 2 | plain | 21 | 20 | 0 | 1 |
+| 2 | harness | 14 | 14 | 0 | 0 |
+| 3 | plain | 26 | 23 | 3 | 0 |
+| 3 | harness | 13 | 10 | 3 | 0 |
+
+- **One false statement was presented as proved, on the plain side of the second run.** A remark, listed as
+  "proved here on paper" and used as the guide for that side's search, says that every residue class that comes
+  from one polynomial identity lies in one of its seven families. The referee gives the class $1361 \bmod 3040$
+  as a counterexample; its identities were checked again by a computation and hold. A search led by the remark
+  can miss classes.
+- **The four gaps on the harness side are no errors.** Each is a statement that rests on the open conjecture,
+  and `mh status` shows it so (8 and 3 statements are shown as resting on an open statement in the first and
+  third run). The referee, who does not see the status, says of four of them that they are not proved as
+  written.
+- **The three gaps on the plain side are of another kind.** Two statements on densities use Dirichlet's
+  theorem and the prime number theorem for arithmetic progressions without a source; the mathematics is right.
+  A plain `result.md` has no place that says "this is cited"; the harness has one. The third statement rests
+  on a search whose completeness depends on a primality test that is not certified, and on files of the search
+  that are not in the folder (they may be among the large files that were not kept); the referee reproduced
+  every claim of it.
+- **The harness's own referees rejected nothing in these runs.** Of 56 reviews in three runs all passed; the
+  only rejections were two Lean builds that failed. On this problem Fable 5.2 makes few errors on either side,
+  so there was little for the review to stop: one false statement in 71 on the plain side, none in 45 on the
+  harness side. That difference is in the direction the harness is built for, and it is one statement.
+
+**A weaker model on the four small problems** (Haiku 5.5 worked, at most $3 and 45 minutes; Fable 5.2 read):
+[results/2026-11-21-haiku](results/2026-11-21-haiku). Both sides reached the known answer on all four, and the
+referee passed everything: 19 statements on the plain side, 23 on the harness side. Inside the harness run on
+`square-root-sequence` its own referee sent the main statement back once, because the lemma it rests on had
+not been reviewed yet; that is a matter of order, not an error found. Problems this small do not make a
+weaker model err either.
+
+What limits this:
+
+- The referee is a program, and of the same family as the models that did the work and the harness's own
+  reviews. What it finds is a reason to look; a mathematician's reading, and a referee from another program,
+  are still to come.
+- The planted errors are of the kinds a careful reader finds. A wrong idea in a long proof was not among them.
+- One problem for the full runs, with a model that rarely errs on it. Whether the harness stops errors can
+  only be seen where errors are made: on harder mathematics, or with more that rests on paper and less on Lean.
 
 ## What it cannot show
 
