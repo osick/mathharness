@@ -66,7 +66,10 @@ at (Lean, a computation), and the *statements* of what it uses. So:
 - change only a lemma's *proof*, and what uses it is untouched - it relied on the statement.
 
 A statement is **solid** when it is reviewed, verified, cited or a definition, *and everything it uses is
-solid*. The goal is reached when a goal statement is solid.
+solid*. A statement that names a Lean proof or a computation is solid only when that check has passed for the
+present text and the present sources; a review alone does not carry it. The goal is reached when a goal
+statement is solid. Whether the goal statement answers the question in `PROBLEM.md` no program can say: an
+agent may have set a narrower goal, and `mh run` names the statement it stopped at so that you can look.
 
 ## Sources
 

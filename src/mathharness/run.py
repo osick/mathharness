@@ -104,7 +104,8 @@ def run(project: Project, hours: float, usd: float, cycles: int, host: str, mode
         while True:
             ledger = Ledger(project)
             if ledger.goal_reached():
-                reason = "the goal is solid"
+                g = next(g for g in project.goals if g in ledger.bp and ledger.states[g].solid)
+                reason = f"the goal is solid ({ledger.bp[g].title} [{g}]); whether this statement answers your question is yours to say"
                 break
             left_s, left_usd = deadline - time.time(), usd - spent_usd
             if left_s < 120:

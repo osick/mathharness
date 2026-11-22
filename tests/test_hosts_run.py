@@ -308,14 +308,14 @@ def test_run_goes_on_once_the_blocking_question_is_answered(work, monkeypatch):
 def test_run_stops_at_once_when_the_goal_is_already_solid(work):
     write_node(work, "main", "definition", body="Done.")
     code, out = go(work)
-    assert code == 0 and "Stopped: the goal is solid. 0 cycle(s), $0.00" in out
+    assert code == 0 and "Stopped: the goal is solid (" in out and "is yours to say. 0 cycle(s), $0.00" in out
     assert calls(work) == [] and rows(work) == []
 
 
 def test_run_stops_when_the_agent_solves_the_goal(work, monkeypatch):
     monkeypatch.setenv("FAKE_MODE", "solve")
     _, out = go(work)
-    assert "Stopped: the goal is solid. 1 cycle(s)" in out and len(calls(work)) == 1
+    assert "Stopped: the goal is solid (" in out and "is yours to say. 1 cycle(s)" in out and len(calls(work)) == 1
 
 
 def test_run_stops_when_the_time_is_spent(work):
