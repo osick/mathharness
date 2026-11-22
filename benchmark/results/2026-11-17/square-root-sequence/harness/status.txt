@@ -1,7 +1,0 @@
-The squares in a sequence
-goal   The squares in the sequence are the powers of 4 [main]  reviewed
-route  1 of 1 statements solid  ████████████████████████   unattended runs: 1, $0.46, 0.0 h
-       The goal is solid: it and everything it rests on is checked.
-
-the route to the goal
-  ● main                     The squares in the sequence are the powers of… reviewed

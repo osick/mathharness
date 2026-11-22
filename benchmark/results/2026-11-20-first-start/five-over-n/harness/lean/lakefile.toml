@@ -1,6 +1,0 @@
-name = "FiveOverN"
-version = "0.1.0"
-defaultTargets = ["FiveOverN"]
-
-[[lean_lib]]
-name = "FiveOverN"

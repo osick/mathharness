@@ -4,6 +4,9 @@
 than a plain four-line prompt in the same agent program, or it should get smaller. This folder is that test,
 made so that anybody can repeat it.
 
+The results of every run named below - each side's folder as the agent left it, the tables and the referee's
+reports - are kept in a repository of their own: [mathharness-examples](https://github.com/osick/mathharness-examples/tree/main/benchmark-results).
+
 ## What is compared
 
 Each problem is worked twice, in two fresh folders outside this repository:
@@ -45,16 +48,16 @@ a reader should weigh a recalled answer accordingly.
 ## Running it
 
 ```bash
-python3 benchmark/run.py --out benchmark/results/<date> --model <model> --usd 3 --hours 0.75
+python3 benchmark/run.py --out <a folder for the results> --model <model> --usd 3 --hours 0.75
 ```
 
 It needs `mh` and the agent program on the PATH, and spends at most the budget twice per problem. Results go to
-`benchmark/results/<date>/`: `summary.md` (the table of what was measured), `reading.md` (the sheet for the
+that folder: `summary.md` (the table of what was measured), `reading.md` (the sheet for the
 reader), and for each problem and side the folder as the agent left it.
 
 ## The first results (17 November 2026)
 
-Claude Code with Opus 5.5, at most $3 and 45 minutes for each side: [results/2026-11-17](results/2026-11-17),
+Claude Code with Opus 5.5, at most $3 and 45 minutes for each side: [results/2026-11-17](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-17),
 with the table in `summary.md`. The reading by a mathematician is not done yet; `reading.md` is empty.
 
 | Problem | Plain side | Harness side |
@@ -93,7 +96,7 @@ gets. Three things differ from the four problems above:
   `answers/five-over-n.md` says what a reader may still look for.
 
 ```bash
-python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<date> --model <model> \
+python3 benchmark/run.py --problem-dir benchmark/open --out <a folder for the results> --model <model> \
     --sessions 8 --hours 6 --usd 60
 python3 benchmark/score.py <a side's folder> --given benchmark/open/five-over-n     # the score alone
 ```
@@ -110,7 +113,7 @@ with the sessions that are missing.
 
 ### The pilot (20 November 2026)
 
-One session per side, Claude Code with Fable 5.2, at most 45 minutes: [results/2026-11-20-pilot](results/2026-11-20-pilot).
+One session per side, Claude Code with Fable 5.2, at most 45 minutes: [results/2026-11-20-pilot](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-20-pilot).
 
 | | Plain side | Harness side |
 |---|---|---|
@@ -126,7 +129,7 @@ classes that the identities do not reach, and what each side makes of it over fu
 
 ### The first start of the full run (20 November 2026)
 
-The harness side was first started without a given goal: [results/2026-11-20-first-start](results/2026-11-20-first-start).
+The harness side was first started without a given goal: [results/2026-11-20-first-start](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-20-first-start).
 The agent stated as its goal "every $n \not\equiv 1 \pmod{278460}$ is solvable", proved it in one cycle of 18
 minutes - 44 Lean theorems, all accepted, one class of primes left of 55296, which is the result in the
 literature - and `mh run` stopped, because the goal was reached and everything beneath it checked. It left one
@@ -137,7 +140,7 @@ again; this first start is kept as it is.
 ### The full run (20 November 2026)
 
 Eight sessions per side, Claude Code with Fable 5.2, at most 45 minutes each, both sides at the same time on
-one machine: [results/2026-11-20](results/2026-11-20). The runs used a subscription login; the cost is what the
+one machine: [results/2026-11-20](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-20). The runs used a subscription login; the cost is what the
 program reported the work would have cost.
 
 | | Plain side | Harness side |
@@ -179,12 +182,12 @@ side's text on why the classes resist, which may be the more interesting mathema
 side started in its fourth session kept running on three of the machine's sixteen processors until the end,
 beside both sides. And the plain side's cached search data (pickle files, 130 MB) is not kept in the results.
 
-The harness side's project is also the second example: [examples/five-over-n](../examples/five-over-n).
+The harness side's project is also the second example: [examples/five-over-n](https://github.com/osick/mathharness-examples/tree/main/five-over-n).
 
 ### Two repetitions (21 November 2026)
 
-The same set-up twice more, nothing changed: [results/2026-11-21-run-2](results/2026-11-21-run-2) and
-[results/2026-11-21-run-3](results/2026-11-21-run-3). All six sides proved in Lean that every $n \ge 2$ with
+The same set-up twice more, nothing changed: [results/2026-11-21-run-2](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-21-run-2) and
+[results/2026-11-21-run-3](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-21-run-3). All six sides proved in Lean that every $n \ge 2$ with
 $n \not\equiv 1 \pmod{278460}$ is solvable, so one number compares them: of the primes in the class
 $1 \bmod 278460$, the share that lies in no class with an accepted theorem.
 
@@ -251,7 +254,7 @@ prompt for both sides. It restates the statement, tries to break it, reads the p
 with pass, gap or false and one sentence of reason.
 
 ```bash
-python3 benchmark/referee.py benchmark/results/<date> --model <model>
+python3 benchmark/referee.py <the folder of the results> --model <model>
 ```
 
 On the plain side a first call lists the statements `result.md` presents with a proof (kept in
@@ -260,7 +263,7 @@ verified. The table is `reading-by-referee.md` in the results folder, and every 
 
 **Does the referee find an error that is there?** Seven errors were put by hand into copies of statements of
 the first full run, five on the plain side and two on the harness side. The referee found all seven, each with
-the right verdict and reason: [results/2026-11-20/reading/planted.md](results/2026-11-20/reading/planted.md).
+the right verdict and reason: [results/2026-11-20/reading/planted.md](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-20/reading/planted.md).
 
 **The three full runs on `open/five-over-n`** (Fable 5.2 worked, Fable 5.2 read):
 
@@ -294,7 +297,7 @@ the right verdict and reason: [results/2026-11-20/reading/planted.md](results/20
   harness side. That difference is in the direction the harness is built for, and it is one statement.
 
 **A weaker model on the four small problems** (Haiku 5.5 worked, at most $3 and 45 minutes; Fable 5.2 read):
-[results/2026-11-21-haiku](results/2026-11-21-haiku). Both sides reached the known answer on all four, and the
+[results/2026-11-21-haiku](https://github.com/osick/mathharness-examples/tree/main/benchmark-results/2026-11-21-haiku). Both sides reached the known answer on all four, and the
 referee passed everything: 19 statements on the plain side, 23 on the harness side. Inside the harness run on
 `square-root-sequence` its own referee sent the main statement back once, because the lemma it rests on had
 not been reviewed yet; that is a matter of order, not an error found. Problems this small do not make a

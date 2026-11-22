@@ -1,9 +1,0 @@
-.mh/
-__pycache__/
-*.pyc
-lean/.lake/
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.fls
-paper/*.fdb_latexmk

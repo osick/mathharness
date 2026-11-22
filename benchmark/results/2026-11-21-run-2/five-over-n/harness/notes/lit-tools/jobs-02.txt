@@ -1,8 +1,0 @@
-vaughan-1970/unpaywall.json https://api.unpaywall.org/v2/10.1112/S0025579300002886?email=unpaywall_client@example.org
-vaughan-1970/zbmath-api.json https://api.zbmath.org/v1/document/_search?search_string=au%3AVaughan%20%26%20ti%3A%22Straus%20and%20Schinzel%22&results_per_page=5
-schinzel-2000/zbmath-api.json https://api.zbmath.org/v1/document/_search?search_string=an%3A0974.11015&results_per_page=5
-webb-1974/zbmath-api.json https://api.zbmath.org/v1/document/_search?search_string=an%3A0272.10012&results_per_page=5
-webb-1974/eudml.html https://eudml.org/doc/141131
-palama-1958/zbmath-api.json https://api.zbmath.org/v1/document/_search?search_string=au%3APalam%C3%A0%20%26%20ti%3ASierpi%C5%84ski&results_per_page=10
-stewart-1964/zbmath-api.json https://api.zbmath.org/v1/document/_search?search_string=au%3A%22Stewart%2C%20B.%20M.%22%20%26%20ti%3A%22Theory%20of%20numbers%22&results_per_page=10
-erdos-graham-1980/erdos-graham-1980-old-and-new-problems.pdf https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf

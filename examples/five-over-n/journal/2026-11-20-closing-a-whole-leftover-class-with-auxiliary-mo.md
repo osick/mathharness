@@ -1,5 +1,0 @@
----
-kind: note
-title: "Closing a whole leftover class with auxiliary moduli, without a larger lcm: the class 377870221 mod 608435100 (n mod 23, 25, 19 = 1, 21, 7) is solvable for all n >= 2 - its five sub-classes mod 5*608435100 lie in the C2 classes 171 mod 250, 346 mod 375, 1321 mod 1500, 1496 mod 1625, 2021 mod 4750. Proved, Lean-verified (mod_608435100_377870221, cover_608435100_fourteen in lean/FiveOverN/Closed.lean; the five classes are auxiliary lemmas aux_M_r, deliberately not results, so the lcm of the result moduli stays 608435100), reviewed. Fourteen classes left; share of primes proved 1 - 14/109486080. Lean: omega times out when 608435100 is mixed with a modulus not coprime to it (125); fix: reduce n mod L to n mod a small divisor in a lemma of its own (red_*), then combine small moduli. The rows 46, 71, 96, 121 mod 125 hold for every class with n = 21 mod 25 and n = 1 mod 156; for the five other leftover classes with n = 21 mod 25 only n = 21 mod 125 is left mod 5L."
-at: "2026-11-20T18:33:49Z"
----

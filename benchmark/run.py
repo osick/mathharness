@@ -6,7 +6,7 @@ problem and `mh run` works on it. Both get the same agent program, the same mode
 list of allowed commands. What comes out - the write-ups, the cost, what each side presents as proved - is
 copied to the results folder, with a sheet for the person who reads the proofs.
 
-    python3 benchmark/run.py --out benchmark/results/2026-11-17 --model claude-opus-5-5 --usd 3 --hours 0.75
+    python3 benchmark/run.py --out ../results/2026-11-17 --model claude-opus-5-5 --usd 3 --hours 0.75
 
 A problem that takes more than one sitting is worked in several sessions on both sides (`--sessions`): each
 session of the plain side starts fresh in the same folder, as each cycle of `mh run` does. A problem may come
@@ -14,7 +14,7 @@ with files (a folder of its name next to it), which both sides get; if they hold
 theorems each side leaves are scored by `score.py`. An open problem also comes with its goal as a statement
 (`<name>.goal.md`), which the harness side gets as the goal of its blueprint.
 
-    python3 benchmark/run.py --problem-dir benchmark/open --out benchmark/results/<date> --model <model> \
+    python3 benchmark/run.py --problem-dir benchmark/open --out ../results/<date> --model <model> \
         --sessions 8 --hours 6 --usd 60
 
 Standard library only. Needs `mh` and the agent program on the PATH.

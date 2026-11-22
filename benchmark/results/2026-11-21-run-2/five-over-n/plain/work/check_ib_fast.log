@@ -1,4 +1,0 @@
-level 125, cofactors <= 3000: direct 26 classes, ib_fast 26 classes, equal: True
-only direct: []  only fast: []
-level 625, cofactors <= 1200: direct 58 classes, ib_fast 58 classes, equal: True
-only direct: []  only fast: []

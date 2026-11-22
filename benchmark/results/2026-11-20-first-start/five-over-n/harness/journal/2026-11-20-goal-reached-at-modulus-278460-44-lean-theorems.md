@@ -1,5 +1,0 @@
----
-kind: note
-title: "Goal reached at modulus 278460: 44 Lean theorems mod_M_r (lean/FiveOverN/Classes.lean, Results.lean) cover every residue except 1; shares 278459/278460 of all residues and 55295/55296 of the residues coprime to 278460. All identities are instances of two lemmas (type I: c + n(a+b) = 5abcd gives 1/(abdn)+1/(acd)+1/(bcd); type II: nc + a + b = 5abcd gives 1/(abd)+1/(acdn)+1/(bcdn)) with a,b,c,d polynomials in k; they come from seven one-parameter families listed in code/families.py. Next: enlarge the modulus. With the prime 11 (python3 code/families.py 3063060) four of the ten classes n = 1 mod 278460, n != 0 mod 11 are solved and six remain (1, 1113841, 1392301, 1670761, 1949221, 2227681 mod 3063060). To extend: python3 code/gen_lean.py L regenerates Classes.lean and classes.json for a larger L, python3 code/write_classes_md.py rewrites blueprint/classes.md (this voids its review; better add the new classes as a new statement and a new goal), and code/check_cover.py has the expected modulus 278460 written in."
-at: "2026-11-20T16:00:06Z"
----

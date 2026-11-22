@@ -1,7 +1,0 @@
-A greatest common divisor
-goal   A common divisor of n^17+9 and (n+1)^17+9 [main]  verified (re-run)
-route  1 of 1 statements solid  ████████████████████████   unattended runs: 1, $0.42, 0.0 h
-       The goal is solid: it and everything it rests on is checked.
-
-the route to the goal
-  ✔ main                     A common divisor of n^17+9 and (n+1)^17+9      verified (re-run)

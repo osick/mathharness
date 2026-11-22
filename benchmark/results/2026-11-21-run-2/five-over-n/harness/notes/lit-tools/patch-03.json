@@ -1,7 +1,0 @@
-[
- {
-  "file": "<work>/five-over-n/harness/refs/schinzel-2000-polynomial-denominators.md",
-  "old": "- It is the citable form of the bullet in `blueprint/residual-class.md` \"The integer 1 is not solvable ... a\n  finite list of such identities always leaves a class containing 1\": that statement holds for ALL polynomial\n  identities, not only for the seven families.",
-  "new": "- It is the published form of the project's theorem \"No polynomial identity covers a residue class that\n  contains 1\" (`blueprint/identity-obstruction.md`, part (b)) and of the bullet in\n  `blueprint/residual-class.md` \"a finite list of such identities always leaves a class containing 1\":\n  Theorem 2 with m = 5 and b = 1. The two differ in the class of polynomials (Schinzel: integer coefficients,\n  positive leading coefficients; the project: rational coefficients, positive integer values at all large\n  integers - the next item passes between them) and in the proof (Schinzel: the values and limits at x = 0\n  and at infinity, by cases; the project: the largest real root of xyz). Schinzel's theorem is for every\n  numerator m and every residue b with m > 3b > 0; the project's part (a) (an identity has no exceptions\n  among the positive members of its class) is not stated in Schinzel's paper."
- }
-]
