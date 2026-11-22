@@ -18,7 +18,7 @@ from typing import Any
 
 from . import evidence
 from .blueprint import Blueprint, Node
-from .project import Project
+from .project import STANDARD_AXIOMS, Project
 
 
 def _hash_files(root: Path, files: list[Path]) -> str:
@@ -63,10 +63,17 @@ def command_inputs(project: Project, command: str) -> list[Path]:
     return out
 
 
+def allowed_axioms(project: Project) -> list[str]:
+    return sorted({str(a) for a in project.config["lean"]["allowed_axioms"]})
+
+
 def machine_basis(project: Project, node: Node, cache: dict | None = None) -> str:
     parts: list[str] = []
     if node.lean:
         parts.append("lean:" + lean_tree(project, cache))
+        allowed = allowed_axioms(project)
+        if set(allowed) != set(STANDARD_AXIOMS):  # another list is another check; the standard one adds nothing
+            parts.append("axioms:" + ",".join(allowed))
     if node.check:
         parts.append("run:" + _hash_files(project.root, command_inputs(project, node.check)))
     return "|".join(parts)
@@ -160,11 +167,14 @@ _ATTRIBUTES = re.compile(r"(?m)^(@\[[^\]]*\]\s*)+")
 
 def lean_check(project: Project, bp: Blueprint, node: Node) -> Path:
     seal = bp.seal(node.id)
-    allowed = [str(a) for a in project.config["lean"]["allowed_axioms"]]
+    allowed = allowed_axioms(project)
+    standard = set(allowed) == set(STANDARD_AXIOMS)
+    only = "only the standard axioms" if standard else \
+        "only the axioms this project allows, which are not the standard list: " + (", ".join(f"`{a}`" for a in allowed) or "none")
 
     def record(problem: str, log: str, axioms: dict[str, list[str]] | None = None, signature: str = "") -> Path:
         body = ["Declarations: " + ", ".join(f"`{d}`" for d in node.lean), ""]
-        body.append("**Passed**: builds, no `sorry`, only the standard axioms." if not problem else f"**Failed**: {problem}")
+        body.append(f"**Passed**: builds, no `sorry`, {only}." if not problem else f"**Failed**: {problem}")
         if axioms:
             body += ["", "## Axioms"] + [f"- `{d}`: {', '.join(a) or 'none'}" for d, a in axioms.items()]
         if signature:
@@ -256,7 +266,7 @@ def lean_check(project: Project, bp: Blueprint, node: Node) -> Path:
             return record(f"`{decl}` contains `sorry`", "", axioms, signature)
         extra = [a for a in used if a not in allowed]
         if extra:
-            return record(f"`{decl}` uses axioms beyond the standard ones: {', '.join(extra)}", "", axioms, signature)
+            return record(f"`{decl}` uses axioms beyond the {'standard' if standard else 'allowed'} ones: {', '.join(extra)}", "", axioms, signature)
     return record("", "", axioms, signature)
 
 

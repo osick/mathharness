@@ -253,7 +253,28 @@ def test_lean_extra_axiom_fails_and_names_it(lean, monkeypatch):
 def test_lean_extra_axiom_is_fine_when_the_config_allows_it(lean, monkeypatch):
     project = edit_toml(lean, '"Quot.sound"]', '"Quot.sound", "MyAxiom.magic"]')
     monkeypatch.setenv("FAKE_LAKE_AXIOMS", json.dumps({"Lattice.thm": ["MyAxiom.magic"]}))
-    assert lean_run(project).verdict == "pass"
+    rec = lean_run(project)
+    assert rec.verdict == "pass" and "only the standard axioms" not in rec.body
+    assert "not the standard list: `Classical.choice`, `MyAxiom.magic`, `Quot.sound`, `propext`" in rec.body
+
+
+def test_lean_check_under_another_axiom_list_does_not_count_for_this_one(lean, monkeypatch):
+    lean_run(lean)
+    record_review(lean, "t")
+    assert ledger(lean).states["t"].status == "verified"
+    wider = edit_toml(lean, '"Quot.sound"]', '"Quot.sound", "MyAxiom.magic"]')
+    s = ledger(wider).states["t"]
+    assert s.status == "reviewed" and any("changed since it was last checked" in n for n in s.notes)
+    monkeypatch.setenv("FAKE_LAKE_AXIOMS", json.dumps({"Lattice.thm": ["MyAxiom.magic"]}))
+    lean_run(wider)
+    back = edit_toml(wider, ', "MyAxiom.magic"]', ']')     # tightened again: the permissive pass is void
+    assert ledger(back).states["t"].status == "reviewed"
+
+
+def test_the_standard_axiom_list_in_any_order_leaves_the_basis_as_it_was(lean):
+    before = machine_basis(lean, blueprint(lean)["t"])
+    other = edit_toml(lean, '["propext", "Classical.choice", "Quot.sound"]', '["Quot.sound", "propext", "Classical.choice"]')
+    assert machine_basis(other, blueprint(other)["t"]) == before and "axioms:" not in before
 
 
 def test_lean_axiom_list_wrapped_over_several_lines_is_parsed(lean, monkeypatch):
