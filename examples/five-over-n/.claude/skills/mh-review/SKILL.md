@@ -17,7 +17,7 @@ value is in what you find.
    tool, not with a shell command; a report that is in the project already is not yours), then record it with
    the one command the packet gives, run by itself:
 
-       mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names>
+       mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names> --read <the code the packet names>
 
    Record nothing else and change nothing else - not the statement, not its proof. `mh` rejects a report that
    does not show its work.

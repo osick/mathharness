@@ -17,7 +17,7 @@ is a gap. Write your report with your file tool to the new file the packet names
 here-document, and never reuse a report that is in the project already), record it with the one command the
 packet gives, run by itself from the project folder,
 
-    mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names>
+    mh review <id> --verdict pass|gap|false --by referee --report <the file the packet names> --read <the code the packet names>
 
 and change nothing else. If a command is refused, do not try to get round it: say so in your final answer. Your final answer: the verdict in one line; for a gap, the exact step and what would
 repair it; for false, the counterexample.

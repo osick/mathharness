@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Changed: a review is of the text the referee read.** The packet now names its text by a code, and the
+  command it gives ends with `--read <code>`. If the statement, its proof or what it uses has changed when the
+  report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
+  edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
+  says so in the record. (`mh review --via` always recorded for the text it had handed out.)
 - **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
   - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
     thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of

@@ -54,7 +54,9 @@ def review_c(mh, project):
     def call(report: str, verdict: str = "pass", by: str = "referee"):
         path = project.root / "notes" / "report.md"
         path.write_text(report, encoding="utf-8")
-        return mh("review", "c", "--verdict", verdict, "--by", by, "--report", str(path))
+        from mathharness.blueprint import Blueprint
+
+        return mh("review", "c", "--verdict", verdict, "--by", by, "--report", str(path), "--read", Blueprint(project).seal("c"))
 
     return call
 

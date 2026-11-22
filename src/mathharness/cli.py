@@ -220,6 +220,9 @@ def cmd_review(args: argparse.Namespace) -> int:
                        "or let another program review it:  mh review <id> --via claude|codex")
         verdict, report, model = args.verdict, _read_text(args.report), args.model or ""
         by = args.by or "reviewer"
+        if args.read and args.read != ledger.bp.seal(node.id):
+            raise Fail(f"`{node.id}`, its proof or what it uses has changed since the packet you read. A review is of "
+                       f"the present text: take the packet again (`mh packet {node.id}`), read it, and record that.")
         earlier = review.on_record(project, node.id, report)
         if earlier is not None:
             raise Fail(f"This report is on record already ({project.rel(earlier)}). A review is a new reading of the "
@@ -237,6 +240,9 @@ def cmd_review(args: argparse.Namespace) -> int:
                        "\nA review shows its work. `mh packet " + node.id + "` says what is asked.")
         if problems:
             report += "\n\n> mathharness: this report was taken although " + "; ".join(problems) + "."
+        if not args.via and not args.read:
+            report += ("\n\n> mathharness: this report does not say which packet was read (no `--read`); it is recorded "
+                       "for the text as it was when the report was filed.")
     if looked_up:
         report = report.rstrip() + "\n\n> mathharness: " + looked_up
     path = review.record(project, ledger, node, verdict, by, report, model=model)
@@ -688,6 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--verdict", choices=evidence.REVIEW_VERDICTS)
     s.add_argument("--by", help="who reviewed (a name or a role)")
     s.add_argument("--report", help="the report as a Markdown file, or - for standard input")
+    s.add_argument("--read", metavar="CODE", help="the code of the packet that was read (the packet names it): "
+                   "the review is taken only if the text is still that one")
     s.add_argument("--model", help="the reviewer's model, for the record")
     s.add_argument("--via", metavar="HOST", help="start this agent program headless as the reviewer (claude, codex, openmath, ...)")
 
