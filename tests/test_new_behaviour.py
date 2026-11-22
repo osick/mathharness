@@ -54,6 +54,7 @@ def test_only_the_lean_check_recorded_is_not_enough(both):
     record_review(both, "t")
     s = st(both, "t")
     assert s.status == "reviewed" and any("computation is not machine-checked yet" in n for n in s.notes)
+    assert not s.solid          # it names a computation: until that has run, nothing may rest on it
 
 
 def test_only_the_computation_recorded_is_not_enough(both):
@@ -85,6 +86,16 @@ def test_one_stale_machine_check_keeps_it_from_being_verified(both):
     (both.root / "code" / "b.py").write_text("print('changed')\n")
     s = st(both, "t")
     assert s.status != "verified" and any("sources of its computation changed" in n for n in s.notes)
+    assert not s.solid
+
+
+def test_a_reviewed_statement_whose_named_check_is_missing_holds_up_what_rests_on_it(both):
+    from conftest import write_node
+
+    record_review(both, "t")
+    write_node(both, "top", "theorem", body="T.\n\n## Proof\nBy [[t]].")
+    record_review(both, "top")
+    assert st(both, "top").status == "reviewed" and not st(both, "top").solid and st(both, "top").weak == ["t"]
 
 
 def test_each_kind_is_judged_by_its_own_latest_record(both):

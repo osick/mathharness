@@ -7,6 +7,10 @@
   report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
   edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
   says so in the record. (`mh review --via` always recorded for the text it had handed out.)
+- **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
+  the present text and the present sources. Until now a review alone made it solid, with a note that the check
+  was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
+  stopped at and says that whether it answers the question is the mathematician's to judge.
 - **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
   - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
     thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of
