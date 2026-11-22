@@ -6,6 +6,10 @@
   code 0 when checks could not be run (no `lake`, a missing script) or when it was stopped half-way, so a
   replay in CI could be green without having checked everything. Both now end it with exit code 1 and the line
   "Not complete". What was checked is recorded as before.
+- **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
+  the present text and the present sources. Until now a review alone made it solid, with a note that the check
+  was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
+  stopped at and says that whether it answers the question is the mathematician's to judge.
 - **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
   - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
     thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of
