@@ -6,6 +6,10 @@
   be widened; a check passed under a wider list was still recorded as "only the standard axioms" and kept
   counting after the list was changed. Now a list other than the standard one is named in the record, and a
   check counts only for the list it ran under. Projects with the standard list keep every check.
+- **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
+  the present text and the present sources. Until now a review alone made it solid, with a note that the check
+  was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
+  stopped at and says that whether it answers the question is the mathematician's to judge.
 - **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
   - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
     thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of
