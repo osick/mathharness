@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Changed: a review is of the text the referee read.** The packet now names its text by a code, and the
+  command it gives ends with `--read <code>`. If the statement, its proof or what it uses has changed when the
+  report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
+  edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
+  says so in the record. (`mh review --via` always recorded for the text it had handed out.)
 - **Changed: a Lean check is tied to the list of axioms it was run under.** `allowed_axioms` in `mh.toml` can
   be widened; a check passed under a wider list was still recorded as "only the standard axioms" and kept
   counting after the list was changed. Now a list other than the standard one is named in the record, and a

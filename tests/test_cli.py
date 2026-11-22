@@ -304,6 +304,25 @@ def test_review_records_a_good_report_and_says_what_it_is_now(mh, goal_project, 
     assert len(recs) == 1 and recs[0].verdict == "pass" and recs[0].by == "agent-a"
 
 
+def test_the_packet_names_its_text_and_a_review_of_a_changed_text_is_not_taken(mh, goal_project, report_file):
+    import re
+
+    code = re.search(r"--read (\w+)", mh("packet", "l1").out).group(1)
+    statement = goal_project.root / "blueprint/l1.md"
+    before = statement.read_text()
+    statement.write_text(before + "\nAnd one more step, which the referee never saw.\n")
+    r = mh("review", "l1", "--verdict", "pass", "--by", "referee", "--report", str(report_file), "--read", code)
+    assert r.code == 2 and "has changed since the packet you read" in r.err and "l1" not in evidence.load(goal_project)
+    statement.write_text(before)
+    r = mh("review", "l1", "--verdict", "pass", "--by", "referee", "--report", str(report_file), "--read", code)
+    assert r.code == 0 and "mathharness" not in evidence.load(goal_project)["l1"][-1].body
+
+
+def test_a_review_that_does_not_name_its_packet_is_taken_and_says_so(mh, goal_project, report_file):
+    assert mh("review", "l1", "--verdict", "pass", "--by", "referee", "--report", str(report_file)).code == 0
+    assert "does not say which packet was read" in evidence.load(goal_project)["l1"][-1].body
+
+
 def test_review_refuses_a_report_that_is_on_record_already(mh, goal_project, report_file):
     # seen in a real run: a referee could not write its report, and an older file of the same name was recorded
     assert mh("review", "l1", "--verdict", "pass", "--by", "referee", "--report", str(report_file)).code == 0

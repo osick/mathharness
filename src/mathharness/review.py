@@ -58,7 +58,10 @@ Then record it (this is the only thing you write; never edit the statement itsel
 file tool - not with `cat >` or a here-document - to a new file, `{report}`; a report that is in the project
 already is not yours. Then run this one command by itself, from the project folder:
 
-    mh review {id} --verdict <pass|gap|false> --by <your name or role> --report {report}
+    mh review {id} --verdict <pass|gap|false> --by <your name or role> --report {report} --read {seal}
+
+`--read {seal}` names the text of this packet. If the statement, its proof or what it uses has changed when you
+record, the review is not taken: you would be approving a text you have not read.
 """
 
 PRINT = """\
@@ -117,7 +120,7 @@ def latest_signature(ledger: Ledger, node_id: str) -> tuple[str, str]:
 def packet(project: Project, ledger: Ledger, node: Node, printed: bool = False) -> str:
     """What a referee reads. `printed`: the referee is another program that prints its report instead of filing it."""
     bp = ledger.bp
-    how = PRINT if printed else RECORD.format(id=node.id, report=f"notes/review/{node.id}-{stamp()}.md")
+    how = PRINT if printed else RECORD.format(id=node.id, report=f"notes/review/{node.id}-{stamp()}.md", seal=bp.seal(node.id))
     extra = ""
     sig_hash, sig_text = latest_signature(ledger, node.id)
     if node.kind == "cited":
