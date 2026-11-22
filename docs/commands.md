@@ -54,7 +54,7 @@ model = ""
 
 [lean]
 dir = "lean"
-allowed_axioms = ["propext", "Classical.choice", "Quot.sound"]
+allowed_axioms = ["propext", "Classical.choice", "Quot.sound"]   # another list is named in each Lean record, and a check counts only for the list it ran under
 
 [review]
 min_attempts = 2           # attempts to break a statement that a report must list

@@ -7,6 +7,10 @@
   report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
   edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
   says so in the record. (`mh review --via` always recorded for the text it had handed out.)
+- **Changed: a Lean check is tied to the list of axioms it was run under.** `allowed_axioms` in `mh.toml` can
+  be widened; a check passed under a wider list was still recorded as "only the standard axioms" and kept
+  counting after the list was changed. Now a list other than the standard one is named in the record, and a
+  check counts only for the list it ran under. Projects with the standard list keep every check.
 - **Changed: `mh verify` succeeds only when every check has run and passed.** Until now it ended with exit
   code 0 when checks could not be run (no `lake`, a missing script) or when it was stopped half-way, so a
   replay in CI could be green without having checked everything. Both now end it with exit code 1 and the line
