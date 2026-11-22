@@ -7,6 +7,10 @@
   report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
   edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
   says so in the record. (`mh review --via` always recorded for the text it had handed out.)
+- **Changed: `mh verify` succeeds only when every check has run and passed.** Until now it ended with exit
+  code 0 when checks could not be run (no `lake`, a missing script) or when it was stopped half-way, so a
+  replay in CI could be green without having checked everything. Both now end it with exit code 1 and the line
+  "Not complete". What was checked is recorded as before.
 - **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
   the present text and the present sources. Until now a review alone made it solid, with a note that the check
   was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
