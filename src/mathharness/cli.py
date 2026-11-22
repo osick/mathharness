@@ -308,6 +308,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         print(f"The Lean project in {project.rel(project.lean_dir)}/ has not been built here: the first build can take long.\n"
               f"If it uses Mathlib, stop now (Ctrl-C) and fetch the prebuilt files first:  cd {project.rel(project.lean_dir)} && lake exe cache get\n")
     passed = failed = skipped = 0
+    stopped = False
     try:
         for i, n in enumerate(nodes, start=1):
             what = " and ".join(w for w, on in (("Lean", n.lean), (f"`{text_clip(n.check, 70)}` (at most {n.meta.get('timeout') or 600} s)", n.check)) if on)
@@ -323,9 +324,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 passed += rec.verdict == "pass"
                 failed += rec.verdict != "pass"
     except KeyboardInterrupt:
+        stopped = True
         print("\nStopped. What was checked so far is recorded.")
     print(f"\n{passed} passed, {failed} failed" + (f", {skipped} could not be run here (nothing recorded for those)" if skipped else "") + "." + more)
-    return 1 if failed else 0
+    if skipped or stopped:
+        why = [f"{skipped} check(s) could not be run"] if skipped else []
+        why += [f"{len(nodes) - i + 1} statement(s) were not finished"] if stopped else []
+        print("Not complete: " + " and ".join(why) + ". This is not a pass.")
+    return 1 if failed or skipped or stopped else 0
 
 
 def cmd_problem(args: argparse.Namespace) -> int:
