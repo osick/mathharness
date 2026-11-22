@@ -1,0 +1,27 @@
+[
+ {
+  "id": "Statement (Section 1)",
+  "title": "Explicit n and d with gcd equal to d",
+  "line": 9
+ },
+ {
+  "id": "Section 2, item 1",
+  "title": "gcd(f(n), f(n+1)) divides the resultant R; R's exact value",
+  "line": 43
+ },
+ {
+  "id": "Section 2, item 2",
+  "title": "R has no prime factor below 10^6",
+  "line": 46
+ },
+ {
+  "id": "Section 2, item 3",
+  "title": "Modulo R, gcd of f(x), f(x+1) is linear",
+  "line": 47
+ },
+ {
+  "id": "Section 2, item 4",
+  "title": "No common divisor above 1 for n ≤ 20000",
+  "line": 48
+ }
+]

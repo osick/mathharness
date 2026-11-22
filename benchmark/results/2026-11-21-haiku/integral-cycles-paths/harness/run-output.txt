@@ -1,0 +1,10 @@
+Running on claude (claude-haiku-5-5): at most 0.75 h and $3. Ctrl-C stops after the current cycle's work is saved.
+
+cycle 1: started 23:25; next: plan 
+cycle 1: 1 min, $0.04; solid 0/0 → 6/6
+    - **Did:** Wrote the blueprint for the question. Goal `main`: P_n is integral iff n ∈ {1, 2}, and C_n is integral iff n ∈ {3, 4, 6}. It rests on six elementary lemmas: the spectra of P_n and C_n via e
+    - **Changed:** Added `blueprint/` (6 statements) and the referee records under `checks/` and `notes/review/`. Two commits on `master`: `0c051a2` (statements) and `0fb129a` (reviews). No dead ends, no 
+    - **Next:** Nothing on the route is left. `mh next` points to the write-up (`mh paper`), which is not a route statement, so I stopped rather than start it. The one choice to confirm is that the answer
+
+Stopped: the goal is solid. 1 cycle(s), $0.04. 6 of 6 statements on the route are solid.
+See where things stand with `mh status`, or read it as a page with `mh view`.

@@ -12,6 +12,12 @@
   - *A cycle that is cut off leaves a record.* The program is interrupted as Ctrl-C would before it is killed,
     so Claude Code still reports the cost; and the cycle is booked with the work committed in it. (Two cycles
     of 45 minutes were booked with no cost and no word.)
+- **A first reading by a referee, for the comparison:** `benchmark/referee.py` gives every statement a side
+  presents as proved to a fresh, read-only referee, with one prompt for both sides. It found seven of seven
+  errors put in by hand. In the three full runs it found one false statement presented as proved (plain side,
+  second run) and none on the harness side; the tables and all reports are in the results folders, and the
+  benchmark's README says what this does and does not show. Also there: the four small problems worked by
+  Haiku 5.5 (`benchmark/results/2026-11-21-haiku`).
 - **Two repetitions of the full run on `open/five-over-n`:** `benchmark/results/2026-11-21-run-2` and `-run-3`,
   and all three runs side by side in the benchmark's README. The runs differ more than the sides do. For them,
   `score.py` counts the classes exactly beyond $10^{10}$ too, prime by prime, and samples only where that takes

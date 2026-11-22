@@ -1,0 +1,132 @@
+[
+ {
+  "id": "Statement 1",
+  "title": "Key lemma: solution from two divisors of nx",
+  "line": 125
+ },
+ {
+  "id": "Statement 2",
+  "title": "Type II solution (abd, acdn, bcdn)",
+  "line": 139
+ },
+ {
+  "id": "Statement 3",
+  "title": "Type I solution (abdn, acd, bcd)",
+  "line": 146
+ },
+ {
+  "id": "Statement 4",
+  "title": "Multiples of solvable n are solvable",
+  "line": 152
+ },
+ {
+  "id": "Statement 5",
+  "title": "Family II3: modulus 5bcd − 1",
+  "line": 160
+ },
+ {
+  "id": "Statement 6",
+  "title": "Family I1",
+  "line": 170
+ },
+ {
+  "id": "Statement 7",
+  "title": "Family I2",
+  "line": 174
+ },
+ {
+  "id": "Statement 8",
+  "title": "Family K: divisors d₁, d₂ of nx",
+  "line": 180
+ },
+ {
+  "id": "Statement 9",
+  "title": "Four sub-families of K: II-abe, II-bde, I-bck, I-cdk",
+  "line": 185
+ },
+ {
+  "id": "Statement 10",
+  "title": "Shape of all solutions for prime n ≠ 5",
+  "line": 212
+ },
+ {
+  "id": "Statement 11",
+  "title": "Exactly seven polynomial families",
+  "line": 239
+ },
+ {
+  "id": "Statement 12",
+  "title": "Classes covered modulo 278460 and modulo L",
+  "line": 305
+ },
+ {
+  "id": "Statement 13",
+  "title": "n = 1 unsolvable; families cannot cover class of 1",
+  "line": 350
+ },
+ {
+  "id": "Lemma A",
+  "title": "Rational function integer on infinite set is polynomial",
+  "line": 368
+ },
+ {
+  "id": "Lemma B",
+  "title": "Gcd of two polynomials' values is polynomial on infinite subset",
+  "line": 376
+ },
+ {
+  "id": "Statement 14",
+  "title": "Polynomial solution extends to n = r; none for r = 1",
+  "line": 391
+ },
+ {
+  "id": "Statement 15",
+  "title": "Divisor ≡ 4 mod 5 of n+1; provable share tends to 1",
+  "line": 482
+ },
+ {
+  "id": "Statement 16",
+  "title": "One equation per type characterises solvable primes",
+  "line": 511
+ },
+ {
+  "id": "Statement 17",
+  "title": "Every n with 2 ≤ n ≤ L is solvable",
+  "line": 541
+ },
+ {
+  "id": "Statement 18",
+  "title": "Lean-only sieve; all n below 1920538621 solvable",
+  "line": 567
+ },
+ {
+  "id": "Statement 19",
+  "title": "Non-solvable n and non-solvable primes have density zero",
+  "line": 626
+ },
+ {
+  "id": "Statement 20",
+  "title": "I-cdk with 4 | k: half period; two new classes",
+  "line": 653
+ },
+ {
+  "id": "Statement 21",
+  "title": "Polynomial solutions reduce to integer families on odd n",
+  "line": 688
+ },
+ {
+  "id": "Lemma 5",
+  "title": "5 | n + w on class forces 5 | M, 5 ∤ w",
+  "line": 754
+ },
+ {
+  "id": "Lemma S",
+  "title": "p-adic valuation bound v_p(V) ≥ ⌈s/2⌉",
+  "line": 758
+ },
+ {
+  "id": "Statement 22",
+  "title": "Unbounded scans of sub-levels: new classes, levels exhausted",
+  "line": 879
+ }
+]
