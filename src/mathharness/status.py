@@ -11,6 +11,8 @@
     definition  a definition
 
 A statement is *solid* when it is reviewed, verified, cited or a definition, and everything it uses is solid.
+A statement that names a Lean proof or a computation is solid only when that check has passed for the present
+text and the present sources: a review alone does not carry it.
 """
 
 from __future__ import annotations
@@ -181,7 +183,10 @@ class Ledger:
                 return done("reviewed", notes=notes, review=review, machine=machine, signed=signed)
             return done("verified", how="Lean" if machine.kind == "lean" else "re-run", notes=notes, review=review,
                         machine=machine, signed=signed)
-        return done("reviewed", notes=notes, review=review, machine=machine, signed=signed)
+        st = done("reviewed", notes=notes, review=review, machine=machine, signed=signed)
+        if missing_machine:  # it names a Lean proof or a computation: a reading does not stand in for running it
+            st.solid = False
+        return st
 
     # ------------------------------------------------------------------------------------------------
     def route(self) -> list[str]:
