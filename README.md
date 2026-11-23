@@ -123,8 +123,28 @@ what it uses - and nothing of how the author got there. Its report must show the
   and Lean search on their own machines. mathharness runs nothing of that kind. It keeps the record of what is
   checked, on your machine, with the agent program you already use - and an agent on such a platform can be
   asked as a referee (`mh review <id> --via openmath`).
-- **A plain prompt in the same agent program** is the comparison that matters; [the design page](docs/design.md)
-  says how it is made, and [benchmark/](benchmark) holds the problems, the protocol and what came out.
+- **A plain prompt in the same agent program** is the comparison that matters. The next section says what came
+  out of it.
+
+## Does it help? What was measured
+
+The same problems were worked with the harness and with a plain four-line prompt, in the same agent program
+with the same model and budget ([benchmark/](benchmark) has the problems, the scripts and every number).
+
+- **By the score, no.** On four small problems both sides reached the known answer, and the harness cost one
+  and a half to nine times as much. On one open problem, run three times for six hours a side and scored by
+  what Lean accepts, the harness was ahead once and behind twice; the runs differed more than the sides.
+- **By errors, hardly.** A fresh referee read all 116 statements the two sides presented as proved in those
+  three runs. It found one false statement among the plain side's 71 and none among the harness side's 45.
+  Today's strongest models make few errors on problems of this size, so there was little to stop.
+- **What you get for the price is the record.** After every harness run the same things were there to read:
+  each statement with its status, a Lean check or a review behind every one shown as proved, the open
+  statement the goal rests on, the dead ends, the questions for you. The plain side left one long file, in a
+  different form each time.
+
+So mathharness is for work where that record matters: research over weeks, by several people or many
+sessions, on mathematics hard enough that errors are made. The comparison has not reached that kind of work
+yet.
 
 ## What an agent may do on your machine
 
@@ -142,24 +162,25 @@ mathharness starts the agent program you chose and does not sandbox it.
 
 ## Status
 
-1.0.0 alpha. What is tested and what is not:
+1.0.0 alpha. Expect the file format to stay and details to move.
 
-- The core - statements, seals, status, checks, the run loop, hooks, the page - is covered by tests, with line
-  coverage above 90%; CI runs them on Linux and macOS.
-- Claude Code worked the [example](examples/erdos-straus) for real, headless and in a session; its Lean proofs
-  and its computation are re-run from a clean clone in CI.
-- Eight unattended cycles on an open problem, Sierpiński's $5/n$, are the
-  [second example](https://github.com/osick/mathharness-examples/tree/main/five-over-n): 100 theorems in Lean, two dead ends and two questions on record, and
-  a goal that is shown as open because it is. CI re-runs its Lean proofs too.
-- The Lean check was run against real toolchains: Lean 4.12, 4.33 and 4.35, with and without Mathlib.
-- Codex (0.163) has reviewed one statement of the example and worked one unattended cycle on a copy of it. It
-  reports no cost, so none is booked for its runs.
-- The Gemini CLI is started with the command line its documentation gives (`[hosts.gemini]` in `mh.toml`
-  changes it). It has not yet been run against the real program here.
-- The Open Math OS referee has reviewed one statement of the example on the real platform; everything else
-  about it is tested against a simulated server.
+The core - statements, seals, status, checks, the run loop, hooks, the page - is covered by tests, with line
+coverage above 90%; CI runs them on Linux and macOS, and re-runs the Lean proofs and the computation of the
+[example](examples/erdos-straus) from a clean clone. The Lean check was run against Lean 4.12, 4.33 and 4.35,
+with and without Mathlib.
 
-Expect the file format to stay and details to move.
+How far each agent program has been tried:
+
+| Program | Tried with the real program |
+|---|---|
+| Claude Code | In sessions and unattended: both examples, and every run of the comparison. |
+| Codex | One review and one unattended cycle on a copy of the example. It reports no cost, so none is booked. |
+| Open Math OS | One review on the real platform; the rest against a simulated server. |
+| Gemini CLI | Not yet. It is started with the command line its documentation gives (`[hosts.gemini]` in `mh.toml` changes it). |
+
+The [longer example](https://github.com/osick/mathharness-examples/tree/main/five-over-n) is what eight
+unattended cycles left on an open problem, Sierpiński's conjecture on $5/n$: 100 theorems in Lean, two dead
+ends and two questions on record, and a goal that is shown as open because it is.
 
 **Read on:** [concepts in one page](docs/concepts.md) · [commands](docs/commands.md) ·
 [a worked example](examples/erdos-straus) · [a longer one](https://github.com/osick/mathharness-examples/tree/main/five-over-n) ·

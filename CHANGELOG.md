@@ -2,26 +2,30 @@
 
 ## Unreleased
 
-- **Moved out of this repository:** the results of the benchmark runs (`benchmark/results`, 1600 files) and the
-  second worked example (`examples/five-over-n`) are now in the repository `mathharness-examples`. The benchmark's
-  README keeps its tables and links there. `examples/erdos-straus` stays, and CI still replays it.
+### What counts as checked
+
+Four changes after an outside review of the record. Each makes the harness say less than it did before.
+
+- **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
+  the present text and the present sources. Until now a review alone made it solid, with a note that the check
+  was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
+  stopped at and says that whether it answers the question is the mathematician's to judge.
+- **Changed: `mh verify` succeeds only when every check has run and passed.** Until now it ended with exit
+  code 0 when checks could not be run (no `lake`, a missing script) or when it was stopped half-way, so a
+  replay in CI could be green without having checked everything. Both now end it with exit code 1 and the line
+  "Not complete". What was checked is recorded as before.
+- **Changed: a Lean check is tied to the list of axioms it was run under.** `allowed_axioms` in `mh.toml` can
+  be widened; a check passed under a wider list was still recorded as "only the standard axioms" and kept
+  counting after the list was changed. Now a list other than the standard one is named in the record, and a
+  check counts only for the list it ran under. Projects with the standard list keep every check.
 - **Changed: a review is of the text the referee read.** The packet now names its text by a code, and the
   command it gives ends with `--read <code>`. If the statement, its proof or what it uses has changed when the
   report is filed, the review is not taken; until now it was recorded for the text as it stood at filing, so an
   edit between reading and filing got a review nobody had made. A report filed without `--read` is taken and
   says so in the record. (`mh review --via` always recorded for the text it had handed out.)
-- **Changed: a Lean check is tied to the list of axioms it was run under.** `allowed_axioms` in `mh.toml` can
-  be widened; a check passed under a wider list was still recorded as "only the standard axioms" and kept
-  counting after the list was changed. Now a list other than the standard one is named in the record, and a
-  check counts only for the list it ran under. Projects with the standard list keep every check.
-- **Changed: `mh verify` succeeds only when every check has run and passed.** Until now it ended with exit
-  code 0 when checks could not be run (no `lake`, a missing script) or when it was stopped half-way, so a
-  replay in CI could be green without having checked everything. Both now end it with exit code 1 and the line
-  "Not complete". What was checked is recorded as before.
-- **Changed: a statement that names a Lean proof or a computation is solid only when that check has passed** for
-  the present text and the present sources. Until now a review alone made it solid, with a note that the check
-  was missing or out of date; a goal could count as reached on it. `mh run` now names the goal statement it
-  stopped at and says that whether it answers the question is the mathematician's to judge.
+
+### Unattended runs
+
 - **Changed in `mh run`,** after three full runs of the comparison on `open/five-over-n`:
   - *The agent decides where nobody answers.* Where the work can go on either way, it assumes the answer it
     thinks most likely, acts on it, and says in the question what it assumed. (One run held four cycles of
@@ -32,29 +36,29 @@
   - *A cycle that is cut off leaves a record.* The program is interrupted as Ctrl-C would before it is killed,
     so Claude Code still reports the cost; and the cycle is booked with the work committed in it. (Two cycles
     of 45 minutes were booked with no cost and no word.)
-- **A first reading by a referee, for the comparison:** `benchmark/referee.py` gives every statement a side
-  presents as proved to a fresh, read-only referee, with one prompt for both sides. It found seven of seven
-  errors put in by hand. In the three full runs it found one false statement presented as proved (plain side,
-  second run) and none on the harness side; the tables and all reports are in the results folders, and the
-  benchmark's README says what this does and does not show. Also there: the four small problems worked by
-  Haiku 5.5 (`benchmark/results/2026-11-21-haiku`).
-- **Changed in the problem text of `open/five-over-n`:** it now says that there is no bound on the moduli. In the
-  second full run both sides held proved results back because they did not know whether the scoring would cope
-  with a large modulus. Earlier runs had the text without this sentence.
-- **Two repetitions of the full run on `open/five-over-n`:** `benchmark/results/2026-11-21-run-2` and `-run-3`,
-  and all three runs side by side in the benchmark's README. The runs differ more than the sides do. For them,
-  `score.py` counts the classes exactly beyond $10^{10}$ too, prime by prime, and samples only where that takes
-  too long; `run.py` lists, and does not keep, the copies of sources a side fetched into `refs/` and its files
-  above 0.1 MB that are neither Markdown nor Lean.
-- **The full run on `open/five-over-n`:** eight sessions per side, in `benchmark/results/2026-11-20` and in the
-  benchmark's README. For it, `score.py` counts the classes exactly up to a modulus of $10^{10}$ (it sampled
-  above $10^8$, and the table then showed a count that was none), and `run.py` leaves out a side's pickle caches
-  and files above 1 MB, which it lists by name.
-- **New in `benchmark/`:** a comparison on a problem that takes more than one sitting. `run.py --sessions N`
-  works both sides in N sessions; a problem can come with files; and `score.py` scores Lean theorems over
-  residue classes by what Lean accepts. The first such problem is `open/five-over-n`.
-- **New example:** `examples/five-over-n`, the project that eight unattended cycles left on Sierpiński's
-  conjecture on $5/n$. CI checks its record and re-runs its Lean proofs.
+
+### The comparison with a plain prompt
+
+- **A problem that takes more than one sitting:** `open/five-over-n`. `run.py --sessions N` works both sides in
+  N sessions, a problem can come with files, and `score.py` scores Lean theorems over residue classes by what
+  Lean accepts; it counts the classes exactly, prime by prime where the modulus is large. The problem text now
+  says that there is no bound on the moduli: in one run both sides held proved results back because they did
+  not know.
+- **Three full runs** on it, eight sessions per side. The runs differ more than the sides do.
+- **A first reading by a referee:** `benchmark/referee.py` gives every statement a side presents as proved to a
+  fresh, read-only referee, with one prompt for both sides. It found seven of seven errors put in by hand. In
+  the three full runs it found one false statement presented as proved (plain side, second run) and none on the
+  harness side.
+- **The four small problems again, worked by Haiku 5.5.** Both sides reached the known answers.
+- **The benchmark's README says first what came out,** then how the comparison is made. By the numbers the
+  harness has not won it; the front page of the repository now says so as well.
+
+### The repository
+
+- **Moved out:** the results of the benchmark runs (1600 files) and the second worked example, `five-over-n`
+  (eight unattended cycles on Sierpiński's conjecture on $5/n$), are in the repository `mathharness-examples`,
+  with a log of the runs one by one. `examples/erdos-straus` stays, and CI still replays it.
+- **Documents:** the README's section on what is tested is shorter, with one line per agent program.
 
 ## 1.0.0a3
 
