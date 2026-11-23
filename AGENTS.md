@@ -17,9 +17,10 @@ This repository is the harness itself, not a research project. Read `README.md` 
 ## Working here
 
 ```bash
-uv venv && uv pip install -e . pytest ruff
+uv venv && uv pip install -e . pytest pytest-cov ruff mypy
 .venv/bin/python -m pytest -q
 .venv/bin/python -m ruff check src tests
+.venv/bin/python -m mypy
 ```
 
 ## What to hold on to

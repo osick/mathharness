@@ -20,7 +20,7 @@ jobs:
       - run: uv run ruff check src tests
       - run: uv run mypy
       - run: uv run pytest -q --cov=mathharness --cov-fail-under=90
-      - name: the example projects are consistent
+      - name: the example project is consistent
         run: |
           uv run mh -C examples/erdos-straus check
 
@@ -34,7 +34,7 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: the examples' computations and Lean proofs re-run from a clean clone
+      - name: the example's computation and Lean proofs re-run from a clean clone
         run: |
           uv run mh -C examples/erdos-straus verify --all
       - name: the score of the open problem's given Lean files, with real Lean
