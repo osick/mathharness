@@ -24,7 +24,7 @@ collaborative proofs, used here for research that is still open.
 **The goal is in the graph.** The harness proposes work only on what the goal rests on, and shows the rest as
 off the route. An open statement on the route is a plan; the hardest is the crux; the method says crux first.
 
-**Status is computed, never written.** Six words, each with one meaning, derived from the checks on record. A
+**Status is computed, never written.** Seven words, each with one meaning, derived from the checks on record. A
 check carries the fingerprint of exactly the text it read, so it cannot outlive a change - to the proof, or
 to the statement of anything the proof uses.
 
@@ -68,5 +68,5 @@ statements that survive an expert's reading, and how many messages the mathemati
 that does not win that comparison should get smaller. It has to be run again with each model generation,
 because a stronger model absorbs yesterday's harness.
 
-[benchmark/](../benchmark) holds that comparison as a script, with its problems, its protocol and the results so
-far - including what they do not show.
+[benchmark/](../benchmark) holds that comparison as a script, with its problems, its protocol and what came out
+so far: by the numbers the harness has not won it yet, and the page says so.
