@@ -59,6 +59,9 @@ Four changes after an outside review of the record. Each makes the harness say l
   (eight unattended cycles on Sierpiński's conjecture on $5/n$), are in the repository `mathharness-examples`,
   with a log of the runs one by one. `examples/erdos-straus` stays, and CI still replays it.
 - **Documents:** the README's section on what is tested is shorter, with one line per agent program.
+- **The README claims what is shown.** Its first line names what stands behind a statement instead of promising
+  that you know what is proved; it says that the four rules are computed by `mh`, and that the hook in Claude
+  Code stops carelessness, not intent. "Next to other tools" goes by kind and names Stemma.
 
 ## 1.0.0a3
 
