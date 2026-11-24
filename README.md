@@ -5,7 +5,8 @@
 
 # mathharness
 
-**Work on an open problem with AI agents, and know at every moment what is actually proved.**
+**Work on an open problem with AI agents, and know for every statement what stands behind it: a referee's
+reading, a Lean proof, a computation that re-runs, your signature - or nothing yet.**
 
 mathharness turns a folder into a *research blueprint*: your question, and a graph of statements -
 definitions, lemmas, computations, cited results - that ends in the goal. Agents in the program you already use
@@ -92,15 +93,21 @@ status**. The harness computes it from the checks on record:
 | ✗ | **refuted** | Shown false. Kept, so nobody tries it again. |
 | ❝ | **cited** | From the literature. Counts once a referee has compared it with the source, or you signed it. |
 
-Four things hold whatever an agent says, because code enforces them:
+Four things hold whatever an agent says about its work, because `mh` computes them from the files, in every
+agent program:
 
-- **The question is yours.** `PROBLEM.md` is frozen by its fingerprint; an agent cannot edit it.
+- **The question is yours.** `PROBLEM.md` is frozen by its fingerprint; a change to it is seen, and nothing
+  counts until you have accepted it.
 - **A check covers exactly the text it read.** Change a proof - or the *statement* of anything it uses - and
   its review is void. No stale approvals.
 - **A statement is solid only if everything beneath it is.** A beautiful theorem on an unchecked lemma is
   shown as resting on it.
 - **A computation proves its bounds, nothing more,** and every machine check can be re-run from a clean clone
   with `mh verify --all`.
+
+In Claude Code a hook also keeps agents from editing the question and the check records. It stops carelessness,
+not intent: an agent that set out to forge a record could, and [the design page](docs/design.md) says what
+stands against that.
 
 The referee works blind: it is handed a packet - the problem, the statement, the proof, the *statements* of
 what it uses - and nothing of how the author got there. Its report must show the work or it is not taken.
@@ -115,14 +122,28 @@ what it uses - and nothing of how the author got there. Its report must show the
 
 ## Next to other tools
 
-- **[leanblueprint](https://github.com/PatrickMassot/leanblueprint)** gave large formalisation projects their
-  form: a graph of statements, each tied to its Lean declaration. mathharness uses that form for research that
-  is still open, where most statements have no Lean proof yet and a referee's reading has to stand in.
-  `mh import-blueprint` reads a Lean blueprint and `mh paper --leanblueprint` writes one.
-- **Agent platforms and proof search** (Open Math OS with its Open Math Harness, and others) run agents, swarms
-  and Lean search on their own machines. mathharness runs nothing of that kind. It keeps the record of what is
-  checked, on your machine, with the agent program you already use - and an agent on such a platform can be
-  asked as a referee (`mh review <id> --via openmath`).
+Most tools in this field produce proofs or run the agents. mathharness does neither: it keeps the record of
+what is checked, for statements that are not in Lean as well as for those that are.
+
+- **Provers and Lean agents** (AlphaProof, Aristotle, [Numina-Lean-Agent](https://arxiv.org/abs/2601.14027)) do the mathematics.
+  The agent program you work in does it here, and may call any of them. What they prove in Lean enters the
+  blueprint through `mh verify`, and counts once a referee has compared the Lean statement with the words.
+- **Harnesses for many agents** ([LeanMarathon](https://arxiv.org/abs/2606.05400),
+  [Choir](https://arxiv.org/abs/2609.31903)) spread a large formalisation over many agents. LeanMarathon
+  names what goes wrong in long runs: statements that drift, context that goes stale, repairs that are hard to
+  place. The seal is this harness's answer to the first, at the scale of one person or a small group.
+- **Platforms that host the work** ([Open Math OS](https://os.openmathmodel.org) with its Open Math Harness)
+  run agents, swarms and Lean search on their own machines. mathharness runs on yours, with the agent program
+  you already use - and an agent on such a platform can be asked as a referee
+  (`mh review <id> --via openmath`).
+- **Records and blueprints.** [leanblueprint](https://github.com/PatrickMassot/leanblueprint) gave large
+  formalisation projects their form: a graph of statements, each tied to its Lean declaration. mathharness uses
+  that form for research that is still open, where most statements have no Lean proof yet and a referee's
+  reading has to stand in; `mh import-blueprint` reads a Lean blueprint and `mh paper --leanblueprint` writes
+  one. [Stemma](https://github.com/stemma-math/stemma-exedra) is a shared environment for a group and its
+  agents, with a Lean library in which a declaration counts as proved when it does not depend on `sorry`. Its
+  authors [name as open](https://arxiv.org/abs/2611.11645) who checks that a formal statement says what was
+  intended; that comparison, and a status for what is proved only on paper, is what mathharness records.
 - **A plain prompt in the same agent program** is the comparison that matters. The next section says what came
   out of it.
 
