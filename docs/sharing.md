@@ -51,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv tool install git+https://github.com/osick/mathharness
+      - run: uv tool install mathharness
       - name: the record is well-formed
         run: mh check --strict
       - name: what this pull request would make of the research

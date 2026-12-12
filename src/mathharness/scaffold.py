@@ -11,7 +11,7 @@ from pathlib import Path
 from . import __version__
 
 # What a project's session hook installs when `mh` is missing: this release, not whatever is newest.
-SOURCE = f"git+https://github.com/osick/mathharness@v{__version__}"
+SOURCE = f"mathharness=={__version__}"
 HOOK = 'sh "$CLAUDE_PROJECT_DIR/.claude/mh-hook.sh"'
 ALLOW = ["Bash(mh *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)"]
 

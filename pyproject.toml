@@ -24,7 +24,8 @@ mh = "mathharness.cli:main"
 mathharness = "mathharness.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/osick/mathharness"
+Homepage = "https://osick.github.io/mathharness/"
+Source = "https://github.com/osick/mathharness"
 Issues = "https://github.com/osick/mathharness/issues"
 
 [tool.hatch.version]

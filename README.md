@@ -52,7 +52,7 @@ unattended cycles and one session that put the elementary statements into Lean.
 ## Start
 
 ```bash
-uv tool install git+https://github.com/osick/mathharness     # or: pipx install git+https://…
+uv tool install mathharness                                  # or: pipx install mathharness
 mh init ~/math/my-problem
 cd ~/math/my-problem && claude                               # or codex
 ```
@@ -203,7 +203,7 @@ The [longer example](https://github.com/osick/mathharness-examples/tree/main/fiv
 unattended cycles left on an open problem, Sierpiński's conjecture on $5/n$: 100 theorems in Lean, two dead
 ends and two questions on record, and a goal that is shown as open because it is.
 
-**Read on:** [concepts in one page](docs/concepts.md) · [commands](docs/commands.md) ·
+**Read on:** [the project page](https://osick.github.io/mathharness/) · [concepts in one page](docs/concepts.md) · [commands](docs/commands.md) ·
 [a worked example](examples/erdos-straus) · [a longer one](https://github.com/osick/mathharness-examples/tree/main/five-over-n) ·
 [several people on one blueprint](docs/sharing.md) ·
 [why it is built this way](docs/design.md)

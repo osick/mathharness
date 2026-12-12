@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 1.0.0a4
+
+The first release on PyPI: `uv tool install mathharness` or `pipx install mathharness`. What counts as checked
+says less than before, after an outside review of the record.
+
+### Installing
+
+- **From PyPI.** The README, `docs/sharing.md` and the session hook of a new project install `mathharness` from
+  PyPI, pinned to the release that made the project (`mathharness==1.0.0a4`), instead of from GitHub.
+- **A project page** at <https://osick.github.io/mathharness/>, with the page `mh view` writes for the example.
+
 ### What counts as checked
 
 Four changes after an outside review of the record. Each makes the harness say less than it did before.
