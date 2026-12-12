@@ -124,6 +124,13 @@ def test_build_page_has_no_remote_resources(viewed):
     assert not re.search(r"url\(\s*['\"]?https?://", html)
 
 
+def test_only_a_served_page_asks_for_new_versions(viewed):
+    # A page built once and put on a web server (GitHub Pages) has no `version` beside it: it must not ask.
+    html = view.build(viewed).read_text(encoding="utf-8")
+    assert '"live":false' in html
+    assert "if (D.live && /^https?:$/.test(location.protocol))" in html
+
+
 def test_build_copies_the_katex_folder(viewed):
     out = view.build(viewed)
     katex = out.parent / "katex"

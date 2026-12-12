@@ -1750,7 +1750,7 @@ renderMath(function(){
   }
 });
 
-if (/^https?:$/.test(location.protocol)) {
+if (D.live && /^https?:$/.test(location.protocol)) {
   var busy = false;
   setInterval(function(){
     if (busy || document.hidden) return; busy = true;

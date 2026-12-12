@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed:** a page written by `mh view` and put on a web server (as on the project page) asked the server
+  every 2.5 seconds for a file `version` that is not there. Only the page of `mh view --serve` asks now.
+
 ## 1.0.0a4
 
 The first release on PyPI: `uv tool install mathharness` or `pipx install mathharness`. What counts as checked
