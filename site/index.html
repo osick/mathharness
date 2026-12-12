@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathharness: work on an open problem with AI agents, and know what stands behind every statement</title>
+<meta name="description" content="mathharness turns a folder into a research blueprint: your question and a graph of statements that ends in the goal. Agents write the proofs; the harness computes how far each statement is checked.">
+<meta property="og:title" content="mathharness">
+<meta property="og:description" content="Work on an open problem with AI agents, and know for every statement what stands behind it: a referee's reading, a Lean proof, a computation that re-runs, your signature, or nothing yet.">
+<meta property="og:image" content="img/view.png">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/mark.svg" alt="">mathharness</a>
+    <nav aria-label="On this page">
+      <a href="#status">Status</a>
+      <a href="#example">Example</a>
+      <a href="#measured">Measured</a>
+      <a href="#start">Start</a>
+      <a href="https://github.com/osick/mathharness">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+  <div class="hero">
+    <div>
+      <h1>Work on an open problem with AI agents, and know what stands behind every statement.</h1>
+      <p class="lede">A referee's reading, a Lean proof, a computation that re-runs, your signature, or nothing yet.
+        The agents write the proofs. The harness, not the agent, says how far each statement is checked.</p>
+      <div class="actions">
+        <a class="button primary" href="example/">Open the example blueprint</a>
+        <a class="button" href="#start">Install</a>
+      </div>
+    </div>
+    <svg class="route" viewBox="0 0 100 100" role="img" aria-labelledby="route-t">
+      <title id="route-t">The mathharness mark: a route through a grid of statements, from the question (a circle) to the goal (a square, the end of a proof)</title>
+      <path class="path" pathLength="1" d="M15 85 L15 75 L25 75 L25 85 L35 85 L45 85 L45 75 L35 75 L35 65 L45 65 L45 55 L35 55 L25 55 L25 65 L15 65 L15 55 L15 45 L25 45 L25 35 L15 35 L15 25 L15 15 L25 15 L25 25 L35 25 L35 15 L45 15 L45 25 L45 35 L35 35 L35 45 L45 45 L55 45 L65 45 L65 35 L55 35 L55 25 L55 15 L65 15 L65 25 L75 25 L75 15 L85 15 L85 25 L85 35 L75 35 L75 45 L85 45 L85 55 L85 65 L75 65 L75 55 L65 55 L55 55 L55 65 L65 65 L65 75 L55 75 L55 85 L65 85 L75 85 L75 75 L85 75 L85 85"/>
+      <circle class="start" cx="15" cy="85" r="6.25"/>
+      <rect class="qed" x="78.75" y="78.75" width="12.5" height="12.5"/>
+    </svg>
+  </div>
+
+  <pre class="term" aria-label="Output of mh status for the Erdős–Straus example"><span class="q">Is 4/n always a sum of three unit fractions?</span>
+goal   The Erdős–Straus conjecture [main]  open
+route  8 of 11 statements solid  <span class="ok">█████████████████</span><span class="d">░░░░░░░</span>   <span class="d">unattended runs: 12, $7.11, 0.2 h</span>
+
+<span class="warn">needs you (1)</span>
+  1. The route is complete except primes 1 mod 24, i.e. the full open conjecture. Should unattended
+     runs keep attacking it, or switch to extending the verified computational range?
+     <span class="d">answer with: mh answer &lt;number&gt; "..."</span>
+
+the route to the goal
+  ≝ solvable                 Solvable integers                              <span class="d">definition</span>
+  <span class="ok">✔</span> even                     Every even integer is solvable                 <span class="ok">verified (Lean)</span>
+  <span class="ok">✔</span> three-mod-four           Integers congruent to 3 modulo 4 are solvable  <span class="ok">verified (Lean)</span>
+  <span class="ok">✔</span> reduction                Only the residue class 1 modulo 24 is left     <span class="ok">verified (Lean)</span>
+  <span class="d">○</span> mordell-classes          Primes in Mordell's six classes modulo 840 ar… <span class="d">open</span>
+  <span class="warn">●</span> one-mod-24               Primes congruent to 1 modulo 24 are solvable   <span class="warn">reviewed, rests on unchecked</span>
+  <span class="d">○</span> main                     The Erdős–Straus conjecture                    <span class="d">open</span></pre>
+  <p class="caption"><code>mh status</code> for the example in the repository, as real agents left it (shortened): four unattended cycles
+    and one session that put the elementary statements into Lean.</p>
+
+  <section id="status">
+    <div class="col">
+      <h2>Nobody writes a status. It is computed.</h2>
+      <p>A statement is a Markdown file: the statement, its proof, and links to what it uses. You or an agent write
+        those. The status comes from the checks on record, and only checks of the present text count.</p>
+    </div>
+
+    <figure class="wide">
+      <svg class="diagram" viewBox="0 0 1000 290" role="img" aria-labelledby="ladder-t ladder-d">
+        <title id="ladder-t">How a statement earns its status</title>
+        <desc id="ladder-d">Open becomes claimed when an agent writes a proof. Claimed becomes reviewed when a referee who did not write it tries to break it and cannot. Reviewed becomes verified when Lean or a computation that re-runs checks it. A referee who finds a hole sends it to gap; a repair sends it back to claimed.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker>
+        </defs>
+        <g transform="translate(0,95)">
+          <!-- nodes -->
+          <g transform="translate(95,80)"><circle class="node" r="38"/><text class="glyph open" text-anchor="middle" dy="8">○</text>
+            <text class="name" text-anchor="middle" y="70">open</text><text class="lbl" text-anchor="middle" y="92">stated, no proof</text></g>
+          <g transform="translate(365,80)"><circle class="node" r="38"/><text class="glyph claimed" text-anchor="middle" dy="8">◐</text>
+            <text class="name" text-anchor="middle" y="70">claimed</text><text class="lbl" text-anchor="middle" y="92">nobody else has checked it</text></g>
+          <g transform="translate(635,80)"><circle class="node" r="38"/><text class="glyph reviewed" text-anchor="middle" dy="8">●</text>
+            <text class="name" text-anchor="middle" y="70">reviewed</text><text class="lbl" text-anchor="middle" y="92">survived a blind referee</text></g>
+          <g transform="translate(905,80)"><circle class="node" r="38" style="stroke:var(--verified)"/><text class="glyph verified" text-anchor="middle" dy="8">✔</text>
+            <text class="name" text-anchor="middle" y="70">verified</text><text class="lbl" text-anchor="middle" y="92">and checked by a machine</text></g>
+          <!-- forward edges -->
+          <path class="edge" d="M140 80 H320" marker-end="url(#arr)"/>
+          <text class="lbl" text-anchor="middle" x="230" y="66">an agent writes a proof</text>
+          <path class="edge" d="M410 80 H590" marker-end="url(#arr)"/>
+          <text class="lbl" text-anchor="middle" x="500" y="48">a referee who did not</text>
+          <text class="lbl" text-anchor="middle" x="500" y="66">write it cannot break it</text>
+          <path class="edge s-ok" d="M680 80 H860" marker-end="url(#arr)"/>
+          <text class="lbl" text-anchor="middle" x="770" y="48">a Lean proof, or a</text>
+          <text class="lbl" text-anchor="middle" x="770" y="66">computation that re-runs</text>
+          <!-- the gap -->
+          <text class="glyph gap" text-anchor="middle" x="365" y="-48" style="font-size:20px">✗</text>
+          <path class="edge s-gap" d="M352 40 V-40" marker-end="url(#arr)"/>
+          <path class="edge s-gap" d="M378 -40 V40" marker-end="url(#arr)" style="stroke-dasharray:4 4"/>
+          <text class="lbl" text-anchor="end" x="340" y="-2"><tspan style="fill:var(--gap)">gap</tspan>: a referee, Lean or</text>
+          <text class="lbl" text-anchor="end" x="340" y="16">the computation found a hole</text>
+          <text class="lbl" x="390" y="6">repaired, read again</text>
+        </g>
+      </svg>
+    </figure>
+
+    <p class="def"><b>Definition.</b> A statement is <i>solid</i> when it is reviewed, verified, cited from the literature (compared with the source by a referee, or signed by you), or a definition, <i>and every statement it uses is
+      solid.</i> The goal is reached when a goal statement is solid.<span class="qed" aria-hidden="true"></span></p>
+  </section>
+
+  <section id="seal">
+    <div class="col">
+      <h2>A check covers exactly the text it read.</h2>
+      <p>Every check carries a seal: a fingerprint of the statement, its proof, its Lean declaration or computation,
+        and the <em>statements</em> of what it uses. Change any of these and the check no longer counts. There are no
+        stale approvals.</p>
+    </div>
+    <div class="three">
+      <div>
+        <svg viewBox="0 0 330 170" class="diagram" role="img" aria-label="Edit the proof of theorem T: its review no longer counts and it is claimed again">
+          <rect class="node" x="40" y="14" width="200" height="48" rx="4" style="stroke:var(--claimed)"/>
+          <text class="name" x="58" y="45" style="font-size:17px">Theorem T</text><text class="glyph claimed" x="210" y="46" style="font-size:19px">◐</text>
+          <text class="lbl" x="250" y="34" style="fill:var(--ochre-ink)">proof</text><text class="lbl" x="250" y="50" style="fill:var(--ochre-ink)">edited</text>
+          <path class="edge" d="M140 62 V102" marker-end="url(#arr)"/><text class="lbl" x="150" y="88">uses</text>
+          <rect class="node" x="40" y="106" width="200" height="48" rx="4"/>
+          <text class="name" x="58" y="137" style="font-size:17px">Lemma L</text><text class="glyph verified" x="210" y="138" style="font-size:19px">✔</text>
+        </svg>
+        <h3>Edit a proof</h3>
+        <p>and its review is void. The statement is claimed again until a referee reads the new text.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 330 170" class="diagram" role="img" aria-label="Change the statement of lemma L: the review of theorem T, which uses it, no longer counts either">
+          <rect class="node" x="40" y="14" width="200" height="48" rx="4" style="stroke:var(--claimed)"/>
+          <text class="name" x="58" y="45" style="font-size:17px">Theorem T</text><text class="glyph claimed" x="210" y="46" style="font-size:19px">◐</text>
+          <path class="edge" d="M140 62 V102" marker-end="url(#arr)"/><text class="lbl" x="150" y="88">uses</text>
+          <rect class="node" x="40" y="106" width="200" height="48" rx="4" style="stroke:var(--claimed)"/>
+          <text class="name" x="58" y="137" style="font-size:17px">Lemma L</text><text class="glyph claimed" x="210" y="138" style="font-size:19px">◐</text>
+          <text class="lbl" x="250" y="126" style="fill:var(--ochre-ink)">statement</text><text class="lbl" x="250" y="142" style="fill:var(--ochre-ink)">changed</text>
+        </svg>
+        <h3>Change what a lemma says</h3>
+        <p>and every review of a statement that uses it is void too: they relied on the old wording.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 330 170" class="diagram" role="img" aria-label="Change only the proof of lemma L: theorem T keeps its check, because it relied on the statement of L only">
+          <rect class="node" x="40" y="14" width="200" height="48" rx="4"/>
+          <text class="name" x="58" y="45" style="font-size:17px">Theorem T</text><text class="glyph verified" x="210" y="46" style="font-size:19px">✔</text>
+          <path class="edge" d="M140 62 V102" marker-end="url(#arr)"/><text class="lbl" x="150" y="88">uses</text>
+          <rect class="node" x="40" y="106" width="200" height="48" rx="4" style="stroke:var(--claimed)"/>
+          <text class="name" x="58" y="137" style="font-size:17px">Lemma L</text><text class="glyph claimed" x="210" y="138" style="font-size:19px">◐</text>
+          <text class="lbl" x="250" y="126" style="fill:var(--ochre-ink)">proof</text><text class="lbl" x="250" y="142" style="fill:var(--ochre-ink)">edited</text>
+        </svg>
+        <h3>Change only a lemma's proof</h3>
+        <p>and what uses it keeps its checks. A theorem relies on what its lemmas say, not on how they are proved.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="col">
+      <h2>You talk to the agent as to a collaborator.</h2>
+      <p>The agents work in the program you already use (Claude Code, Codex). You never have to run a command
+        yourself; every one of them also works from the shell.</p>
+    </div>
+    <table class="talk">
+      <tr><th>“set up the problem with me”</th><td>The agent interviews you, writes <code>PROBLEM.md</code> in your words, and sketches a first route to the goal.</td></tr>
+      <tr><th>“where are we?”</th><td>The goal, how much of the route is solid, what needs you, what it would do next.</td></tr>
+      <tr><th>“go on”</th><td>It takes the most valuable open statement on the route, tries to refute it, proves it, has a fresh referee check it, and repairs what the referee finds.</td></tr>
+      <tr><th>“work on it while I’m away, two hours, ten dollars”</th><td><code>mh run</code>: the same, unattended, inside that budget.</td></tr>
+      <tr><th>“show me”</th><td><code>mh view</code>: the whole research as one page, with the dependency graph, every statement with its proof and its checks, the dead ends.</td></tr>
+      <tr><th>“I read the reduction lemma, it is right”</th><td><code>mh sign</code>: your signature stands above any agent’s review.</td></tr>
+      <tr><th>“write it up”</th><td><code>mh paper</code>: LaTeX, every statement with a line saying how far it is checked.</td></tr>
+    </table>
+  </section>
+
+  <section id="example">
+    <div class="example">
+      <div>
+        <h2>One page holds the whole research.</h2>
+        <p><code>mh view</code> writes the project as a single offline page: the goal, how much of the route is solid,
+          the questions for you, the dependency graph, and every statement with its proof and its checks.</p>
+        <p>This is the page for the Erdős–Straus example, built from the repository each time it changes:
+          seven statements verified in Lean, the open case of primes congruent to 1 modulo 24 shown as open
+          because it is.</p>
+        <div class="actions"><a class="button primary" href="example/">Open the example blueprint</a></div>
+        <p class="caption">A longer example, eight unattended cycles on Sierpiński’s conjecture on 5/n with 100 theorems in Lean, is in
+          <a href="https://github.com/osick/mathharness-examples/tree/main/five-over-n">mathharness-examples</a>.</p>
+      </div>
+      <a class="shot" href="example/"><img src="img/view.png" width="1450" height="2320" loading="lazy"
+        alt="The page mh view writes for the Erdős–Straus example: the goal, 8 of 11 statements on the route solid, an open question for the mathematician, and the dependency graph of the route with each statement's status"></a>
+    </div>
+  </section>
+
+  <section id="measured">
+    <div class="col">
+      <h2>Does it help? What was measured.</h2>
+      <p>The same problems were worked with the harness and with a plain four-line prompt, in the same agent program,
+        with the same model and budget.</p>
+    </div>
+    <div class="measured">
+      <div><h3>By the score, no.</h3>
+        <p>On four small problems both sides reached the known answer, and the harness cost one and a half to nine
+          times as much. On one open problem, run three times for six hours a side, the harness was ahead once and
+          behind twice.</p></div>
+      <div><h3>By errors, hardly.</h3>
+        <p>A fresh referee read all 116 statements the two sides presented as proved. It found one false statement
+          among the plain side’s 71 and none among the harness side’s 45.</p></div>
+      <div><h3>What you get is the record.</h3>
+        <p>After every harness run: each statement with its status, a check behind every one shown as proved, the
+          open statement the goal rests on, the dead ends, the questions for you.</p></div>
+    </div>
+    <p class="caption">So it is for work where that record matters: research over weeks, by several people or many sessions.
+      <a href="https://github.com/osick/mathharness/tree/main/benchmark">The problems, the scripts and every number.</a></p>
+  </section>
+
+  <section id="start" class="start">
+    <div class="col">
+      <h2>Start</h2>
+      <p>One command, plain Markdown files in git, no server, no database, no dependencies beyond Python 3.11 and git.
+        It runs on Linux and macOS, and on Windows inside WSL.</p>
+    </div>
+<pre class="term"><span class="d"># install (or: pipx install mathharness)</span>
+uv tool install mathharness
+
+<span class="d"># a new project, then open it in your agent program</span>
+mh init ~/math/my-problem
+cd ~/math/my-problem &amp;&amp; claude</pre>
+    <div class="col"><p>Then say <b>“set up the problem with me.”</b></p></div>
+
+    <ul class="read">
+      <li><a href="https://github.com/osick/mathharness/blob/main/docs/concepts.md">Concepts in one page</a><span>A project, a statement, the goal and the route, the seal.</span></li>
+      <li><a href="https://github.com/osick/mathharness/blob/main/docs/commands.md">Commands</a><span>Every <code>mh</code> command, for the shell.</span></li>
+      <li><a href="https://github.com/osick/mathharness/blob/main/docs/sharing.md">Several people on one blueprint</a><span>Work in git, signatures, referees from another model family.</span></li>
+      <li><a href="https://github.com/osick/mathharness/blob/main/docs/design.md">Why it is built this way</a><span>And what it deliberately does not do.</span></li>
+      <li><a href="https://github.com/osick/mathharness/tree/main/examples/erdos-straus">The example’s files</a><span>The blueprint, the checks and the journal behind the page above.</span></li>
+      <li><a href="https://github.com/osick/mathharness/blob/main/SECURITY.md">What an agent may do on your machine</a><span>The harness starts your agent program and does not sandbox it.</span></li>
+    </ul>
+  </section>
+  </main>
+
+  <footer>
+    <p>mathharness is MIT-licensed, copyright 2026 Oliver Sick. If you use it in published work,
+      <a href="https://github.com/osick/mathharness/blob/main/CITATION.cff">CITATION.cff</a> says how to cite it.</p>
+    <p><a href="https://github.com/osick/mathharness">Source</a> ·
+      <a href="https://github.com/osick/mathharness/issues">Questions and bugs</a> ·
+      <a href="https://pypi.org/project/mathharness/">PyPI</a> ·
+      <a href="https://github.com/osick/mathharness/blob/main/CHANGELOG.md">Changes</a></p>
+    <p>Set in Computer Modern, from the fonts KaTeX ships.</p>
+  </footer>
+</div>
+</body>
+</html>

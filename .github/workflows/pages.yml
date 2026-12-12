@@ -1,0 +1,46 @@
+# The project page, https://osick.github.io/mathharness/: site/ as it is, the pictures from docs/img, and the
+# page `mh view` writes for the example, built from the example as it stands on main.
+# It runs only in the public repository; Pages is turned on there with the source "GitHub Actions".
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv && uv pip install -e .
+      - name: the page, its pictures and the example
+        run: |
+          mkdir -p _site/img
+          cp -r site/. _site/
+          cp docs/img/view.png docs/img/logo/mark.svg _site/img/
+          cp src/mathharness/data/katex/LICENSE _site/fonts/LICENSE
+          uv run mh -C examples/erdos-straus view --out "$PWD/_site/example"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
