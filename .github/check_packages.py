@@ -9,7 +9,7 @@ dist = Path(sys.argv[1])
 sdist = next(dist.glob("*.tar.gz"))
 wheel = next(dist.glob("*.whl"))
 
-TOP = {"src", "tests", "docs", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "CLAUDE.md",
+TOP = {"src", "tests", "docs", "site", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md", "CLAUDE.md",
        "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff", "pyproject.toml", "PKG-INFO", ".gitignore"}
 with tarfile.open(sdist) as t:
     top = {name.split("/")[1] for name in t.getnames() if "/" in name}

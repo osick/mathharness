@@ -138,3 +138,36 @@ footer p{margin:.2rem 0}
   .top nav{display:none}
   section{padding:56px 0}
 }
+
+/* the command reference */
+.ref{display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px;padding:24px 0 72px}
+.toc{position:sticky;top:20px;align-self:start;font-size:.88rem;line-height:1.45;max-height:calc(100vh - 48px);overflow:auto}
+.toc p{font-family:var(--serif);font-size:.98rem;margin:.75rem 0 .15rem;color:var(--ink)}
+.toc p:first-child{margin-top:0}
+.toc a{display:block;color:var(--muted);text-decoration:none}
+.toc a:hover{color:var(--ink)}
+.toc code{font-size:.92em}
+.ref h1{font-size:clamp(2rem,3.6vw,2.7rem);margin-bottom:1rem}
+.group{border-top:1px solid var(--rule);padding-top:44px;margin-top:56px}
+.group>h2{margin-bottom:.5rem}
+.group>p{max-width:40rem;color:var(--muted)}
+.cmd{margin-top:44px;scroll-margin-top:20px}
+.cmd h3{font-family:var(--mono);font-size:1.12rem;font-weight:600;margin-bottom:.35rem}
+.cmd .what{font-family:var(--serif);font-size:1.18rem;margin:0 0 .8rem}
+.cmd>p,.cmd>ul{max-width:42rem}
+.who{display:inline-block;font-size:.8rem;color:var(--muted);border:1px solid var(--rule);border-radius:99px;padding:.05rem .6rem;margin-left:.6rem;vertical-align:.15rem;font-family:var(--sans);font-weight:400}
+.syn{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:.7rem 1rem;font:14px/1.5 var(--mono);overflow-x:auto;margin:0 0 1rem}
+dl.opts{display:grid;grid-template-columns:minmax(9rem,max-content) minmax(0,1fr);gap:.45rem 1.4rem;margin:0 0 1.2rem;max-width:46rem;font-size:.96rem}
+dl.opts dt{font-family:var(--mono);font-size:.9rem;white-space:nowrap;padding-top:.1rem}
+dl.opts dd{margin:0;color:var(--muted)}
+.cmd .term{font-size:12.5px;margin:.4rem 0 1rem;max-height:420px}
+.cmd .caption{margin-top:-.4rem}
+.ref table.plain{border-collapse:collapse;font-size:.95rem;margin:1rem 0}
+.ref table.plain td,.ref table.plain th{border-top:1px solid var(--rule);padding:.5rem 1.2rem .5rem 0;text-align:left;vertical-align:top}
+.ref table.plain th{font-weight:600}
+@media (max-width:860px){
+  .ref{grid-template-columns:minmax(0,1fr);gap:24px}
+  .toc{position:static;max-height:none;columns:2}
+  dl.opts{grid-template-columns:1fr;gap:.1rem}
+  dl.opts dd{margin-bottom:.6rem}
+}

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands - mathharness</title>
+<meta name="description" content="Every mh command: what it is for, when you or an agent use it, its options, and what it prints.">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="img/mark.svg" alt="">mathharness</a>
+    <nav aria-label="Site">
+      <a href="./">Overview</a>
+      <a href="commands.html" aria-current="page">Commands</a>
+      <a href="example/">Example</a>
+      <a href="https://github.com/osick/mathharness">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="ref">
+    <nav class="toc" aria-label="Commands">
+      <p><a href="#start">Starting a project</a></p>
+      <a href="#cmd-init"><code>init</code></a>
+      <a href="#cmd-problem"><code>problem</code></a>
+      <a href="#cmd-doctor"><code>doctor</code></a>
+      <a href="#cmd-upgrade"><code>upgrade</code></a>
+      <p><a href="#look">Where things stand</a></p>
+      <a href="#cmd-status"><code>status</code></a>
+      <a href="#cmd-show"><code>show</code></a>
+      <a href="#cmd-view"><code>view</code></a>
+      <a href="#cmd-next"><code>next</code></a>
+      <a href="#cmd-search"><code>search</code></a>
+      <a href="#cmd-brief"><code>brief</code></a>
+      <p><a href="#write">Writing the research</a></p>
+      <a href="#cmd-new"><code>new</code></a>
+      <a href="#cmd-log"><code>log</code></a>
+      <a href="#cmd-ask"><code>ask</code></a>
+      <a href="#cmd-answer"><code>answer</code></a>
+      <p><a href="#checks">Checks</a></p>
+      <a href="#cmd-check"><code>check</code></a>
+      <a href="#cmd-packet"><code>packet</code></a>
+      <a href="#cmd-review"><code>review</code></a>
+      <a href="#cmd-verify"><code>verify</code></a>
+      <a href="#cmd-sign"><code>sign</code></a>
+      <p><a href="#away">Work while you are away</a></p>
+      <a href="#cmd-run"><code>run</code></a>
+      <p><a href="#out">Writing up, bringing in</a></p>
+      <a href="#cmd-paper"><code>paper</code></a>
+      <a href="#cmd-import-blueprint"><code>import-blueprint</code></a>
+      <p><a href="#config">Configuration</a></p>
+      <a href="#exit">Exit codes</a>
+    </nav>
+
+    <main>
+      <h1>Commands</h1>
+      <div class="col">
+        <p>You rarely type these. In a session you talk to the agent ("where are we?", "go on", "show me") and it
+          runs them for you; this page is for when you want to know what it did, or do it yourself from the shell.</p>
+        <p>The command is <code>mh</code> (also installed as <code>mathharness</code>). It works from anywhere inside
+          a project folder; <code>-C &lt;folder&gt;</code> names another project. <code>mh</code> with no command
+          prints the status. <code>mh &lt;command&gt; --help</code> lists the options, <code>mh --version</code>
+          the version.</p>
+        <p>Each command is marked with who normally runs it: <span class="who" style="margin:0">you</span>,
+          <span class="who" style="margin:0">agent</span>, or <span class="who" style="margin:0">both</span>.
+          The examples are real output for the <a href="example/">Erdős–Straus example</a>, shortened where marked.</p>
+      </div>
+
+      <!-- ============================================================ -->
+      <section class="group" id="start">
+        <h2>Starting a project</h2>
+        <p>A project is a folder of plain text files in git. These commands make one, fix the question, and keep
+          the agents' instructions current.</p>
+
+        <article class="cmd" id="cmd-init">
+          <h3>mh init <span class="who">you</span></h3>
+          <p class="what">Start a project in a folder.</p>
+          <pre class="syn">mh init [folder] [--title "…"] [--no-git]</pre>
+          <p>Writes the folders, a <code>PROBLEM.md</code> to fill in, <code>mh.toml</code>, the instructions every
+            agent program reads (<code>AGENTS.md</code>, skills and subagents for Claude Code, a hook), and creates a
+            git repository with a check that runs before every commit. Without a folder it uses the current one.
+            An existing <code>PROBLEM.md</code> is kept.</p>
+          <dl class="opts">
+            <dt>folder</dt><dd>Where the project goes. Created if it does not exist.</dd>
+            <dt>--title "…"</dt><dd>The problem as a one-line title; it heads <code>PROBLEM.md</code>.</dd>
+            <dt>--no-git</dt><dd>Do not create a git repository (for a folder that is already inside one).</dd>
+          </dl>
+<pre class="term">$ mh init ~/math/four-colours --title "Is every planar graph 4-colourable?"
+A new project in /home/you/math/four-colours
+  wrote   mh.toml
+  wrote   PROBLEM.md
+  created a git repository
+  wrote   AGENTS.md
+  wrote   .claude/skills/mh-work/SKILL.md
+  wrote   .claude/agents/mh-referee.md
+  <span class="d">…</span></pre>
+          <p class="caption">Shortened. Then open the folder in your agent program and say "set up the problem with me".</p>
+        </article>
+
+        <article class="cmd" id="cmd-problem">
+          <h3>mh problem <span class="who">you</span></h3>
+          <p class="what">Show the question, or accept it as written.</p>
+          <pre class="syn">mh problem show
+mh problem accept [--reason "…"]</pre>
+          <p><code>PROBLEM.md</code> is the question in your words. Accepting it records its fingerprint in
+            <code>mh.toml</code>; from then on a change to the file is seen, and nothing counts until you have accepted
+            the new text. That keeps an agent from quietly answering an easier question.</p>
+          <dl class="opts">
+            <dt>show</dt><dd>Print <code>PROBLEM.md</code>.</dd>
+            <dt>accept</dt><dd>Accept it as it stands now. Needed once at the start.</dd>
+            <dt>--reason "…"</dt><dd>Why the question changed. Required for every acceptance after the first; it goes into the journal.</dd>
+          </dl>
+        </article>
+
+        <article class="cmd" id="cmd-doctor">
+          <h3>mh doctor <span class="who">you</span></h3>
+          <p class="what">What is installed, and whether this project is in order.</p>
+          <pre class="syn">mh doctor</pre>
+          <p>Looks for git, the agent programs, Lean (<code>lake</code>) and TeX, and checks the project's record.
+            Run it first when something does not work.</p>
+<pre class="term">$ mh doctor
+  <span class="ok">✔</span> python   3.13.8
+  <span class="ok">✔</span> git      git version 2.35.3
+  <span class="ok">✔</span> claude   2.1.346 (Claude Code)
+  <span class="ok">✔</span> codex    codex-cli 0.177.3
+  <span class="ok">✔</span> lake     Lake version 5.0.0 (Lean version 4.33.1)
+  <span class="ok">✔</span> latexmk  Version 4.70b
+
+  project erdos-straus: 13 statement(s), record consistent
+  <span class="d">– Lean: the agents prove much faster with the Lean language-server tools (the lean-lsp-mcp server); optional</span></pre>
+        </article>
+
+        <article class="cmd" id="cmd-upgrade">
+          <h3>mh upgrade <span class="who">you</span></h3>
+          <p class="what">Bring the agents' instructions in a project up to the installed version.</p>
+          <pre class="syn">mh upgrade [--lean-tools]</pre>
+          <p>After you update mathharness, the skills, subagents and hook in an existing project are still the old
+            ones. This rewrites them. Your statements, checks and journal are not touched.</p>
+          <dl class="opts">
+            <dt>--lean-tools</dt><dd>Also register the Lean language-server tools for agents (<code>lean-lsp-mcp</code>) for Claude Code, in <code>.mcp.json</code>.</dd>
+          </dl>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="look">
+        <h2>Where things stand</h2>
+        <p>These only read. None of them changes the project.</p>
+
+        <article class="cmd" id="cmd-status">
+          <h3>mh status <span class="who">both</span></h3>
+          <p class="what">Where the research stands.</p>
+          <pre class="syn">mh status [--all] [--json]</pre>
+          <p>The goal and its status, how many statements on the route to the goal are solid, what unattended runs
+            have cost, the questions waiting for you, what is worth doing next, and the route itself with a status
+            for every statement. Plain <code>mh</code> prints the same.</p>
+          <dl class="opts">
+            <dt>--all</dt><dd>Also the statements that are not on the route to the goal.</dd>
+            <dt>--json</dt><dd>The whole state as JSON, for scripts.</dd>
+          </dl>
+<pre class="term">$ mh status
+<span class="q">Is 4/n always a sum of three unit fractions?</span>
+goal   The Erdős–Straus conjecture [main]  open
+route  8 of 11 statements solid  <span class="ok">█████████████████</span><span class="d">░░░░░░░</span>   <span class="d">unattended runs: 12, $7.11, 0.2 h</span>
+
+<span class="warn">needs you (1)</span>
+  1. The route is complete except primes 1 mod 24, i.e. the full open conjecture. Should …
+     <span class="d">answer with: mh answer &lt;number&gt; "..."</span>
+
+next
+  prove   mordell-classes   Primes in Mordell's six classes m…  a conjecture the goal rests on: …
+  prove   main              The Erdős–Straus conjecture         open; its plan rests on 2 statement(s) …
+
+the route to the goal
+  ≝ solvable          Solvable integers                              <span class="d">definition</span>
+  <span class="ok">✔</span> even              Every even integer is solvable                 <span class="ok">verified (Lean)</span>
+  <span class="ok">✔</span> reduction         Only the residue class 1 modulo 24 is left     <span class="ok">verified (Lean)</span>
+  <span class="d">○</span> mordell-classes   Primes in Mordell's six classes modulo 840 ar… <span class="d">open</span>
+  <span class="warn">●</span> one-mod-24        Primes congruent to 1 modulo 24 are solvable   <span class="warn">reviewed, rests on unchecked</span>
+  <span class="d">○</span> main              The Erdős–Straus conjecture                    <span class="d">open</span>
+  <span class="d">…</span></pre>
+          <p class="caption">Shortened. "Reviewed, rests on unchecked": the proof of <code>one-mod-24</code> passed a review, but it uses <code>mordell-classes</code>, which is open, so it is not solid.</p>
+        </article>
+
+        <article class="cmd" id="cmd-show">
+          <h3>mh show <span class="who">both</span></h3>
+          <p class="what">One statement: its text, how far it is checked and why, what it uses.</p>
+          <pre class="syn">mh show &lt;id&gt;</pre>
+          <p>The id is the file name in <code>blueprint/</code> without <code>.md</code>.</p>
+<pre class="term">$ mh show reduction
+<span class="q">Only the residue class 1 modulo 24 is left  [reduction]  proposition</span>
+status  <span class="ok">verified (Lean)</span>
+file    blueprint/reduction.md
+lean    ErdosStraus.reduction
+
+Every integer $n \ge 2$ with $n \not\equiv 1 \pmod{24}$ is [[solvable]].
+
+Proof.
+Let $n \ge 2$ with $n \not\equiv 1 \pmod{24}$.
+*Case 1: $n$ is even.* Then $n$ is solvable by [[even]].
+<span class="d">…</span>
+
+uses
+  ≝ solvable          Solvable integers                              <span class="d">definition</span>
+  <span class="ok">✔</span> even              Every even integer is solvable                 <span class="ok">verified (Lean)</span>
+  <span class="ok">✔</span> three-mod-four    Integers congruent to 3 modulo 4 are solvable  <span class="ok">verified (Lean)</span>
+  <span class="d">…</span></pre>
+        </article>
+
+        <article class="cmd" id="cmd-view">
+          <h3>mh view <span class="who">you</span></h3>
+          <p class="what">The whole research as one page in your browser.</p>
+          <pre class="syn">mh view [--serve [--port N]] [--open] [--out folder] [--single-file]</pre>
+          <p>The goal, the questions for you, the dependency graph of the route, and every statement with its proof
+            (formulas set by KaTeX), its status and its checks, the dead ends and the journal. The page makes no
+            request to anywhere and works offline. <a href="example/">The example's page</a> is one.</p>
+          <dl class="opts">
+            <dt>--serve</dt><dd>Serve the page on <code>localhost</code> and rebuild it when the project changes; an open page follows by itself. Stop with Ctrl-C.</dd>
+            <dt>--port N</dt><dd>The port for <code>--serve</code> (default 8377). On a remote machine, forward it to see the page locally.</dd>
+            <dt>--open</dt><dd>Open the page in the browser.</dd>
+            <dt>--out folder</dt><dd>Write the page into this folder instead of <code>.mh/view</code>, for example to put it on a web server.</dd>
+            <dt>--single-file</dt><dd>One self-contained HTML file, with KaTeX inside, to mail or attach.</dd>
+          </dl>
+        </article>
+
+        <article class="cmd" id="cmd-next">
+          <h3>mh next <span class="who">agent</span></h3>
+          <p class="what">What is worth doing now, in order.</p>
+          <pre class="syn">mh next [--json]</pre>
+          <p>Only the route to the goal counts. The order is: fix what a check found broken, run machine checks that
+            are due, review what is claimed, prove what is open (the hardest open statement first, the crux), plan.
+            Inside a cycle of <code>mh run</code> it also says how long the cycle still has.</p>
+          <dl class="opts"><dt>--json</dt><dd>The same as JSON.</dd></dl>
+<pre class="term">$ mh next
+prove   Primes in Mordell's six classes modulo 840 are solvable  [mordell-classes]
+        <span class="d">a conjecture the goal rests on: prove it, refute it, or route around it</span>
+prove   The Erdős–Straus conjecture  [main]
+        <span class="d">open; its plan rests on 2 statement(s) that are not solid yet</span></pre>
+        </article>
+
+        <article class="cmd" id="cmd-search">
+          <h3>mh search <span class="who">both</span></h3>
+          <p class="what">Search the blueprint, the journal, <code>refs/</code> and <code>notes/</code>.</p>
+          <pre class="syn">mh search &lt;words…&gt;</pre>
+<pre class="term">$ mh search Mordell
+blueprint/mordell-classes.md
+    title: Primes in Mordell's six classes modulo 840 are solvable
+blueprint/mordell.md
+    title: Mordell's reduction modulo 840
+blueprint/one-mod-24.md
+    these classes and is solvable by [[mordell-classes]].
+<span class="d">…</span></pre>
+        </article>
+
+        <article class="cmd" id="cmd-brief">
+          <h3>mh brief <span class="who">agent</span></h3>
+          <p class="what">What an agent reads before it starts.</p>
+          <pre class="syn">mh brief</pre>
+          <p>The status, the dead ends, your decisions and the rules, in short. Claude Code is given it at the start of
+            every session by the hook <code>mh init</code> sets up; other programs are told to run it first. Reading it
+            yourself shows what a fresh agent knows.</p>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="write">
+        <h2>Writing the research</h2>
+        <p>Statements are Markdown files you or an agent write with any editor. These commands add a statement from a
+          template and keep the journal: notes, dead ends, decisions, and questions between you and the agents.</p>
+
+        <article class="cmd" id="cmd-new">
+          <h3>mh new <span class="who">agent</span></h3>
+          <p class="what">A statement file from a template.</p>
+          <pre class="syn">mh new &lt;kind&gt; &lt;id&gt; [--title "…"] [--uses a,b] [--source "…"]</pre>
+          <p>Writing the file by hand is just as good; the template only saves typing.</p>
+          <dl class="opts">
+            <dt>kind</dt><dd><code>definition</code>, <code>lemma</code>, <code>proposition</code>, <code>theorem</code>, <code>corollary</code>, <code>conjecture</code>, <code>computation</code> or <code>cited</code>.</dd>
+            <dt>id</dt><dd>The file name, <code>blueprint/&lt;id&gt;.md</code>. Lower case and hyphens.</dd>
+            <dt>--title "…"</dt><dd>A one-line title.</dd>
+            <dt>--uses a,b</dt><dd>Statements it uses, comma-separated; written as <code>[[a]]</code> links.</dd>
+            <dt>--source "…"</dt><dd>For a cited statement: the source in full (authors, title, year, theorem and page).</dd>
+          </dl>
+<pre class="term">$ cat blueprint/path-eigenvalues.md
+---
+kind: lemma
+title: Eigenvalues of the path
+---
+The path $P_n$ has the eigenvalues $2\cos(\pi j/(n+1))$ for $j = 1, \dots, n$.
+
+## Proof
+By [[chebyshev-recurrence]], …</pre>
+          <p class="caption">A statement file. The text before the first <code>## </code> heading is the statement, <code>## Proof</code> the proof; <code>[[id]]</code> means "uses".</p>
+        </article>
+
+        <article class="cmd" id="cmd-log">
+          <h3>mh log <span class="who">both</span></h3>
+          <p class="what">Add to the journal, or list it.</p>
+          <pre class="syn">mh log "…" [--node ids] [--body file]
+mh log "…" --dead-end --why "…" [--reopen-if "…"]
+mh log "…" --decision
+mh log [--last N]</pre>
+          <p>The journal is what the next agent, or you in a month, needs to know that is not in a statement. A dead
+            end is a first-class entry: every fresh agent reads them before it starts, so a failed approach is not
+            tried again unless what killed it has changed.</p>
+          <dl class="opts">
+            <dt>--dead-end</dt><dd>An approach that failed.</dd>
+            <dt>--why "…"</dt><dd>What killed it. Required with <code>--dead-end</code>.</dd>
+            <dt>--reopen-if "…"</dt><dd>What would have to change to try it again.</dd>
+            <dt>--decision</dt><dd>Something you, the mathematician, decided. Agents treat it as settled.</dd>
+            <dt>--node ids</dt><dd>The statement(s) the entry is about, comma-separated.</dd>
+            <dt>--body file</dt><dd>Longer text from a file, or <code>-</code> for standard input.</dd>
+            <dt>--last N</dt><dd>Without a title: list the last N entries.</dd>
+          </dl>
+<pre class="term">$ mh log --last 2
+2026-11-17 <span class="warn">?</span> The route is complete except primes 1 mod 24, i.e. the full open conjecture. Should …
+2026-11-17 · Proved in-house (reviewed): n = 1 mod 24 with n = 2,3 mod 5 or 3,5,6 mod 7 is solvable …</pre>
+        </article>
+
+        <article class="cmd" id="cmd-ask">
+          <h3>mh ask <span class="who">agent</span></h3>
+          <p class="what">Ask you something only you can settle.</p>
+          <pre class="syn">mh ask "…" [--context "…"] [--node id] [--blocking]</pre>
+          <p>A question about the problem's intent, a choice between routes, a source to fetch. It appears under
+            "needs you" in <code>mh status</code>. Where the work can go on either way, the agent assumes the likeliest
+            answer, says so in the question, and goes on.</p>
+          <dl class="opts">
+            <dt>--context "…"</dt><dd>What you need to know to answer, and what each answer would do.</dd>
+            <dt>--node id</dt><dd>The statement it is about.</dd>
+            <dt>--blocking</dt><dd>An unattended run stops until you answer.</dd>
+          </dl>
+        </article>
+
+        <article class="cmd" id="cmd-answer">
+          <h3>mh answer <span class="who">you</span></h3>
+          <p class="what">Answer a question an agent asked you.</p>
+          <pre class="syn">mh answer &lt;number&gt; "…"</pre>
+          <p>The number is the one in front of the question under "needs you" in <code>mh status</code> (its id works
+            too). The answer goes into the journal, where every agent reads it.</p>
+<pre class="term">$ mh answer 1 "Keep attacking the six Mordell classes; extend the computation only as a sanity check."</pre>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="checks">
+        <h2>Checks</h2>
+        <p>The status of a statement comes only from these records under <code>checks/</code>, and only
+          <code>mh</code> writes them. Every check carries the seal of what it covered: the statement, its proof,
+          its Lean declaration or computation, and the statements of what it uses. A check of an older text does not count.</p>
+
+        <article class="cmd" id="cmd-check">
+          <h3>mh check <span class="who">agent</span></h3>
+          <p class="what">Is the record well-formed?</p>
+          <pre class="syn">mh check [--strict] [--quiet]</pre>
+          <p>Every statement file parses, every link leads to a statement, there is no cycle, every check record is
+            intact. It runs before every commit; a commit with an error is refused. It says nothing about whether the
+            mathematics is right.</p>
+          <dl class="opts">
+            <dt>--strict</dt><dd>Warnings fail too. For CI.</dd>
+            <dt>--quiet</dt><dd>Errors only.</dd>
+          </dl>
+<pre class="term">$ mh check
+OK: 13 statement(s).</pre>
+        </article>
+
+        <article class="cmd" id="cmd-packet">
+          <h3>mh packet <span class="who">agent</span></h3>
+          <p class="what">What a referee of this statement reads, and how to report.</p>
+          <pre class="syn">mh packet &lt;id&gt;</pre>
+          <p>The referee works blind. The packet holds the problem, the statement, its proof, and only the
+            <em>statements</em> of what it uses: nothing of how the author got there. It tells the referee to try to
+            break the statement first, then read the proof line by line, and it ends with the exact command to file
+            the report, including a code for the text that was read.</p>
+<pre class="term">$ mh packet one-mod-24
+# Review packet: Primes congruent to 1 modulo 24 are solvable  (`one-mod-24`, lemma)
+
+You are the referee of this one statement. Your job is to break it, not to like it. …
+
+1. Say back what is claimed, in your own words, with every quantifier and hypothesis.
+2. Try to refute it before you read the proof closely: the smallest cases, the degenerate cases …
+3. Read the proof line by line. For every step ask "why?" …
+4. Check the scope: does the proof prove the statement as written, or only a special case?
+<span class="d">…</span>
+    mh review one-mod-24 --verdict &lt;pass|gap|false&gt; --by &lt;your name or role&gt; --report notes/review/one-mod-24-….md --read 33389f6f326baccf</pre>
+        </article>
+
+        <article class="cmd" id="cmd-review">
+          <h3>mh review <span class="who">agent</span></h3>
+          <p class="what">Record a referee's report, or have another agent program review blind.</p>
+          <pre class="syn">mh review &lt;id&gt; --verdict pass|gap|false --by &lt;who&gt; --report &lt;file&gt; [--read &lt;code&gt;] [--model M]
+mh review &lt;id&gt; --via claude|codex|openmath [--model M]</pre>
+          <p>A pass makes a claimed statement reviewed; a gap or false marks it. A report is refused if it does not
+            show its work (the sections the packet asks for, as many real attempts to break the statement as <code>min_attempts</code> in <code>mh.toml</code> asks, two by default), and
+            a pass of a cited statement is refused if none of the passages it quotes is in the project's copy of
+            the source.</p>
+          <dl class="opts">
+            <dt>--verdict</dt><dd><code>pass</code>: tried to break it and could not. <code>gap</code>: the proof does not prove it as written. <code>false</code>: the statement is false, with a counterexample.</dd>
+            <dt>--by who</dt><dd>Who reviewed: a name or a role.</dd>
+            <dt>--report file</dt><dd>The report as a Markdown file, or <code>-</code> for standard input.</dd>
+            <dt>--read code</dt><dd>The code the packet names for its text. The review is taken only if the statement, its proof and what it uses are still that text. Without it the record says that it names no packet.</dd>
+            <dt>--model M</dt><dd>The reviewer's model, for the record; with <code>--via</code>, the model to ask for.</dd>
+            <dt>--via host</dt><dd>Start that agent program headless as a blind referee, hand it the packet and record its verdict. Another model family (<code>codex</code>, <code>openmath</code>) is the strongest independent check.</dd>
+          </dl>
+        </article>
+
+        <article class="cmd" id="cmd-verify">
+          <h3>mh verify <span class="who">both</span></h3>
+          <p class="what">Run the machine checks: Lean builds and computations.</p>
+          <pre class="syn">mh verify [&lt;id&gt;…] [--everything] [--all]</pre>
+          <p>A statement may name a Lean declaration (<code>lean:</code>) or a computation (<code>check:</code> and
+            <code>bounds:</code>). This builds the Lean code, confirms the declaration exists, has no
+            <code>sorry</code> and uses only the allowed axioms, and runs the computations. Only checks that have no
+            passing record for the present text are run. A Lean proof counts once a referee has also compared the Lean
+            statement with the words.</p>
+          <dl class="opts">
+            <dt>ids</dt><dd>Only these statements.</dd>
+            <dt>--everything</dt><dd>Also what is off the route to the goal.</dd>
+            <dt>--all</dt><dd>Re-run every machine check from scratch, everywhere. This is how a reader replays a project from a clean clone.</dd>
+          </dl>
+          <p>It succeeds (exit code 0) only when every check it set out to run has run and passed. A failed check, a
+            check that could not be run here (no <code>lake</code>, a missing script) or a stop with Ctrl-C end it with
+            exit code 1 and the line "Not complete". What was checked is recorded either way.</p>
+        </article>
+
+        <article class="cmd" id="cmd-sign">
+          <h3>mh sign <span class="who">you</span></h3>
+          <p class="what">You read a statement and found it correct, or not.</p>
+          <pre class="syn">mh sign &lt;id&gt; [--note "…"] [--yes]
+mh sign &lt;id&gt; --gap "why"
+mh sign &lt;id&gt; --false "why"</pre>
+          <p>Your signature stands above any agent's review: a signature counts as a review, and a rejection by you
+            outweighs an agent's pass. A statement that names a Lean proof or a computation still needs that check
+            from <code>mh verify</code>. Like every check, a signature covers exactly the text you read; edit the
+            statement and it no longer counts. It asks for confirmation first.</p>
+          <dl class="opts">
+            <dt>--note "…"</dt><dd>A remark for the record.</dd>
+            <dt>--gap "why"</dt><dd>The proof does not hold as written, and where.</dd>
+            <dt>--false "why"</dt><dd>The statement is false, and why.</dd>
+            <dt>--yes</dt><dd>Do not ask for confirmation.</dd>
+          </dl>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="away">
+        <h2>Work while you are away</h2>
+
+        <article class="cmd" id="cmd-run">
+          <h3>mh run <span class="who">you</span></h3>
+          <p class="what">Let the agents work unattended, inside a budget.</p>
+          <pre class="syn">mh run [--hours H] [--usd D] [--cycles N] [--host claude|codex|…] [--model M] [--unattended]
+mh run --stop</pre>
+          <p>Starts the agent program again and again, one piece of work per cycle, each time with a fresh context
+            that begins with <code>mh brief</code>: what <code>mh next</code> names first, tried, proved, reviewed by a
+            fresh referee, committed. A cycle is stopped after <code>cycle_minutes</code> from <code>mh.toml</code>
+            (45 by default). The run ends when the time or money is spent, the cycles are done, the goal is reached,
+            or a blocking question waits for you. At the end it names the goal statement it stopped at: whether that
+            answers your question is yours to judge.</p>
+          <dl class="opts">
+            <dt>--hours H</dt><dd>Stop after this many hours (default from <code>mh.toml</code>, 2).</dd>
+            <dt>--usd D</dt><dd>Stop after this much money, as the agent program reports it (default from <code>mh.toml</code>, 10).</dd>
+            <dt>--cycles N</dt><dd>Stop after this many pieces of work.</dd>
+            <dt>--host</dt><dd><code>claude</code>, <code>codex</code>, or a host defined in <code>mh.toml</code>.</dd>
+            <dt>--model M</dt><dd>The model to ask the agent program for.</dd>
+            <dt>--unattended</dt><dd>Let the agent run any command without asking. Only inside a container or a virtual machine.</dd>
+            <dt>--stop</dt><dd>From another shell: end a run after its current cycle.</dd>
+          </dl>
+          <p>Without <code>--unattended</code> the agent may edit files in the project, run <code>mh</code>, Python,
+            <code>lake</code> and local git commands, and read the web. Python and <code>lake</code> run whatever code
+            the agent writes, so this is a working order, not a wall; <a href="https://github.com/osick/mathharness/blob/main/SECURITY.md">SECURITY.md</a> has the details.</p>
+<pre class="term">$ mh run --hours 2 --usd 10</pre>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="out">
+        <h2>Writing up, bringing in</h2>
+
+        <article class="cmd" id="cmd-paper">
+          <h3>mh paper <span class="who">both</span></h3>
+          <p class="what">The blueprint as a LaTeX paper.</p>
+          <pre class="syn">mh paper [--out file] [--solid-only] [--leanblueprint]</pre>
+          <p>Writes <code>paper/statements.tex</code> (every time, from the blueprint) and, once, the frame
+            <code>paper/main.tex</code> for you to edit. Every statement comes with a line saying how far it is
+            checked: reviewed, verified in Lean, signed, or not yet.</p>
+          <dl class="opts">
+            <dt>--out file</dt><dd>The frame's file name (default <code>paper/main.tex</code>).</dd>
+            <dt>--solid-only</dt><dd>Leave out what is not solid.</dd>
+            <dt>--leanblueprint</dt><dd>Instead write <code>paper/blueprint/content.tex</code>: the blueprint as the content file of a Lean blueprint (<code>leanblueprint</code>), with <code>\leanok</code> exactly where <code>mh verify</code> passed in Lean for the present text.</dd>
+          </dl>
+        </article>
+
+        <article class="cmd" id="cmd-import-blueprint">
+          <h3>mh import-blueprint <span class="who">you</span></h3>
+          <p class="what">Read a Lean blueprint into statement files.</p>
+          <pre class="syn">mh import-blueprint &lt;content.tex&gt; [--dry-run]</pre>
+          <p>Reads the <code>content.tex</code> of a <code>leanblueprint</code> project and the files it
+            <code>\input</code>s: one statement file per labelled definition, lemma, proposition, theorem or corollary,
+            with its Lean names, its proof and what it uses. An existing statement is never overwritten. No status
+            comes along: run <code>mh verify</code> afterwards.</p>
+          <dl class="opts">
+            <dt>content.tex</dt><dd>Usually <code>blueprint/src/content.tex</code> in the Lean project.</dd>
+            <dt>--dry-run</dt><dd>Write nothing; say what would be written.</dd>
+          </dl>
+        </article>
+      </section>
+
+      <!-- ============================================================ -->
+      <section class="group" id="config">
+        <h2>Configuration: <code>mh.toml</code></h2>
+        <p>One file at the top of the project. <code>mh init</code> writes it; most projects only ever change the goal
+          and the budget.</p>
+<pre class="term">name = "my-problem"
+goal = ["main"]            <span class="d"># the statement(s) that answer the problem; any one, solid, is an answer</span>
+
+[problem]
+sha256 = "…"               <span class="d"># written by `mh problem accept`</span>
+
+[run]
+host = "claude"            <span class="d"># claude | codex | a host defined below</span>
+hours = 2
+usd = 10
+cycle_minutes = 45         <span class="d"># one start of the agent program is stopped after this long</span>
+model = ""
+
+[lean]
+dir = "lean"
+allowed_axioms = ["propext", "Classical.choice", "Quot.sound"]
+
+[review]
+min_attempts = 2           <span class="d"># attempts to break a statement that a report must list</span>
+
+<span class="d"># Another agent program, or other flags for a built-in one. {prompt}, {model}, {usd} are filled in.</span>
+[hosts.myagent]
+cmd = ["myagent", "--prompt", "{prompt}"]</pre>
+        <p class="caption">A wider <code>allowed_axioms</code> list is named in each Lean record, and a check counts only for the list it ran under.
+          The referee on Open Math OS (<code>[hosts.openmath]</code>) is described in
+          <a href="https://github.com/osick/mathharness/blob/main/docs/commands.md#a-referee-on-open-math-os">docs/commands.md</a>.</p>
+      </section>
+
+      <section class="group" id="exit">
+        <h2>Exit codes</h2>
+        <table class="plain">
+          <tr><th>0</th><td>Done.</td></tr>
+          <tr><th>1</th><td>A check found errors, or a machine check failed or could not be run.</td></tr>
+          <tr><th>2</th><td>The command could not be carried out. The message says what to do.</td></tr>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>mathharness is MIT-licensed, copyright 2026 Oliver Sick.
+      <a href="https://github.com/osick/mathharness">Source</a> ·
+      <a href="https://github.com/osick/mathharness/issues">Questions and bugs</a> ·
+      <a href="https://pypi.org/project/mathharness/">PyPI</a></p>
+  </footer>
+</div>
+</body>
+</html>

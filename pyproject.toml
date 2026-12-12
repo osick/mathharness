@@ -36,7 +36,7 @@ packages = ["src/mathharness"]
 
 # The source package holds what is in the repository and nothing else that lies in the folder.
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "tests", "docs", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md",
+only-include = ["src", "tests", "docs", "site", "examples", "benchmark", ".github", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md",
                 "CLAUDE.md", "CONTRIBUTING.md", "SECURITY.md", "CITATION.cff"]
 
 # On PyPI the README's pictures and links need full addresses, at the version that was published.

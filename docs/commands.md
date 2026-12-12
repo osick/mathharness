@@ -3,6 +3,9 @@
 `mh` (also installed as `mathharness`). Every command works from anywhere inside a project; `-C <dir>` names
 another one. `mh <command> --help` lists the options. With no command, `mh` prints the status.
 
+This is the short table. [The reference on the project page](https://osick.github.io/mathharness/commands.html)
+explains each command, says who runs it and when, and shows what it prints.
+
 ## What you use
 
 | Command | What it does |
